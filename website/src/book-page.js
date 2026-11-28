@@ -5,6 +5,7 @@
 import "./style.css";
 import { supabase } from "./supabase.js";
 import { initAccount } from "./account.js";
+import { EXAMS, examById, meetsBar, ROUTE_LABEL } from "./grades.js";
 
 const HOURS = Array.from({ length: 13 }, (_, i) => 8 + i);   // lessons can start 8am to 8pm
 const WEEKS_AHEAD = 4;
@@ -26,6 +27,8 @@ const keyOf = (d) => d.toISOString();
 const ERRORS = [
   [/just been taken/i, "Someone booked that hour a moment ago. Choose another lit hour."],
   [/overlaps/i, "That hour overlaps another of your open hours. Close the other one first."],
+  [/Add your result for each subject/i, "Add your result for each subject you teach before you send it for checking."],
+  [/tutor_results_meets_bar/i, "That grade is below what we need for this subject."],
   [/duplicate key|unique/i, "That hour is already open."],
   [/row-level security|permission/i, "Your account can't do that. Log out and log in again, then try once more."],
   [/fetch|network/i, "We couldn't reach the server. Check your connection and try again."],
@@ -582,7 +585,7 @@ const Tutor = (() => {
   const checkErr = $(".error", check);
   const fileInput = $(".file-btn__input", check);
   const guardian = $(".guardian", check);
-  let files = [], myLink = "", age = null, request = null;
+  let verifyLive = true, files = [], results = [], myLink = "", age = null, request = null;
   const STATUS = {
     none: ["Get checked before parents can see you", "Save your profile first. Then upload your latest results and send them for checking."],
     draft: ["Get checked before parents can see you", "A person on the Student Tutor team checks your results against your report card. Until then, parents can't see your profile or your hours."],
@@ -596,8 +599,78 @@ const Tutor = (() => {
   const fDay2 = new Intl.DateTimeFormat("en-SG", { day: "numeric", month: "long" });
 
   async function loadFiles() {
-    const { data, error } = await supabase.storage.from("report-cards").list(user.id, { sortBy: { column: "created_at", order: "asc" } });
+    const [{ data, error }, r] = await Promise.all([
+      supabase.storage.from("report-cards").list(user.id, { sortBy: { column: "created_at", order: "asc" } }),
+      supabase.from("tutor_results").select("*").eq("tutor_id", user.id),
+    ]);
     files = error ? [] : (data || []).filter((f) => f.name && !f.name.startsWith("."));
+    results = r.error ? [] : r.data;
+    // until the verification migration is run, the old flow (report card only) keeps working
+    verifyLive = !r.error;
+  }
+
+  // ---- Results: one grade per subject, at or above the A2 bar ----
+  const resultsList = $(".results__list", check);
+  const resultsMsg = $(".results__msg", check);
+  const draftExam = {};   // exam picked for a subject before a grade is chosen
+  const examLabel = (id) => examById(id)?.label || id;
+
+  function gradeControl(subject, exam, grade) {
+    const e = examById(exam);
+    if (!e) return "";
+    const id = `g-${subject}`;
+    if (e.marks) return `<input id="${id}" class="result__grade" data-grade inputmode="numeric" maxlength="3" placeholder="Mark %" value="${esc(grade || "")}" aria-label="${esc(subject)} mark in percent" />`;
+    return `<select id="${id}" class="result__grade" data-grade aria-label="${esc(subject)} grade"><option value="">Grade</option>${e.grades.map((g) => `<option${g === grade ? " selected" : ""}>${g}</option>`).join("")}</select>`;
+  }
+
+  function renderResults() {
+    $(".results", check).hidden = !verifyLive;
+    $("[data-opencert]", check).closest(".field").hidden = !verifyLive || !editable();
+    if (!verifyLive) return;
+    const subjects = profile?.subjects || [];
+    if (!subjects.length) { resultsList.innerHTML = '<li class="files__empty">Choose your subjects in your profile first.</li>'; return; }
+    resultsList.innerHTML = subjects.map((subject) => {
+      const r = results.find((x) => x.subject === subject);
+      const state = r?.verified_by_route ? `<span class="result__ok">${ROUTE_LABEL[r.verified_by_route]}</span>` : "";
+      if (!editable() || r?.verified_by_route === "opencerts") {
+        return `<li class="result"><span class="result__subj">${esc(subject)}</span><span>${r ? `${esc(examLabel(r.exam))}, ${esc(r.grade)}${examById(r.exam)?.marks ? "%" : ""}` : "No result yet"}</span>${state}</li>`;
+      }
+      const exam = draftExam[subject] || r?.exam || "";
+      return `<li class="result" data-subject="${esc(subject)}"><span class="result__subj">${esc(subject)}</span>
+        <select class="result__exam" data-exam aria-label="${esc(subject)}: which result"><option value="">Which result?</option>${EXAMS.map((e) => `<option value="${e.id}"${e.id === exam ? " selected" : ""}>${e.label}</option>`).join("")}</select>
+        ${gradeControl(subject, exam, r?.exam === exam ? r.grade : "")}
+        <span class="result__need">${exam ? `Needs ${examById(exam).need}` : ""}</span>${state}</li>`;
+    }).join("");
+  }
+
+  function sayResult(text) { resultsMsg.textContent = text; resultsMsg.hidden = !text; }
+
+  async function saveResult(row) {
+    const subject = row.dataset.subject;
+    const exam = $("[data-exam]", row).value, grade = $("[data-grade]", row)?.value.trim().toUpperCase() || "";
+    sayResult("");
+    if (!exam || !grade) return;
+    if (!meetsBar(exam, grade)) {
+      sayResult(`${subject}: ${examLabel(exam)} needs ${examById(exam).need} to teach it here. Take ${subject} off your subjects, or use a better result.`);
+      return;
+    }
+    const { error } = await supabase.from("tutor_results").upsert({ tutor_id: user.id, subject, exam, grade }, { onConflict: "tutor_id,subject" });
+    if (error) { sayResult(explain(error)); return; }
+    delete draftExam[subject];
+    await loadFiles(); renderCheck();
+  }
+
+  async function uploadOpenCert(file) {
+    sayResult("");
+    if (!file) return;
+    let certificate;
+    try { certificate = JSON.parse(await file.text()); } catch { sayResult("That isn't a SEAB results file. It should end in .opencert."); return; }
+    sayResult("Checking with SEAB's digital signature…");
+    const { data, error } = await supabase.functions.invoke("report-cards", { body: { action: "opencert", certificate } });
+    if (error || data?.error) { sayResult(`That didn't work: ${data?.error || error.message}. Try again, or enter your grades below.`); return; }
+    if (!data.ok) { sayResult(data.reason); return; }
+    sayResult(`Verified by SEAB: ${data.verified.map((v) => `${v.subject} ${v.grade}`).join(", ")}.`);
+    await loadFiles(); renderCheck();
   }
 
   function renderGuardian() {
@@ -646,6 +719,7 @@ const Tutor = (() => {
     $(".age-stop", check).hidden = age !== "u13" || !editable();
     $("[data-submit-check]", check).hidden = !editable() || age === "u13";
     renderGuardian();
+    renderResults();
     const list = $(".files", check);
     list.innerHTML = files.length
       ? files.map((f) => `<li class="file"><button type="button" class="file__open" data-open="${esc(f.name)}">${esc(shown(f.name))}</button>${editable() ? `<button type="button" class="file__drop" data-drop="${esc(f.name)}" aria-label="Take off ${esc(shown(f.name))}">Take off</button>` : ""}</li>`).join("")
@@ -659,11 +733,15 @@ const Tutor = (() => {
     const safe = file.name.replace(/[^\w.-]+/g, "-").slice(-80);
     const label = $(".file-btn", check);
     label.classList.add("is-busy");
-    const { error } = await supabase.storage.from("report-cards").upload(`${user.id}/${Date.now()}-${safe}`, file, { contentType: file.type });
+    const name = `${Date.now()}-${safe}`;
+    const { error } = await supabase.storage.from("report-cards").upload(`${user.id}/${name}`, file, { contentType: file.type });
     label.classList.remove("is-busy");
     fileInput.value = "";
     if (error) { checkErr.textContent = /mime|type/i.test(error.message) ? "Upload a PDF or a photo (JPG, PNG, WEBP or HEIC)." : explain(error); checkErr.hidden = false; return; }
     await loadFiles(); renderCheck();
+    // the server checks the file for our team; the tutor only hears about a visible NRIC
+    const { data } = await supabase.functions.invoke("report-cards", { body: { action: "check", file: name } });
+    if (data?.has_nric) { checkErr.textContent = "Your NRIC or birth certificate number is readable on this file. Take it off, cover the number, and upload it again."; checkErr.hidden = false; }
   }
 
   // saving the age band; a change of band clears any guardian consent (the database does this too)
@@ -705,7 +783,9 @@ const Tutor = (() => {
     let msg = "";
     if (!profile) msg = "Save your profile first.";
     else if (!myLink) msg = "Add your video call link to your profile and save it first.";
-    else if (!files.length) msg = "Upload your latest report card or results slip first.";
+    else if (verifyLive && (profile.subjects || []).some((s) => !results.find((r) => r.subject === s))) msg = `Add your result for ${(profile.subjects || []).filter((s) => !results.find((r) => r.subject === s)).join(", ")}.`;
+    else if ((profile.stages || []).includes("Secondary") && results.some((r) => examById(r.exam)?.primaryOnly && r.verified_by_route !== "opencerts")) msg = "PSLE results only cover primary lessons. Untick Secondary in your profile, or use a secondary school result.";
+    else if (!files.length && (!verifyLive || !results.length || results.some((r) => r.verified_by_route !== "opencerts"))) msg = "Upload your latest report card or results slip first.";
     else if (!age) msg = "Tell us how old you are.";
     else if (age === "13-17" && !profile.guardian_consent) msg = "Your parent or guardian has to open the link and agree first.";
     if (msg) { checkErr.textContent = msg; checkErr.hidden = false; return; }
@@ -734,6 +814,12 @@ const Tutor = (() => {
       setTimeout(() => { b.textContent = "Copy link"; }, 2000);
     });
     $("[data-submit-check]", check).addEventListener("click", submitCheck);
+    resultsList.addEventListener("change", (e) => {
+      const row = e.target.closest(".result[data-subject]"); if (!row) return;
+      if (e.target.matches("[data-exam]")) { draftExam[row.dataset.subject] = e.target.value; renderResults(); $(`[data-subject="${CSS.escape(row.dataset.subject)}"] [data-grade]`, resultsList)?.focus(); return; }
+      if (e.target.matches("[data-grade]")) saveResult(row);
+    });
+    $("[data-opencert]", check).addEventListener("change", (e) => { uploadOpenCert(e.target.files?.[0]); e.target.value = ""; });
     $(".files", check).addEventListener("click", async (e) => {
       const open = e.target.closest("[data-open]"), drop = e.target.closest("[data-drop]");
       if (open) {
