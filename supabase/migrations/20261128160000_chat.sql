@@ -558,3 +558,12 @@ begin
     alter publication supabase_realtime add table public.chat_messages;
   end if;
 end $$;
+
+-- VIA chats for applications a centre accepted before this migration ran (the VIA groups
+-- migration calls chat_open_via only once it exists). Skipped when the VIA tables aren't there yet.
+do $$
+begin
+  if to_regprocedure('public.via_sync_chat(uuid)') is not null and to_regclass('public.via_applications') is not null then
+    execute 'select public.via_sync_chat(id) from public.via_applications where status = ''accepted''';
+  end if;
+end $$;
