@@ -119,12 +119,27 @@
 .cc-cost__figs dd { margin: 0; font-size: 17px; color: var(--text-2); display: grid; gap: 12px; }
 .cc-cost__num { font-size: clamp(72px, 9vw, 140px); line-height: .9; letter-spacing: -0.05em; font-weight: 800; color: var(--accent); }
 
+/* founding centres: the special-access offer, on the panel tone */
+.cc-found { background: var(--surface); padding: 160px var(--gutter); display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 72px 6vw; align-items: center; }
+.cc-found__head { display: grid; gap: 24px; justify-items: start; }
+.cc-found__head h2 { max-width: 13ch; font-size: clamp(40px, 4.6vw, 68px); }
+.cc-found__head p { font-size: 20px; color: var(--text); max-width: 32rem; }
+.cc-found__ui { display: grid; gap: 16px; }
+.cc-found__ui .ui-mini { background: var(--bg); }
+.cc-found__ui .ui-mini:last-child { margin-left: 12%; }
+.ui-code { white-space: nowrap; font-variant-numeric: tabular-nums; letter-spacing: .04em; color: var(--accent); }
+.cc-found__perks { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; }
+.cc-found__perks li { display: grid; gap: 10px; align-content: start; }
+.cc-found__perks h3 { font-size: 22px; letter-spacing: -0.02em; }
+.cc-found__perks p { color: var(--text-2); font-size: 17px; }
+
 .cc-cta h2 { max-width: 12ch; }
 .cc-cta { text-shadow: none; }
 .footer--short { min-height: 0; padding-top: 120px; }
 
 @media (max-width: 1024px) {
-  .cc-hero, .cc-families, .cc-step, .cc-safety__inner { grid-template-columns: minmax(0, 1fr); }
+  .cc-hero, .cc-families, .cc-step, .cc-safety__inner, .cc-found { grid-template-columns: minmax(0, 1fr); }
+  .cc-found__perks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cc-hero { min-height: 0; padding-top: 120px; }
   .cc-step:nth-child(even) .cc-step__text { order: 0; }
   .cc-step:nth-child(odd) .cc-step__ui { justify-self: start; }
@@ -136,7 +151,10 @@
   .cc-hero { padding: 104px var(--gutter) 72px; gap: 40px; }
   .cc-hero__lede { font-size: 19px; }
   .cc-hero__actions .btn { width: 100%; }
-  .cc-families, .cc-try, .cc-safety { padding-block: 96px; }
+  .cc-families, .cc-try, .cc-safety, .cc-found { padding-block: 96px; }
+  .cc-found { gap: 48px; }
+  .cc-found__perks { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .cc-found__ui .ui-mini:last-child { margin-left: 0; }
   .cc-ledger { grid-template-columns: minmax(0, 1fr); }
   .cc-ledger__col { padding: 24px; }
   .cc-how { padding: 120px var(--gutter) 64px; gap: 56px; }
