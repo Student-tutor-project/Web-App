@@ -40,15 +40,26 @@ export function demoData() {
       { id: "a6", roleId: "r1", kind: "one", name: "Kavya", level: "Secondary 4", subjects: ["Maths", "Science"], under18: true, note: "", appliedAt: day(-11, 10), status: "accepted" },
     ],
     sessions: [
-      { id: "s1", roleId: "r1", date: day(-4, 16), entries: [
+      { id: "s1", roleId: "r1", date: day(-4, 16), children: 9, entries: [
         { id: "h1", name: "Shi Ting", hours: 2, status: "logged" },
         { id: "h2", name: "Daniel", hours: 2, status: "logged" },
         { id: "h3", name: "Kavya", hours: 2, status: "logged" },
       ] },
-      { id: "s2", roleId: "r1", date: day(-11, 16), entries: [
+      { id: "s2", roleId: "r1", date: day(-11, 16), children: 11, entries: [
         { id: "h4", name: "Shi Ting", hours: 2, status: "confirmed" },
         { id: "h5", name: "Daniel", hours: 2, status: "confirmed" },
         { id: "h6", name: "Kavya", hours: 1.5, status: "logged" },
+      ] },
+      { id: "s3", roleId: "r3", date: day(-63, 19), children: 7, entries: [
+        { id: "h7", name: "Daniel", hours: 2, status: "confirmed" },
+        { id: "h8", name: "Ethan", hours: 2, status: "confirmed" },
+      ] },
+      { id: "s4", roleId: "r3", date: day(-56, 19), children: 8, entries: [
+        { id: "h9", name: "Daniel", hours: 2, status: "confirmed" },
+        { id: "h10", name: "Ethan", hours: 2, status: "confirmed" },
+      ] },
+      { id: "s5", roleId: "r3", date: day(-49, 19), children: 6, entries: [
+        { id: "h11", name: "Ethan", hours: 2, status: "confirmed" },
       ] },
     ],
   };

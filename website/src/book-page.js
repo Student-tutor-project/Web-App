@@ -6,6 +6,7 @@ import "./style.css";
 import { supabase } from "./supabase.js";
 import { initAccount } from "./account.js";
 import { EXAMS, examById, meetsBar, ROUTE_LABEL } from "./grades.js";
+const EXAM_SHORT = { o_level: "O-Level", a_level: "A-Level", school: "school exam", ip: "IP", psle: "PSLE", ib: "IB", igcse: "IGCSE" };
 
 const HOURS = Array.from({ length: 13 }, (_, i) => 8 + i);   // lessons can start 8am to 8pm
 const WEEKS_AHEAD = 4;
@@ -247,12 +248,22 @@ const Parent = (() => {
     if (fail && !user) return false;                              // public browsing isn't switched on yet: show the log-in page
     if (fail) { picks.innerHTML = `<p class="picks__empty">${esc(explain(fail))}</p>`; return; }
     tutors = t.data; slots = s.data; bookings = b.data;
+    if (user) await attachResults(tutors);
     if (tutor) tutor = tutors.find((x) => x.id === tutor.id) || null;
     renderList();
     renderTimes();
     renderLessons($('[data-lessons="parent"]'), bookings, "parent");
     resumePending();
     return true;
+  }
+  // signed in, checked grades come straight from tutor_results (approved tutors' rows are readable);
+  // signed out, public_tutors() already carries them. Before the verification change is live this
+  // read fails, and the cards fall back to "Grades checked".
+  async function attachResults(list) {
+    const { data, error } = await supabase.from("tutor_results").select("tutor_id, subject, exam, grade, verified_by_route")
+      .in("tutor_id", list.map((x) => x.id)).not("verified_by_route", "is", null);
+    if (error) return;
+    for (const x of list) x.results = data.filter((r) => r.tutor_id === x.id).map((r) => ({ subject: r.subject, exam: r.exam, grade: r.grade, route: r.verified_by_route }));
   }
   // an hour tapped before logging in is picked again once they're in
   const PENDING = "st:pending-hour";
@@ -285,12 +296,22 @@ const Parent = (() => {
       const when = next ? `Next open: ${fLong.format(new Date(next.starts_at))}, ${hourLabel(new Date(next.starts_at).getHours())}` : "No open hours in the next four weeks";
       return `<button type="button" class="pick" role="radio" aria-checked="${tutor?.id === t.id}" data-tutor="${t.id}">
         <span class="pick__name">${esc(t.display_name)}</span><span class="pick__rate">S$${t.rate} an hour</span>
-        <span class="pick__check">Grades checked</span>
+        ${gradeBadges(t)}
         <span class="pick__meta">${esc(meta)}</span>
         ${t.about ? `<span class="pick__about">${esc(t.about)}</span>` : ""}
         <span class="pick__next${next ? "" : " is-none"}">${when}</span>
       </button>`;
     }).join("");
+  }
+
+  // one badge per checked subject, the subjects the parent filtered for first
+  function gradeBadges(t) {
+    const rs = (t.results || []).slice().sort((a, b) => (b.subject === filter.subject) - (a.subject === filter.subject) || a.subject.localeCompare(b.subject));
+    if (!rs.length) return `<span class="pick__check">Grades checked</span>`;
+    return `<span class="pick__grades" aria-label="Checked grades">${rs.map((r) => {
+      const e = examById(r.exam), grade = e?.marks ? `${r.grade}%` : r.grade;
+      return `<span class="grade" title="${esc(ROUTE_LABEL[r.route] || "Checked")}"><span class="grade__subject">${esc(r.subject)}</span> <strong class="grade__mark">${esc(grade)}</strong> <span class="grade__exam">${esc(EXAM_SHORT[r.exam] || "")}</span></span>`;
+    }).join("")}</span>`;
   }
 
   function renderTimes() {
@@ -696,7 +717,10 @@ const Tutor = (() => {
       const url = linkFor(request.token);
       const msg = `Hi, I'd like to tutor younger students online on Student Tutor. Please read this and agree if you're happy for me to: ${url}`;
       $("#g-link").value = url;
-      $("[data-wa]", guardian).href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      // the phone's own share sheet, so the tutor picks the app; no WhatsApp link from us
+      const shareBtn = $("[data-share-link]", guardian);
+      shareBtn.hidden = !navigator.share;
+      shareBtn.onclick = () => navigator.share({ title: "Please agree to my tutoring on Student Tutor", text: msg }).catch(() => {});
       const mail = $("[data-mail]", guardian), email = request.guardian_contact.includes("@") ? request.guardian_contact : "";
       mail.hidden = !email;
       if (email) mail.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent("Please agree to my tutoring on Student Tutor")}&body=${encodeURIComponent(msg)}`;

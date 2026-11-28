@@ -1,0 +1,18 @@
+/* money.html: the first-month comparison. Flat tone steps, no rules or shadows. */
+.cut { display: grid; gap: 20px; margin-top: 12px; padding: 28px; background: var(--surface); border-radius: var(--radius-panel); }
+.doc .cut__h { margin: 0; font-size: 20px; }
+.cut__inputs { display: grid; grid-template-columns: repeat(2, minmax(0, 12rem)); gap: 16px; }
+.cut__rows { margin: 0; display: grid; gap: 4px; }
+.cut__row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 14px 16px; background: rgba(238,242,243,.04); border-radius: var(--radius); }
+.cut__row dt { color: var(--text-2); font-size: 17px; }
+.cut__row dd { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cut__row--them dd { color: var(--alert); }
+.cut__row--us { background: rgba(242,194,107,.12); }
+.cut__row--us dt { color: var(--text); font-weight: 600; }
+.cut__row--us dd { color: var(--sun); font-size: 34px; }
+.doc .cut__note { font-size: 15px; color: var(--muted); }
+@media (max-width: 560px) {
+  .cut { padding: 20px 16px; }
+  .cut__inputs { grid-template-columns: 1fr 1fr; }
+  .cut__row { flex-direction: column; align-items: flex-start; gap: 2px; }
+}

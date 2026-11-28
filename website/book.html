@@ -149,6 +149,7 @@
                 <label class="field__label" for="c-note">What should the tutor know? <span class="field__opt">(optional)</span></label>
                 <textarea id="c-note" name="note" rows="3" maxlength="280" placeholder="Topics to cover, a test coming up"></textarea>
               </div>
+              <p class="confirm__fine">You pay the tutor's rate and nothing else. You can cancel from Your lessons any time before the lesson starts, at no charge. Please give at least 24 hours' notice so the tutor can plan.</p>
               <p class="error" role="alert" hidden></p>
               <div class="step__nav">
                 <button type="button" class="btn btn--quiet" data-cancel-pick>Choose another hour</button>
@@ -233,7 +234,7 @@
               <input id="g-link" readonly />
               <div class="guardian__acts">
                 <button type="button" class="btn btn--quiet btn--small" data-copy-link>Copy link</button>
-                <a class="btn btn--quiet btn--small" data-wa target="_blank" rel="noopener">Send on WhatsApp</a>
+                <button type="button" class="btn btn--quiet btn--small" data-share-link hidden>Share</button>
                 <a class="btn btn--quiet btn--small" data-mail hidden>Send by email</a>
               </div>
             </div>

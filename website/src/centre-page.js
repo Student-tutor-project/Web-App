@@ -4,6 +4,7 @@
 // every write goes through `store`, so swapping the demo for the database touches only that.
 import "./style.css";
 import "./centres.css";
+import "./impact.css";
 import { demoData } from "./centre-demo.js";
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -43,6 +44,7 @@ const store = {
   },
   setRoleStatus: async (id, status) => { db.roles.find((r) => r.id === id).status = status; },
   decide: async (id, status) => { db.applications.find((a) => a.id === id).status = status; },
+  setChildren: async (sessionId, n) => { db.sessions.find((s) => s.id === sessionId).children = n; },
   setHours: async (ids, status) => db.sessions.flatMap((s) => s.entries).filter((e) => ids.includes(e.id)).forEach((e) => { e.status = status; }),
 };
 
@@ -97,6 +99,7 @@ function renderAll() {
   renderRoles();
   renderApps();
   renderHours();
+  renderImpact();
   renderCentre();
 }
 
@@ -253,6 +256,8 @@ function renderHours() {
         <div><h3 class="cd-row__title">${esc(r.title)}</h3><p class="cd-row__meta">${fDay.format(new Date(s.date))}, ${span(r.start, r.end)}</p></div>
         ${open.length > 1 ? `<button type="button" class="btn btn--primary btn--small" data-confirm="${open.map((e) => e.id).join(",")}">Confirm all ${open.length}</button>` : ""}
       </div>
+      <label class="cd-kids"><span>Children who came</span>
+        <input type="number" inputmode="numeric" min="0" max="200" step="1" value="${s.children ?? ""}" placeholder="0" data-children="${s.id}" /></label>
       <ul class="cd-entries">${open.map((e) => `<li class="cd-entry">
         <span class="cd-entry__name">${esc(e.name)}</span>
         <span class="cd-entry__hrs">${hrs(e.hours)}${e.hours !== planned ? ` <span class="cd-entry__diff">(session is ${hrs(planned)})</span>` : ""}</span>
@@ -277,6 +282,14 @@ function renderHours() {
     <p class="cd-fine">Only your centre can confirm hours. Students can't change an entry once you've confirmed it.</p>`;
 }
 
+$('[data-panel="hours"]').addEventListener("change", async (e) => {
+  const i = e.target.closest("[data-children]");
+  if (!i) return;
+  const n = i.value === "" ? null : Math.max(0, Math.min(200, Math.round(Number(i.value))));
+  await store.setChildren(i.dataset.children, n);
+  renderImpact();
+});
+
 $('[data-panel="hours"]').addEventListener("click", async (e) => {
   const b = e.target.closest("button");
   if (!b) return;
@@ -287,6 +300,84 @@ $('[data-panel="hours"]').addEventListener("click", async (e) => {
   }
   if (b.dataset.reject) { await store.setHours([b.dataset.reject], "rejected"); toast("Sent back. The student sees it wasn't confirmed and can log it again with the right hours."); }
   renderAll();
+});
+
+// ---------------------------------------------------------------------
+// Impact: the numbers a centre can show its funders. Counts only, never a child's name.
+// ---------------------------------------------------------------------
+function impact() {
+  const ss = db.sessions.slice().sort((a, b) => a.date.localeCompare(b.date));
+  const confirmed = ss.flatMap((s) => s.entries.filter((e) => e.status === "confirmed").map((e) => ({ ...e, s })));
+  const counted = ss.filter((s) => Number.isFinite(s.children));
+  const kids = counted.reduce((n, s) => n + s.children, 0);
+  const byRole = db.roles.map((r) => {
+    const rs = ss.filter((s) => s.roleId === r.id), rc = rs.filter((s) => Number.isFinite(s.children));
+    return { r, sessions: rs.length, hours: confirmed.filter((e) => e.s.roleId === r.id).reduce((n, e) => n + e.hours, 0),
+      volunteers: new Set(rs.flatMap((s) => s.entries.map((e) => e.name))).size, kids: rc.reduce((n, s) => n + s.children, 0), counted: rc.length };
+  }).filter((x) => x.sessions);
+  return { ss, from: ss[0]?.date, to: ss.at(-1)?.date, sessions: ss.length, hours: confirmed.reduce((n, e) => n + e.hours, 0),
+    volunteers: new Set(ss.flatMap((s) => s.entries.map((e) => e.name))).size, kids, counted: counted.length,
+    avg: counted.length ? kids / counted.length : 0, byRole };
+}
+const num = (n) => String(Math.round(n * 10) / 10);
+
+function summaryText(m) {
+  return `${db.centre.name}, volunteer tuition with Student Tutor, ${fLong.format(new Date(m.from))} to ${fLong.format(new Date(m.to))}: `
+    + `${plural(m.sessions, "session")} run, ${hrs(m.hours)} of volunteer tuition confirmed by our staff, from ${plural(m.volunteers, "student volunteer")}. `
+    + (m.counted ? `${m.kids} child attendances across ${plural(m.counted, "session")} where we counted, about ${num(m.avg)} children a session. ` : "")
+    + `No child's name or family details are recorded.`;
+}
+
+function renderImpact() {
+  const p = $('[data-panel="impact"]'), m = impact();
+  if (!m.sessions) { p.innerHTML = `<p class="cd-quiet">Once your first session runs, its numbers appear here, ready for your funders.</p>`; return; }
+  p.innerHTML = `
+    <div class="cd-section">
+      <h2 class="cd-section__h">${fLong.format(new Date(m.from))} to ${fLong.format(new Date(m.to))}</h2>
+      <dl class="im-figs">
+        <div class="im-fig im-fig--lead"><dt>Child attendances</dt><dd>${m.kids}</dd><p>about ${num(m.avg)} a session, counted in ${plural(m.counted, "session")}</p></div>
+        <div class="im-fig"><dt>Volunteer hours confirmed</dt><dd>${num(m.hours)}</dd></div>
+        <div class="im-fig"><dt>Sessions run</dt><dd>${m.sessions}</dd></div>
+        <div class="im-fig"><dt>Student volunteers</dt><dd>${m.volunteers}</dd></div>
+      </dl>
+      ${m.counted < m.sessions ? `<p class="cd-fine">${plural(m.sessions - m.counted, "session")} has no head count yet. Add it on the Hours tab when you confirm that session.</p>`.replace("sessions has", "sessions have") : ""}
+    </div>
+    <div class="cd-section">
+      <h2 class="cd-section__h">By role</h2>
+      <div class="im-table-wrap"><table class="im-table">
+        <thead><tr><th scope="col">Role</th><th scope="col">Sessions</th><th scope="col">Volunteers</th><th scope="col">Hours confirmed</th><th scope="col">Child attendances</th></tr></thead>
+        <tbody>${m.byRole.map((x) => `<tr><th scope="row">${esc(x.r.title)}</th><td data-label="Sessions">${x.sessions}</td><td data-label="Volunteers">${x.volunteers}</td><td data-label="Hours confirmed">${num(x.hours)}</td><td data-label="Child attendances">${x.counted ? x.kids : "Not counted"}</td></tr>`).join("")}</tbody>
+      </table></div>
+    </div>
+    <div class="cd-section">
+      <h2 class="cd-section__h">For your funders</h2>
+      <p class="im-summary" data-summary>${esc(summaryText(m))}</p>
+      <div class="im-actions">
+        <button type="button" class="btn btn--primary btn--small" data-copy-summary>Copy this summary</button>
+        <button type="button" class="btn btn--quiet btn--small" data-download-csv>Download sessions (CSV)</button>
+      </div>
+      <p class="cd-fine">The summary holds counts only. The CSV lists volunteers by first name so funders can see who taught. Children never appear in either.</p>
+    </div>`;
+}
+
+$('[data-panel="impact"]').addEventListener("click", async (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const m = impact();
+  if (b.hasAttribute("data-copy-summary")) {
+    try { await navigator.clipboard.writeText(summaryText(m)); toast("Copied. Paste it into your report or grant form."); }
+    catch { toast("Couldn't copy here. Select the text and copy it yourself."); }
+  }
+  if (b.hasAttribute("data-download-csv")) {
+    const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = [["Date", "Role", "Volunteers", "Volunteer hours confirmed", "Children who came"]]
+      .concat(m.ss.map((s) => [s.date.slice(0, 10), roleOf(s.roleId).title, s.entries.map((x) => x.name).join(", "),
+        s.entries.filter((x) => x.status === "confirmed").reduce((n, x) => n + x.hours, 0), s.children ?? ""]));
+    const url = URL.createObjectURL(new Blob([rows.map((r) => r.map(cell).join(",")).join("\r\n")], { type: "text/csv" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: "volunteer-sessions.csv" });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 });
 
 // ---------------------------------------------------------------------
