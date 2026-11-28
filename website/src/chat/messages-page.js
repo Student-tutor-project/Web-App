@@ -114,7 +114,13 @@ async function enter() {
 
 async function loadList() {
   try { chats = await store.chats(); }
-  catch (e) { list.innerHTML = `<li class="chat__empty">We couldn't load your chats: ${esc(e.message)}. Refresh to try again.</li>`; return; }
+  catch (e) {
+    // before the chat database change is run, the functions don't exist yet (PostgREST PGRST202)
+    list.innerHTML = e?.code === "PGRST202"
+      ? `<li class="chat__empty">Chat isn't switched on yet. Until then, use the Report a problem link on your booking if you need us.</li>`
+      : `<li class="chat__empty">We couldn't load your chats: ${esc(e.message)}. Refresh to try again.</li>`;
+    return;
+  }
   if (!chats.length) {
     list.innerHTML = `<li class="chat__empty">No chats yet. Book a lesson on the <a href="./book.html">booking page</a> and a chat with your tutor opens here. Volunteers get a chat when a centre accepts them.</li>`;
     return;

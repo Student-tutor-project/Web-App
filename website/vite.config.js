@@ -8,7 +8,6 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         main: resolve(import.meta.dirname, "index.html"),
-        money: resolve(import.meta.dirname, "money.html"),
         book: resolve(import.meta.dirname, "book.html"),
         admin: resolve(import.meta.dirname, "admin.html"),
         consent: resolve(import.meta.dirname, "consent.html"),
