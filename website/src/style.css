@@ -336,6 +336,7 @@ textarea::placeholder { color: #6A7A84; }
 .confirm { display: grid; gap: 20px; padding: 32px; background: var(--surface); border: 0; border-radius: var(--radius-panel); }
 .confirm[hidden] { display: none; }
 .confirm__h { font-size: 24px; }
+.confirm__fine { font-size: 15px; line-height: 1.5; color: var(--text-2); max-width: 60ch; }
 .done-note { padding: 20px 24px; border-left: 3px solid var(--accent); background: var(--surface); }
 .done-note strong { display: block; margin-bottom: 4px; }
 
@@ -429,6 +430,11 @@ textarea::placeholder { color: #6A7A84; }
 .tick { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; color: #D3DCE0; cursor: pointer; }
 .tick input { width: 20px; height: 20px; min-height: 0; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
 .pick__check { grid-column: 2; grid-row: 2; font-size: 14px; color: var(--accent); white-space: nowrap; text-align: right; }
+/* checked grades on a tutor card: one flat tag per subject, the grade in sun */
+.pick__grades { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 2px; }
+.grade { display: inline-flex; align-items: baseline; gap: 6px; min-height: 28px; padding: 4px 10px; border-radius: var(--radius); background: rgba(168,213,242,.10); font-size: 14px; color: var(--text); }
+.grade__mark { color: var(--sun); font-weight: 700; font-variant-numeric: tabular-nums; }
+.grade__exam { color: var(--muted); }
 .bar__admin[hidden], .bar__messages[hidden] { display: none; }
 
 /* ---- admin: tutor checks ---- */
