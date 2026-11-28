@@ -8,6 +8,7 @@ const ERRORS = [
   [/already registered|already been registered|already exists/i, "There's already an account with this email. Log in instead."],
   [/rate limit|too many/i, "Too many tries in a short time. Wait a minute, then try again."],
   [/not authorized|address .* invalid|invalid email/i, "We can't send email to that address. Check it, or use another one."],
+  [/different from the old|same password/i, "That's your current password. Choose a different one."],
   [/password/i, "Use a stronger password: at least 8 characters, mixing letters and numbers."],
   [/fetch|network/i, "We couldn't reach the server. Check your connection and try again."],
 ];
@@ -34,20 +35,45 @@ export function initAccount({ lenis } = {}) {
     document.body.classList.toggle("signed-in", !!u);
   }
   supabase?.auth.getSession().then(({ data }) => setUser(data.session?.user || null));
-  supabase?.auth.onAuthStateChange((_event, session) => setUser(session?.user || null));
+  supabase?.auth.onAuthStateChange((event, session) => {
+    setUser(session?.user || null);
+    if (event === "PASSWORD_RECOVERY") setTimeout(() => open("reset"), 0);   // came back from the reset email
+  });
 
+  // modes: login, signup, reset (set a new password after opening the emailed reset link)
+  const emailField = dlg.querySelector("#acc-email").closest(".field");
+  const tabs = dlg.querySelector(".account__tabs");
   function setMode(m) {
     mode = m;
-    const signup = m === "signup";
-    title.textContent = signup ? "Create an account" : "Log in";
-    submit.textContent = signup ? "Create account" : "Log in";
-    pass.autocomplete = signup ? "new-password" : "current-password";
-    dlg.querySelectorAll("[data-only=signup]").forEach((el) => { el.hidden = !signup; });
+    const signup = m === "signup", reset = m === "reset";
+    title.textContent = signup ? "Create an account" : reset ? "Choose a new password" : "Log in";
+    submit.textContent = signup ? "Create account" : reset ? "Save new password" : "Log in";
+    pass.autocomplete = signup || reset ? "new-password" : "current-password";
+    dlg.querySelectorAll("[data-only=signup]").forEach((el) => { el.hidden = !signup && !(reset && el.classList.contains("field__hint")); });
+    emailField.hidden = reset;
+    tabs.hidden = reset;
     dlg.querySelectorAll("[role=tab]").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.mode === m)));
     sw.innerHTML = signup
       ? 'Already have an account? <button type="button" data-mode="login">Log in</button>'
-      : 'New to Student Tutor? <button type="button" data-mode="signup">Create an account</button>';
+      : reset ? ""
+      : 'New to Student Tutor? <button type="button" data-mode="signup">Create an account</button><br><button type="button" data-forgot>Forgot your password?</button>';
     err.hidden = true;
+  }
+  // "Forgot your password?": email a reset link that comes back to the booking page
+  async function sendReset(link) {
+    const email = form.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      err.textContent = "Type your email above first, then tap Forgot your password again.";
+      err.hidden = false;
+      form.email.focus();
+      return;
+    }
+    if (!supabase) return;
+    link.disabled = true;
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: new URL("./book.html", location.href).href });
+    link.disabled = false;
+    if (error) { err.textContent = explain(error); err.hidden = false; return; }
+    showDone("Check your email", `If there's an account for ${email}, we've sent it a link. Open it to choose a new password.`, null);
   }
   function setRole(r) {
     role = r;
@@ -62,7 +88,7 @@ export function initAccount({ lenis } = {}) {
     setRole(from?.dataset.role || "parent");  // Book a tutor and the child's chair start as Parent, Teach with us and the tutor's chair as Student tutor
     lenis?.stop();
     dlg.showModal();
-    dlg.querySelector(mode === "signup" ? "#acc-name" : "#acc-email").focus();
+    dlg.querySelector(mode === "signup" ? "#acc-name" : mode === "reset" ? "#acc-pass" : "#acc-email").focus();
   }
   function close() { dlg.close(); }
   dlg.addEventListener("close", () => { lenis?.start(); opener?.focus?.(); });
@@ -101,6 +127,8 @@ export function initAccount({ lenis } = {}) {
       goBook();
       return;
     }
+    const fg = e.target.closest("[data-forgot]");
+    if (fg) return sendReset(fg);
     const m = e.target.closest("[data-mode]");
     if (m) { setMode(m.dataset.mode); dlg.querySelector("#acc-email").focus(); }
     const chip = e.target.closest(".chip");
@@ -111,7 +139,8 @@ export function initAccount({ lenis } = {}) {
     e.preventDefault();
     const email = form.email.value.trim(), pw = form.password.value, name = form.name.value.trim();
     let msg = "";
-    if (mode === "signup" && !name) msg = "Add your name.";
+    if (mode === "reset") msg = pw.length < 8 ? "Use a password with at least 8 characters." : "";
+    else if (mode === "signup" && !name) msg = "Add your name.";
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) msg = "Enter your email address, like name@example.com.";
     else if (!pw) msg = "Enter your password.";
     else if (mode === "signup" && pw.length < 8) msg = "Use a password with at least 8 characters.";
@@ -121,9 +150,15 @@ export function initAccount({ lenis } = {}) {
     err.hidden = true;
     const label = submit.textContent;
     submit.disabled = true;
-    submit.textContent = mode === "signup" ? "Creating account…" : "Logging in…";
+    submit.textContent = mode === "signup" ? "Creating account…" : mode === "reset" ? "Saving…" : "Logging in…";
     try {
-      if (mode === "signup") {
+      if (mode === "reset") {
+        const { error } = await supabase.auth.updateUser({ password: pw });
+        if (error) throw error;
+        form.reset();
+        const isParent = user?.user_metadata?.role !== "tutor";
+        showDone("Password changed", "You're logged in with your new password.", isParent);
+      } else if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({
           email, password: pw,
           options: { data: { full_name: name, role }, emailRedirectTo: location.origin + location.pathname },

@@ -33,7 +33,12 @@ const ERRORS = [
 // one reusable Google Meet or Zoom link per tutor
 const MEET_LINK = /^https:\/\/(meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}(\?\S*)?|([a-z0-9-]+\.)?zoom\.us\/(j|my)\/\S+)$/i;
 const LINK_HELP = "Paste a Google Meet or Zoom link, like https://meet.google.com/abc-defg-hij or https://zoom.us/j/1234567890.";
-const explain = (e) => (ERRORS.find(([re]) => re.test(e?.message || "")) || [null, `Something went wrong: ${e?.message || "unknown error"}. Try again.`])[1];
+const explain = (e) => {
+  const hit = ERRORS.find(([re]) => re.test(e?.message || ""));
+  if (hit) return hit[1];
+  console.error(e);                                               // the raw message is for us, not for parents
+  return "Something went wrong on our side. Try again in a minute, or use Report a problem at the bottom of the page.";
+};
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -59,7 +64,14 @@ if (!supabase) {
 function route(u) {
   user = u;
   const who = $(".bar__who");
-  if (!u) { role = null; who.hidden = true; $(".bar__admin").hidden = true; show("out"); return; }
+  if (!u) {
+    role = null; who.hidden = true; $(".bar__admin").hidden = true;
+    // signed out: parents can still look at tutors and open hours; booking asks them to log in
+    week = 0;
+    Parent.load().then((ok) => { if (user) return; document.body.classList.toggle("browsing", ok); show(ok ? "parent" : "out"); });
+    return;
+  }
+  document.body.classList.remove("browsing");
   role = u.user_metadata?.role === "tutor" ? "tutor" : "parent";   // older "student" accounts book like parents
   const first = (u.user_metadata?.full_name || "").split(" ")[0];
   who.hidden = !first;
@@ -109,17 +121,20 @@ function renderTimetable(el, cellFor) {
         aria-label="${esc(name)}"${c.pressed !== undefined ? ` aria-pressed="${c.pressed}"` : ""}${c.disabled || past ? " disabled" : ""}>${c.text || ""}</button>`;
     }
   }
+  const focused = el.contains(document.activeElement) ? document.activeElement.dataset.at : null;
   el.innerHTML = html;
+  if (focused) el.querySelector(`[data-at="${focused}"]`)?.focus({ preventScroll: true });
 }
 const weekEnd = () => { const d = startOfToday(); d.setDate(d.getDate() + WEEKS_AHEAD * 7); return d; };
 
 // ---- lessons list, shared ----
+const isOver = (b) => new Date(b.starts_at).getTime() + b.minutes * 60000 <= Date.now();
 function renderLessons(el, rows, side) {
-  const upcoming = rows.filter((b) => new Date(b.starts_at).getTime() + b.minutes * 60000 > Date.now())
-    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const upcoming = rows.filter((b) => !isOver(b)).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  renderPast(el, rows, side);
   if (!upcoming.length) {
     el.innerHTML = `<li class="lessons__empty">${side === "parent"
-      ? "No lessons booked yet. Choose a tutor above and tap a lit hour to book one."
+      ? `${rows.some(isOver) ? "No upcoming lessons." : "No lessons booked yet."} Choose a tutor above and tap a lit hour to book one.`
       : "No lessons booked yet. Open some hours on your week, and parents can book them."}</li>`;
     return;
   }
@@ -139,8 +154,36 @@ function renderLessons(el, rows, side) {
       <p class="lesson__what">${who}${note}</p>
       <div class="lesson__acts">${link}<button type="button" class="btn btn--quiet btn--small" data-cancel="${b.id}">Cancel lesson</button>
         <a class="lesson__report" href="${reportHref(b, at)}">Report a problem</a></div>
+      <div class="lesson__sure" data-sure="${b.id}" hidden>
+        <p>${side === "parent"
+          ? `Cancel this lesson? ${esc(b.tutor_profiles?.display_name || "The tutor")}'s hour opens up for other families. We don't message the tutor yet, so let them know too if you can.`
+          : `Cancel this lesson? ${esc(b.parent_name || "The parent")} won't get a message from us yet, so tell them yourself before the lesson.`}</p>
+        <p class="error" role="alert" hidden></p>
+        <div class="lesson__acts"><button type="button" class="btn btn--primary btn--small" data-cancel-yes="${b.id}">Yes, cancel it</button>
+          <button type="button" class="btn btn--quiet btn--small" data-cancel-no="${b.id}">Keep the lesson</button></div>
+      </div>
     </li>`;
   }).join("");
+}
+// the last ten lessons that have already happened, newest first
+function renderPast(el, rows, side) {
+  const past = rows.filter(isOver).sort((a, b) => b.starts_at.localeCompare(a.starts_at)).slice(0, 10);
+  let box = el.parentElement.querySelector(".past");
+  if (!past.length) { box?.remove(); return; }
+  if (!box) {
+    box = document.createElement("details");
+    box.className = "past";
+    el.after(box);
+  }
+  box.innerHTML = `<summary>Past lessons (${past.length})</summary><ul class="lessons__list">${past.map((b) => {
+    const at = new Date(b.starts_at);
+    const what = side === "parent"
+      ? `${esc(b.subject)} with ${esc(b.tutor_profiles?.display_name || "your tutor")}, for ${esc(b.child_name)}`
+      : `${esc(b.subject)} for ${esc(b.child_name)}, ${esc(b.level)}`;
+    const again = side === "parent" ? `<button type="button" class="btn btn--quiet btn--small" data-again="${b.tutor_id}">Book again</button>` : "";
+    return `<li class="lesson lesson--past"><p class="lesson__when">${fLong.format(at)}<span>${timeRange(at, b.minutes)}</span></p>
+      <p class="lesson__what"><strong>${what}</strong></p><div class="lesson__acts">${again}<a class="lesson__report" href="${reportHref(b, at)}">Report a problem</a></div></li>`;
+  }).join("")}</ul>`;
 }
 // a prefilled email to the team about one lesson
 const REPORT_TO = "hello@studenttutor.example";
@@ -149,11 +192,27 @@ function reportHref(b, at) {
   const body = `Lesson: ${b.subject} for ${b.child_name}, ${fLong.format(at)}, ${timeRange(at, b.minutes)}\nLesson reference: ${b.id}\n\nWhat happened:\n`;
   return `mailto:${REPORT_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
-async function cancelLesson(id, after) {
-  if (!confirm("Cancel this lesson? The hour opens up for booking again.")) return;
-  const { error } = await supabase.rpc("cancel_booking", { p_booking: id });
-  if (error) return alert(explain(error));
-  after();
+// Cancel lesson asks inside the lesson row (no browser pop-up), then cancels
+function wireCancel(list, after) {
+  list.addEventListener("click", async (e) => {
+    const ask = e.target.closest("[data-cancel]"), yes = e.target.closest("[data-cancel-yes]"), no = e.target.closest("[data-cancel-no]");
+    if (ask) {
+      const sure = $(`[data-sure="${ask.dataset.cancel}"]`, list);
+      sure.hidden = false;
+      $("[data-cancel-no]", sure).focus();
+    }
+    if (no) {
+      $(`[data-sure="${no.dataset.cancelNo}"]`, list).hidden = true;
+      $(`[data-cancel="${no.dataset.cancelNo}"]`, list)?.focus();
+    }
+    if (yes) {
+      const sure = $(`[data-sure="${yes.dataset.cancelYes}"]`, list), err = $(".error", sure);
+      yes.disabled = true; yes.textContent = "Cancelling…";
+      const { error } = await supabase.rpc("cancel_booking", { p_booking: yes.dataset.cancelYes });
+      if (error) { yes.disabled = false; yes.textContent = "Yes, cancel it"; err.textContent = explain(error); err.hidden = false; return; }
+      after();
+    }
+  });
 }
 
 // =====================================================================
@@ -171,18 +230,37 @@ const Parent = (() => {
 
   async function load() {
     if (!wired) wire();
-    const [t, s, b] = await Promise.all([
+    // signed out, the public functions give only checked tutors' public details and their free hours
+    const [t, s, b] = await Promise.all(user ? [
       supabase.from("tutor_profiles").select("id, display_name, school, about, subjects, stages, rate, status").eq("status", "approved"),   // only checked tutors are listed
       supabase.from("slots").select("*").eq("booked", false).gt("starts_at", new Date().toISOString()).lt("starts_at", weekEnd().toISOString()).order("starts_at"),
       supabase.from("bookings").select("*, tutor_profiles(display_name)").eq("parent_id", user.id),
+    ] : [
+      supabase.rpc("public_tutors"),
+      supabase.rpc("public_open_slots", { p_until: weekEnd().toISOString() }),
+      Promise.resolve({ data: [] }),
     ]);
     const fail = t.error || s.error || b.error;
+    if (fail && !user) return false;                              // public browsing isn't switched on yet: show the log-in page
     if (fail) { picks.innerHTML = `<p class="picks__empty">${esc(explain(fail))}</p>`; return; }
     tutors = t.data; slots = s.data; bookings = b.data;
     if (tutor) tutor = tutors.find((x) => x.id === tutor.id) || null;
     renderList();
     renderTimes();
     renderLessons($('[data-lessons="parent"]'), bookings, "parent");
+    resumePending();
+    return true;
+  }
+  // an hour tapped before logging in is picked again once they're in
+  const PENDING = "st:pending-hour";
+  function resumePending() {
+    let p = null;
+    try { p = JSON.parse(sessionStorage.getItem(PENDING) || "null"); } catch {}
+    if (!p || !user) return;
+    try { sessionStorage.removeItem(PENDING); } catch {}
+    if (!tutors.some((t) => t.id === p.tutor)) return;
+    pickTutor(p.tutor);
+    pickHour(p.at);
   }
 
   function matching() {
@@ -240,12 +318,18 @@ const Parent = (() => {
   function pickHour(at) {
     const s = slots.find((x) => x.tutor_id === tutor?.id && new Date(x.starts_at).toISOString() === at);
     if (!s) return;
+    if (!user) {
+      try { sessionStorage.setItem(PENDING, JSON.stringify({ tutor: tutor.id, at })); } catch {}
+      $('[data-view="out"] [data-account="signup"]').click();     // the account panel, set to Parent
+      return;
+    }
     picked = s;
     const d = new Date(s.starts_at);
     $(".confirm__h", form).textContent = `${fLong.format(d)}, ${timeRange(d, s.minutes)}, with ${tutor.display_name}`;
     const subjects = filter.subject && tutor.subjects.includes(filter.subject) ? [filter.subject, ...tutor.subjects.filter((x) => x !== filter.subject)] : tutor.subjects;
     form.subject.innerHTML = subjects.map((x) => `<option>${esc(x)}</option>`).join("");
     if (filter.level) form.level.value = filter.level;
+    renderKids();
     err.hidden = true;
     form.hidden = false;
     renderTimes();
@@ -253,6 +337,24 @@ const Parent = (() => {
     form.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
+  function renderKids() {
+    const seen = new Map();
+    [...bookings].sort((a, b) => b.starts_at.localeCompare(a.starts_at)).forEach((b) => {
+      const k = b.child_name.trim().toLowerCase();
+      if (b.child_name && !seen.has(k)) seen.set(k, [b.child_name.trim(), b.level]);
+    });
+    let box = $(".kids", form);
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "kids";
+      form.child.closest(".field-row").before(box);
+    }
+    box.hidden = !seen.size;
+    box.innerHTML = seen.size ? `<span class="field__label" id="kids-l">Booking for</span><div class="chips" role="group" aria-labelledby="kids-l">${
+      [...seen.values()].slice(0, 6).map(([n, l]) => `<button type="button" class="chip" data-kid="${esc(JSON.stringify([n, l]))}">${esc(n)}${l ? `, ${esc(l)}` : ""}</button>`).join("")}</div>` : "";
+    const last = [...seen.values()][0];
+    if (last && !form.child.value) { form.child.value = last[0]; if (!filter.level && last[1]) form.level.value = last[1]; }
+  }
   function wire() {
     wired = true;
     $('[data-filter="subject"]', root).addEventListener("click", (e) => {
@@ -266,7 +368,22 @@ const Parent = (() => {
     tt.addEventListener("click", (e) => { const c = e.target.closest(".tt__cell.is-open"); if (c) pickHour(c.dataset.at); });
     $$("[data-week]", root).forEach((b) => b.addEventListener("click", () => { week += Number(b.dataset.week); renderTimes(); }));
     $("[data-cancel-pick]", form).addEventListener("click", () => { picked = null; form.hidden = true; renderTimes(); });
-    $('[data-lessons="parent"]').addEventListener("click", (e) => { const b = e.target.closest("[data-cancel]"); if (b) cancelLesson(b.dataset.cancel, load); });
+    wireCancel($('[data-lessons="parent"]'), load);
+    // Book again, from Past lessons: show that tutor's hours
+    $(".lessons", root).addEventListener("click", (e) => {
+      const b = e.target.closest("[data-again]"); if (!b) return;
+      if (!tutors.some((t) => t.id === b.dataset.again)) { b.replaceWith(Object.assign(document.createElement("span"), { className: "lesson__opens", textContent: "This tutor isn't taking bookings right now." })); return; }
+      pickTutor(b.dataset.again);
+      $(".find__times", root).scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    // tap a child you've booked for before to fill in their name and level
+    form.addEventListener("click", (e) => {
+      const k = e.target.closest("[data-kid]"); if (!k) return;
+      const [name, level] = JSON.parse(k.dataset.kid);
+      form.child.value = name;
+      if (level) form.level.value = level;
+      err.hidden = true;
+    });
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -309,7 +426,7 @@ const Tutor = (() => {
   const form = $(".profile", root);
   const err = $(".error", form), saved = $(".saved", form);
   const tt = $('[data-tt="tutor"]', root);
-  const ttErr = $(".tt-error", root), gate = $(".tt-gate", root);
+  const ttErr = $(".tt-error", root), ttSaved = $(".tt-saved", root), gate = $(".tt-gate", root);
   let profile = null, mine = [], bookings = [], busy = new Set(), wired = false;
 
   // the full profile row comes through a function: parents can only read the public columns
@@ -352,6 +469,9 @@ const Tutor = (() => {
 
   function renderTimes() {
     renderWeekNav(root);
+    const days = weekDays(), from = days[0].getTime(), to = from + 7 * 864e5;
+    const thisWeek = mine.filter((s) => { const t = new Date(s.starts_at).getTime(); return t >= from && t < to && t > Date.now(); });
+    $(".repeat", root).hidden = !profile || !thisWeek.length || week >= WEEKS_AHEAD - 1;
     gate.hidden = !!profile;
     $(".desk", root).classList.toggle("has-profile", !!profile);
     tt.classList.toggle("is-off", !profile);
@@ -360,11 +480,38 @@ const Tutor = (() => {
       const k = keyOf(at), s = byTime.get(k);
       const b = s?.booked && bookings.find((x) => x.slot_id === s.id);
       if (s?.booked) return { state: "booked", label: `booked${b ? ` by ${b.parent_name || "a parent"}` : ""}`, text: "Booked", disabled: true };
-      if (busy.has(k)) return { state: s ? "open is-busy" : "busy", label: "saving", disabled: true, pressed: !!s };
+      if (busy.has(k)) return { state: s ? "open is-busy" : "busy", label: "saving", pressed: !!s };
       return s ? { state: "open", label: "open, tap to close", pressed: true } : { label: "closed, tap to open", pressed: false };
     });
   }
 
+  // copy this week's open hours to every later week in the booking window
+  async function repeatWeek(btn) {
+    const days = weekDays(), from = days[0].getTime(), to = from + 7 * 864e5, end = weekEnd().getTime();
+    const have = new Set(mine.map((s) => new Date(s.starts_at).toISOString()));
+    const want = [];
+    for (const s of mine) {
+      const t = new Date(s.starts_at);
+      if (t.getTime() < from || t.getTime() >= to) continue;
+      for (let n = 1; ; n++) {
+        const d = new Date(t); d.setDate(t.getDate() + 7 * n);   // same weekday and clock time
+        if (d.getTime() >= end) break;
+        const k = d.toISOString();
+        if (!have.has(k)) { have.add(k); want.push(k); }
+      }
+    }
+    ttErr.hidden = true; ttSaved.hidden = true;
+    if (!want.length) { ttSaved.textContent = "The later weeks already have these hours open."; ttSaved.hidden = false; return; }
+    btn.disabled = true; btn.textContent = "Opening hours…";
+    // one insert per hour, so an hour that clashes doesn't stop the rest
+    const res = await Promise.all(want.map((k) => supabase.from("slots").insert({ tutor_id: user.id, starts_at: k, minutes: 60 }).select().single()));
+    btn.disabled = false; btn.textContent = "Open the same hours every week";
+    const ok = res.filter((r) => !r.error).map((r) => r.data), bad = res.length - ok.length;
+    mine.push(...ok);
+    ttSaved.textContent = `Opened ${ok.length} more ${ok.length === 1 ? "hour" : "hours"} in the coming weeks.${bad ? ` ${bad} couldn't be opened because they clash with other hours.` : ""}`;
+    ttSaved.hidden = false;
+    renderTimes();
+  }
   async function toggle(at) {
     if (!profile || busy.has(at)) return;
     ttErr.hidden = true;
@@ -389,9 +536,10 @@ const Tutor = (() => {
       c.setAttribute("aria-checked", String(c.getAttribute("aria-checked") !== "true"));
       err.hidden = true; saved.hidden = true;
     }));
-    tt.addEventListener("click", (e) => { const c = e.target.closest(".tt__cell:not(:disabled)"); if (c) toggle(c.dataset.at); });
+    tt.addEventListener("click", (e) => { const c = e.target.closest(".tt__cell:not(:disabled)"); if (c) { ttSaved.hidden = true; toggle(c.dataset.at); } });
+    $("[data-repeat]", root).addEventListener("click", (e) => repeatWeek(e.currentTarget));
     $$("[data-week]", root).forEach((b) => b.addEventListener("click", () => { week += Number(b.dataset.week); renderTimes(); }));
-    $('[data-lessons="tutor"]').addEventListener("click", (e) => { const b = e.target.closest("[data-cancel]"); if (b) cancelLesson(b.dataset.cancel, load); });
+    wireCancel($('[data-lessons="tutor"]'), load);
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
