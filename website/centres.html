@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Tutor for community centres</title>
+  <meta name="description" content="Community centres post volunteering roles, checked student tutors teach the children their families bring, and the centre confirms the students' VIA hours. Free for centres and families." />
+  <meta name="theme-color" content="#141C22" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141C22'/%3E%3Cpath d='M8 21 Q16 7 24 17' fill='none' stroke='%23A8D5F2' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='21' r='3.6' fill='%23A8D5F2'/%3E%3Ccircle cx='24' cy='20' r='3.2' fill='none' stroke='%23A8D5F2' stroke-width='2'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body class="cc">
+  <header class="bar bar--solid">
+    <a class="brand" href="./" aria-label="Student Tutor, home">
+      <svg class="brand__mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M7 20 Q20 2 33 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="7" cy="20" r="4.5" fill="currentColor"/><circle cx="33" cy="19" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+      <span>Student Tutor</span>
+    </a>
+    <nav class="bar__nav" aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#safety">Safety</a>
+      <a href="#questions">Questions</a>
+      <a class="btn btn--primary btn--small" href="./centre.html?demo">See the dashboard</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <!-- 1. What this is, and the one thing to do -->
+    <section class="cc-hero" aria-labelledby="cc-h">
+      <div class="cc-hero__copy" data-reveal>
+        <h1 id="cc-h">Free tuition, held at your centre.</h1>
+        <p class="cc-hero__lede">Post the volunteering roles you need. Checked secondary, JC and poly students apply, teach the children your families bring, and you confirm their VIA hours.</p>
+        <div class="cc-hero__actions">
+          <a class="btn btn--primary" href="./centre.html?demo">See the centre dashboard</a>
+          <a class="btn btn--quiet" href="mailto:hello@studenttutor.example?subject=Our%20centre%20would%20like%20to%20join&body=Centre%20name%3A%0AYour%20name%20and%20role%3A%0APhone%3A%0A">Bring us to your centre</a>
+        </div>
+        <p class="cc-hero__fine">Free for centres and for families. No fees, ever.</p>
+      </div>
+
+      <figure class="cc-hero__ui" data-reveal aria-label="A role as students see it on Student Tutor">
+        <div class="ui-role" data-ui>
+          <div class="ui-role__top">
+            <span class="ui-role__where">Seri Taman Community Club</span>
+            <span class="ui-tag ui-tag--open">Open</span>
+          </div>
+          <h2 class="ui-role__title">Primary 5 Maths homework club</h2>
+          <p class="ui-role__what">Help small groups of P5 children with their school Maths homework. Our staff stay in the room.</p>
+          <dl class="ui-role__facts">
+            <div><dt>When</dt><dd>Tuesdays, 4 to 6 pm</dd></div>
+            <div><dt>Where</dt><dd>At the centre, Activity Room 2</dd></div>
+            <div><dt>VIA hours</dt><dd>2 each session</dd></div>
+            <div><dt>Places</dt><dd><span class="ui-meter" style="--fill:.75" aria-hidden="true"></span> 3 of 4 filled</dd></div>
+          </dl>
+          <div class="ui-role__foot">
+            <span>Maths · Primary 5 and 6 · Age 15 and up</span>
+            <span class="ui-btn">Apply</span>
+          </div>
+        </div>
+        <figcaption>What a student sees when your role goes live.</figcaption>
+      </figure>
+    </section>
+
+    <!-- 2. The core promise: the centre knows the families, we never ask -->
+    <section class="cc-families" aria-labelledby="fam-h">
+      <div class="cc-families__head" data-reveal>
+        <h2 id="fam-h">Your families never fill in a form for us.</h2>
+        <p>You already know which children need help. You invite them, the way you run any programme at your centre. Student Tutor only handles the volunteers.</p>
+      </div>
+      <div class="cc-ledger" data-reveal>
+        <div class="cc-ledger__col">
+          <h3>What we hold</h3>
+          <ul>
+            <li>Your centre's name, address and registration number</li>
+            <li>The roles you post</li>
+            <li>Who applied, and who you accepted</li>
+            <li>The hours each student taught</li>
+          </ul>
+        </div>
+        <div class="cc-ledger__col cc-ledger__col--never">
+          <h3>What we never ask for</h3>
+          <ul>
+            <li>Household income or proof of need</li>
+            <li>Children's names, schools or results</li>
+            <li>NRIC or birth certificate numbers</li>
+            <li>Parents' phone numbers or addresses</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. How it runs: one role, start to finish -->
+    <section id="how" class="cc-how" aria-labelledby="how-h">
+      <h2 id="how-h" data-reveal>One role, from posting to hours.</h2>
+      <ol class="cc-steps">
+        <li class="cc-step" data-reveal>
+          <div class="cc-step__text">
+            <h3>You post what you need</h3>
+            <p>The subject, the level, the day and time, how many students, and the VIA hours each session earns. It takes about two minutes.</p>
+          </div>
+          <div class="cc-step__ui" data-ui>
+            <div class="ui-mini">
+              <p class="ui-mini__label">New role</p>
+              <p class="ui-mini__line"><span>Subject</span><strong>English</strong></p>
+              <p class="ui-mini__line"><span>Level</span><strong>Primary 3 and 4</strong></p>
+              <p class="ui-mini__line"><span>When</span><strong>Saturdays, 10 am to 12 pm</strong></p>
+              <p class="ui-mini__line"><span>Students</span><strong>6</strong></p>
+            </div>
+          </div>
+        </li>
+        <li class="cc-step" data-reveal>
+          <div class="cc-step__text">
+            <h3>Students apply, alone or as a group</h3>
+            <p>A class or CCA can apply together, so you accept a whole group in one go. You see each student's first name, level and subjects. Their contact details stay private.</p>
+          </div>
+          <div class="cc-step__ui" data-ui>
+            <div class="ui-mini">
+              <p class="ui-mini__label">Applications</p>
+              <p class="ui-mini__person"><strong>Group of 4, led by Wei Jie</strong><span>Secondary 3 · English, Maths</span><em class="ui-tag">Under 18</em></p>
+              <p class="ui-mini__person"><strong>Priya</strong><span>JC 1 · English, General Paper</span></p>
+            </div>
+          </div>
+        </li>
+        <li class="cc-step" data-reveal>
+          <div class="cc-step__text">
+            <h3>Lessons happen at your centre</h3>
+            <p>In your rooms, with your staff around. Students under 18 bring a consent form signed by a parent, which you keep, the way you do for your other youth volunteers.</p>
+          </div>
+          <div class="cc-step__ui" data-ui>
+            <div class="ui-mini">
+              <p class="ui-mini__label">Accept Wei Jie's group</p>
+              <p class="ui-mini__check"><span class="ui-box" aria-hidden="true"></span>We hold a consent form signed by a parent or guardian for each student under 18.</p>
+              <span class="ui-btn">Accept group</span>
+            </div>
+          </div>
+        </li>
+        <li class="cc-step" data-reveal>
+          <div class="cc-step__text">
+            <h3>You confirm the hours</h3>
+            <p>Students log each session. You confirm with one tap, or a whole group at once. Only your centre can confirm, so the hours they show their school are hours they really taught.</p>
+          </div>
+          <div class="cc-step__ui" data-ui>
+            <div class="ui-mini">
+              <p class="ui-mini__label">Hours to confirm</p>
+              <p class="ui-mini__line"><span>Sat 5 Dec · 4 students</span><strong>2 hours each</strong></p>
+              <p class="ui-mini__line"><span>Tue 8 Dec · Priya</span><strong>2 hours</strong></p>
+              <span class="ui-btn">Confirm all</span>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 4. The live thing: write a role, see it as a student does -->
+    <section class="cc-try" aria-labelledby="try-h">
+      <div class="cc-try__head" data-reveal>
+        <h2 id="try-h">Write a role and see it go live.</h2>
+        <p>Change anything in the form, and the card shows exactly what students will see.</p>
+      </div>
+      <form class="cc-try__form" data-reveal novalidate>
+        <div class="field">
+          <label class="field__label" for="t-title">What the role is called</label>
+          <input id="t-title" name="title" maxlength="60" value="Secondary 1 Science revision" />
+        </div>
+        <div class="field">
+          <span class="field__label" id="t-subj-l">Subject</span>
+          <div class="chips" role="radiogroup" aria-labelledby="t-subj-l" data-name="subject">
+            <button type="button" class="chip" role="radio" aria-checked="false" data-value="English">English</button>
+            <button type="button" class="chip" role="radio" aria-checked="false" data-value="Maths">Maths</button>
+            <button type="button" class="chip" role="radio" aria-checked="true" data-value="Science">Science</button>
+            <button type="button" class="chip" role="radio" aria-checked="false" data-value="Chinese">Chinese</button>
+            <button type="button" class="chip" role="radio" aria-checked="false" data-value="Malay">Malay</button>
+            <button type="button" class="chip" role="radio" aria-checked="false" data-value="Tamil">Tamil</button>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label" for="t-day">Day</label>
+            <select id="t-day" name="day">
+              <option>Mondays</option><option>Tuesdays</option><option>Wednesdays</option><option selected>Thursdays</option><option>Fridays</option><option>Saturdays</option><option>Sundays</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="t-time">Time</label>
+            <select id="t-time" name="time">
+              <option>10 am to 12 pm</option><option>2 to 4 pm</option><option selected>4 to 6 pm</option><option>7 to 9 pm</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field__label" id="t-n-l">Students you need</span>
+          <div class="stepper" role="group" aria-labelledby="t-n-l">
+            <button type="button" class="stepper__btn" data-step="-1" aria-label="One fewer">−</button>
+            <output class="stepper__val" id="t-n" aria-live="polite">4</output>
+            <button type="button" class="stepper__btn" data-step="1" aria-label="One more">+</button>
+          </div>
+        </div>
+      </form>
+      <div class="cc-try__preview" aria-live="polite">
+        <div class="ui-role" data-ui>
+          <div class="ui-role__top">
+            <span class="ui-role__where">Your centre</span>
+            <span class="ui-tag ui-tag--open">Open</span>
+          </div>
+          <h3 class="ui-role__title" data-out="title">Secondary 1 Science revision</h3>
+          <dl class="ui-role__facts">
+            <div><dt>When</dt><dd data-out="when">Thursdays, 4 to 6 pm</dd></div>
+            <div><dt>Where</dt><dd>At your centre</dd></div>
+            <div><dt>VIA hours</dt><dd>2 each session</dd></div>
+            <div><dt>Places</dt><dd><span class="ui-meter" style="--fill:0" aria-hidden="true"></span> <span data-out="places">0 of 4 filled</span></dd></div>
+          </dl>
+          <div class="ui-role__foot">
+            <span data-out="tags">Science · At the centre</span>
+            <span class="ui-btn">Apply</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Safety: who gets through the door -->
+    <section id="safety" class="cc-safety" aria-labelledby="safety-h">
+      <img class="cc-safety__img" src="./img/free.jpg" alt="" loading="lazy" />
+      <div class="cc-safety__inner">
+        <h2 id="safety-h" data-reveal>Who gets through your door</h2>
+        <ul class="cc-safety__list">
+          <li data-reveal><h3>We check every centre</h3><p>A person on our team checks your registration and calls your centre's published number before you can post.</p></li>
+          <li data-reveal><h3>You choose every volunteer</h3><p>Nobody turns up unless you accepted them. You can decline anyone, without giving a reason.</p></li>
+          <li data-reveal><h3>No private messages</h3><p>There's no chat between students and adults in the app. You talk to volunteers at your centre, in person.</p></li>
+          <li data-reveal><h3>Consent for under-18s</h3><p>You can't accept a student under 18 until you confirm you hold a signed parent consent form.</p></li>
+          <li data-reveal><h3>A report button on every role</h3><p>If something feels wrong, students and staff can tell our team straight away, and we can pause a role at once.</p></li>
+          <li data-reveal><h3>Students 13 and older</h3><p>Nobody under 13 can volunteer. You can set a higher minimum age on any role.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 6. What it costs -->
+    <section class="cc-cost" aria-labelledby="cost-h">
+      <h2 id="cost-h" data-reveal>What it costs your centre</h2>
+      <dl class="cc-cost__figs" data-reveal>
+        <div><dt>For your centre</dt><dd><span class="cc-cost__num">S$0</span>No subscription, no setup fee.</dd></div>
+        <div><dt>For families</dt><dd><span class="cc-cost__num">S$0</span>Lessons on the free track are free.</dd></div>
+        <div><dt>For students</dt><dd><span class="cc-cost__num">S$0</span>They volunteer for VIA hours.</dd></div>
+      </dl>
+    </section>
+
+    <!-- 7. Questions centres ask -->
+    <section id="questions" class="faq" aria-labelledby="q-h">
+      <h2 id="q-h">Questions centres ask</h2>
+      <div class="faq__list">
+        <details><summary>Who can sign up as a centre?</summary><p>Community clubs and centres, family service centres, and registered charities that run programmes for children in Singapore. We check each one before it can post a role.</p></details>
+        <details><summary>Do students need a parent's account?</summary><p>Not on the centre track. Students under 18 bring a consent form signed by a parent, and you keep it. A parent account is only needed for paid lessons, where money changes hands.</p></details>
+        <details><summary>Can a whole class or CCA volunteer together?</summary><p>Yes. One student applies for the group and the others join with a code. You see the group as one application and accept or decline it together.</p></details>
+        <details><summary>Will schools accept the hours?</summary><p>Each confirmed session shows your centre's name, the date and the hours, and students can print the list for their VIA teacher. Each school decides what counts, so students should check with theirs.</p></details>
+        <details><summary>Can lessons be online?</summary><p>We recommend at your centre, where your staff are around. If you run a session online, your staff host the call, and students never get a child's contact details.</p></details>
+        <details><summary>How much staff time does it take?</summary><p>Posting a role takes about two minutes. After that, you accept applications and confirm hours once a week, usually in under ten minutes.</p></details>
+      </div>
+    </section>
+
+    <section class="cta cc-cta" aria-labelledby="cc-cta-h">
+      <h2 id="cc-cta-h">Start with one role.</h2>
+      <p>See the dashboard with sample data, then tell us about your centre.</p>
+      <div class="cc-hero__actions">
+        <a class="btn btn--primary" href="./centre.html?demo">See the centre dashboard</a>
+        <a class="btn btn--quiet" href="mailto:hello@studenttutor.example?subject=Our%20centre%20would%20like%20to%20join&body=Centre%20name%3A%0AYour%20name%20and%20role%3A%0APhone%3A%0A">Bring us to your centre</a>
+      </div>
+    </section>
+
+    <footer class="footer footer--short">
+      <div class="footer__brand">
+        <svg class="brand__mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M7 20 Q20 2 33 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="7" cy="20" r="4.5" fill="currentColor"/><circle cx="33" cy="19" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+        <p class="footer__name">Student Tutor</p>
+        <p>Learn it from someone who just did.</p>
+      </div>
+      <address class="footer__contact">
+        <a href="mailto:hello@studenttutor.example">hello@studenttutor.example</a>
+        <a href="https://wa.me/6500000000">WhatsApp +65 0000 0000</a>
+        <span>Singapore</span>
+      </address>
+      <p class="footer__legal">© 2026 Student Tutor. <a href="./safety.html">Safety, privacy and terms</a> · <a href="./">For parents and tutors</a></p>
+    </footer>
+  </main>
+
+  <script type="module" src="/src/centres-page.js"></script>
+</body>
+</html>
