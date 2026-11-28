@@ -45,3 +45,12 @@ node --experimental-strip-types --test supabase/functions/report-cards/checks.te
 
 Not tested yet against a real SEAB `.opencert` file: SEAB's field names aren't public, so the reader
 looks for any list of `{name, grade}`. Test with one real file before relying on it.
+
+## Guardian check (under-18 tutors)
+
+The student shares the consent link themselves, so a student could agree in their parent's name.
+`migrations/20261128140000_guardian_check.sql` stops approval of any 13 to 17 tutor until someone
+on our team has contacted the guardian on the contact the student gave and ticked "The guardian
+confirmed they agreed" on `admin.html` (stored in `guardian_checks`). A new contact or age band
+clears it. Run that migration in the SQL editor; until then the admin page works as before.
+Later, once the email provider is live, send the link straight to the guardian instead.

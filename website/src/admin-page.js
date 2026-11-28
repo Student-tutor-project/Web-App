@@ -10,7 +10,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const fDate = new Intl.DateTimeFormat("en-SG", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 const show = (name) => $$("[data-view]").forEach((v) => { v.hidden = v.dataset.view !== name; });
 const list = $(".admin-list");
-let tutors = [], results = [], checks = [], verifyLive = true, filter = "pending";
+let tutors = [], results = [], checks = [], guardianChecks = [], guardianLive = true, verifyLive = true, filter = "pending";
 const AGE = { "13-17": "13 to 17", "18+": "18 or older" };
 const EMPTY = {
   pending: "No tutors are waiting for a check.",
@@ -30,13 +30,14 @@ async function start() {
 }
 
 async function load() {
-  const [{ data, error }, r, c] = await Promise.all([
+  const [{ data, error }, r, c, g] = await Promise.all([
     supabase.rpc("admin_tutor_profiles"),   // full rows; parents only get public columns
     supabase.from("tutor_results").select("*"),
     supabase.from("report_card_checks").select("*"),
+    supabase.from("guardian_checks").select("*"),
   ]);
   if (error) { list.innerHTML = `<li class="admin-empty">${esc(error.message)}</li>`; return; }
-  tutors = data; results = r.data || []; checks = c.data || []; verifyLive = !r.error;
+  tutors = data; results = r.data || []; checks = c.data || []; verifyLive = !r.error; guardianChecks = g.data || []; guardianLive = !g.error;
   updateCounts();
   await render();
 }
@@ -71,6 +72,12 @@ async function render() {
       facts.push(["Guardian agrees", t.guardian_consent
         ? `Yes: ${t.guardian_consent_name} agreed through the link on ${fDate.format(new Date(t.guardian_consent_at))}`
         : "No, not yet"]);
+      if (guardianLive) {
+        const gc = guardianChecks.find((x) => x.tutor_id === t.id && x.contact === t.guardian_contact);
+        facts.push(["Guardian confirmed by us", gc
+          ? `Yes, by ${gc.method.replace("_", " ")} on ${fDate.format(new Date(gc.confirmed_at))}`
+          : `Not yet. The student shares the link themselves, so contact the guardian on ${t.guardian_contact || "their contact"} and ask them to confirm before you approve.`]);
+      }
     }
     if (verifyLive) for (const subject of t.subjects) {
       const r = results.find((x) => x.tutor_id === t.id && x.subject === subject);
@@ -98,6 +105,11 @@ async function render() {
       : `<label class="field__label" for="note-${t.id}">Note to the tutor${t.status === "pending" ? " (needed if you don't approve)" : ""}</label>
          <textarea id="note-${t.id}" rows="3" maxlength="500" placeholder="For example: the Maths result on the slip doesn't match the A1 in your profile"></textarea>
          <p class="error" role="alert" hidden></p>
+         ${t.under_18 && guardianLive && t.status !== "approved" && !guardianChecks.some((x) => x.tutor_id === t.id && x.contact === t.guardian_contact) ? `<div class="review__acts">
+           <label class="field__label" for="gm-${t.id}">How you reached the guardian</label>
+           <select id="gm-${t.id}" data-gmethod><option value="phone">Phone call</option><option value="whatsapp">WhatsApp</option><option value="email">Email</option><option value="in_person">In person</option></select>
+           <button type="button" class="btn btn--quiet btn--small" data-confirm-guardian="${t.id}">The guardian confirmed they agreed</button>
+         </div>` : ""}
          <div class="review__acts">
            ${t.status !== "approved" ? `<button type="button" class="btn btn--primary btn--small" data-decide="approved" data-id="${t.id}">Approve</button>` : ""}
            ${t.status !== "rejected" ? `<button type="button" class="btn btn--quiet btn--small" data-decide="rejected" data-id="${t.id}">${t.status === "approved" ? "Remove approval" : "Don't approve"}</button>` : ""}
@@ -107,7 +119,7 @@ async function render() {
         <p class="review__name">${esc(t.full_name)}</p>
         <p class="review__meta">${esc(t.school || "School not given")}</p>
         ${t.about ? `<p class="review__about">${esc(t.about)}</p>` : ""}
-        <dl class="review__facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd${(k === "Guardian agrees" && !t.guardian_consent) ? ' class="review__flag"' : ""}>${esc(v)}</dd></div>`).join("")}</dl>
+        <dl class="review__facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd${((k === "Guardian agrees" && !t.guardian_consent) || (k === "Guardian confirmed by us" && v.startsWith("Not yet"))) ? ' class="review__flag"' : ""}>${esc(v)}</dd></div>`).join("")}</dl>
       </div>
       <div class="review__decide">
         <span class="field__label">Report card</span>
@@ -131,6 +143,16 @@ list.addEventListener("click", async (e) => {
     const win = window.open("", "_blank");
     const { data } = await supabase.storage.from("report-cards").createSignedUrl(open.dataset.open, 300);
     if (data?.signedUrl && win) win.location = data.signedUrl; else win?.close();
+    return;
+  }
+  const gbtn = e.target.closest("[data-confirm-guardian]");
+  if (gbtn) {
+    const row = gbtn.closest(".review"), err = $(".error", row);
+    gbtn.disabled = true;
+    const { error } = await supabase.rpc("confirm_guardian", { p_tutor: gbtn.dataset.confirmGuardian, p_method: $("[data-gmethod]", row).value });
+    gbtn.disabled = false;
+    if (error) { err.textContent = `That didn't save: ${error.message}. Try again.`; err.hidden = false; return; }
+    await load();
     return;
   }
   const btn = e.target.closest("[data-decide]");
