@@ -585,7 +585,7 @@ const Tutor = (() => {
   const checkErr = $(".error", check);
   const fileInput = $(".file-btn__input", check);
   const guardian = $(".guardian", check);
-  let files = [], results = [], myLink = "", age = null, request = null;
+  let verifyLive = true, files = [], results = [], myLink = "", age = null, request = null;
   const STATUS = {
     none: ["Get checked before parents can see you", "Save your profile first. Then upload your latest results and send them for checking."],
     draft: ["Get checked before parents can see you", "A person on the Student Tutor team checks your results against your report card. Until then, parents can't see your profile or your hours."],
@@ -605,6 +605,8 @@ const Tutor = (() => {
     ]);
     files = error ? [] : (data || []).filter((f) => f.name && !f.name.startsWith("."));
     results = r.error ? [] : r.data;
+    // until the verification migration is run, the old flow (report card only) keeps working
+    verifyLive = !r.error;
   }
 
   // ---- Results: one grade per subject, at or above the A2 bar ----
@@ -622,6 +624,9 @@ const Tutor = (() => {
   }
 
   function renderResults() {
+    $(".results", check).hidden = !verifyLive;
+    $("[data-opencert]", check).closest(".field").hidden = !verifyLive || !editable();
+    if (!verifyLive) return;
     const subjects = profile?.subjects || [];
     if (!subjects.length) { resultsList.innerHTML = '<li class="files__empty">Choose your subjects in your profile first.</li>'; return; }
     resultsList.innerHTML = subjects.map((subject) => {
@@ -778,9 +783,9 @@ const Tutor = (() => {
     let msg = "";
     if (!profile) msg = "Save your profile first.";
     else if (!myLink) msg = "Add your video call link to your profile and save it first.";
-    else if ((profile.subjects || []).some((s) => !results.find((r) => r.subject === s))) msg = `Add your result for ${(profile.subjects || []).filter((s) => !results.find((r) => r.subject === s)).join(", ")}.`;
+    else if (verifyLive && (profile.subjects || []).some((s) => !results.find((r) => r.subject === s))) msg = `Add your result for ${(profile.subjects || []).filter((s) => !results.find((r) => r.subject === s)).join(", ")}.`;
     else if ((profile.stages || []).includes("Secondary") && results.some((r) => examById(r.exam)?.primaryOnly && r.verified_by_route !== "opencerts")) msg = "PSLE results only cover primary lessons. Untick Secondary in your profile, or use a secondary school result.";
-    else if (!files.length && results.some((r) => r.verified_by_route !== "opencerts")) msg = "Upload your latest report card or results slip first.";
+    else if (!files.length && (!verifyLive || !results.length || results.some((r) => r.verified_by_route !== "opencerts"))) msg = "Upload your latest report card or results slip first.";
     else if (!age) msg = "Tell us how old you are.";
     else if (age === "13-17" && !profile.guardian_consent) msg = "Your parent or guardian has to open the link and agree first.";
     if (msg) { checkErr.textContent = msg; checkErr.hidden = false; return; }

@@ -10,7 +10,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const fDate = new Intl.DateTimeFormat("en-SG", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
 const show = (name) => $$("[data-view]").forEach((v) => { v.hidden = v.dataset.view !== name; });
 const list = $(".admin-list");
-let tutors = [], results = [], checks = [], filter = "pending";
+let tutors = [], results = [], checks = [], verifyLive = true, filter = "pending";
 const AGE = { "13-17": "13 to 17", "18+": "18 or older" };
 const EMPTY = {
   pending: "No tutors are waiting for a check.",
@@ -36,7 +36,7 @@ async function load() {
     supabase.from("report_card_checks").select("*"),
   ]);
   if (error) { list.innerHTML = `<li class="admin-empty">${esc(error.message)}</li>`; return; }
-  tutors = data; results = r.data || []; checks = c.data || [];
+  tutors = data; results = r.data || []; checks = c.data || []; verifyLive = !r.error;
   updateCounts();
   await render();
 }
@@ -72,7 +72,7 @@ async function render() {
         ? `Yes: ${t.guardian_consent_name} agreed through the link on ${fDate.format(new Date(t.guardian_consent_at))}`
         : "No, not yet"]);
     }
-    for (const subject of t.subjects) {
+    if (verifyLive) for (const subject of t.subjects) {
       const r = results.find((x) => x.tutor_id === t.id && x.subject === subject);
       facts.push([subject, r
         ? `${examById(r.exam)?.label || r.exam}, ${r.grade}${examById(r.exam)?.marks ? "%" : ""}${r.year ? ` (${r.year})` : ""}: ${r.verified_by_route ? ROUTE_LABEL[r.verified_by_route] : "not checked yet"}`
@@ -82,7 +82,7 @@ async function render() {
     const fileHtml = files.length
       ? files.map((f) => {
           const c = checks.find((x) => x.tutor_id === t.id && x.file_name === f.name);
-          const risk = c ? `<span class="review__risk" data-risk="${esc(c.risk)}">AI check: ${esc(c.risk === "unknown" ? "not run" : `${c.risk} risk`)}</span>` : '<span class="review__risk">AI check: waiting</span>';
+          const risk = c ? `<span class="review__risk" data-risk="${esc(c.risk)}">AI check: ${esc(c.risk === "unknown" ? "not run" : `${c.risk} risk`)}</span>` : verifyLive ? '<span class="review__risk">AI check: waiting</span>' : "";
           const level = c?.read_out?.level_on_document ? `<li>Level on the card: ${esc(c.read_out.level_on_document)} (tutor says age ${esc(AGE[t.age_band] || "not given")})</li>` : "";
           const why = c && (c.reasons.length || level) ? `<ul class="review__reasons">${level}${c.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
           return `<li class="file"><button type="button" class="file__open" data-open="${esc(t.id)}/${esc(f.name)}">${esc(f.name.replace(/^\d+-/, ""))}</button> ${risk}${why}</li>`;
@@ -151,9 +151,12 @@ list.addEventListener("click", async (e) => {
   let cleanup = "";
   if (btn.dataset.decide === "approved") {
     const { data: del, error: delErr } = await supabase.functions.invoke("report-cards", { body: { action: "purge", tutor: btn.dataset.id } });
-    cleanup = delErr || del?.error
-      ? " The report card wasn't deleted yet; tonight's clean-up will delete it."
-      : del.deleted ? " Their report card is deleted." : "";
+    if (delErr || del?.error) {
+      // server function not deployed yet: delete from here, as before
+      const files = await filesFor(btn.dataset.id);
+      const { error: e2 } = files.length ? await supabase.storage.from("report-cards").remove(files.map((f) => `${btn.dataset.id}/${f.name}`)) : {};
+      cleanup = e2 ? ` The report card wasn't deleted (${e2.message}); delete it from Supabase Storage.` : files.length ? " Their report card is deleted." : "";
+    } else cleanup = del.deleted ? " Their report card is deleted." : "";
   }
   row.innerHTML = `<p class="review__done" role="status">${esc(t?.full_name || "Tutor")} ${btn.dataset.decide === "approved" ? "is approved. Parents can see them now." : "was not approved. They'll see your note."}${esc(cleanup)}</p>`;
   await new Promise((r) => setTimeout(r, 1600));
