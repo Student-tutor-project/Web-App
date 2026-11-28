@@ -1,6 +1,6 @@
 # Student Tutor website
 
-A landing page with a live 3D conference room above a futuristic city (three.js), where visitors take a seat to sign up or log in, and a plain, fast three-step booking flow.
+A Singapore marketplace where parents book checked student tutors. A landing page with a live 3D conference room (three.js), a booking page for parents and tutors, tutor checks for the team, a guardian consent page, and a community centres programme. Static Vite site on Vercel, with Supabase for accounts, data, files and one Edge Function.
 
 ## Run it
 
@@ -27,6 +27,13 @@ npm run preview    # check the built site over HTTP (never open dist/index.html 
 | `public/model/chair.glb` | The chair (Tripo H3.1 from a generated studio photo, simplified to 76k triangles, 0.7 MB), used for all ten seats |
 | `public/img/hero.jpg` | The poster, a render of the room's first frame: shows instantly, and stays if 3D can't run |
 | `inspect.html` | Dev-only model review page (not part of the build) |
+| `book.html`, `src/book-page.js` | Parents browse tutors (signed out too), book and cancel; tutors fill in their profile, grades per subject, open hours and guardian consent |
+| `admin.html`, `src/admin-page.js` | The team's tutor checks (only accounts listed in `admins`) |
+| `consent.html`, `src/consent-page.js` | The private link a guardian opens to agree for a tutor aged 13 to 17 |
+| `centres.html`, `centre.html` | The founding centres pitch, and the centre dashboard (`?demo` shows sample data) |
+| `safety.html` | Safety, privacy and terms (draft, needs a lawyer's review) |
+| `../supabase/migrations/` | Every database table, rule (RLS) and function, in order. Files dated 20261126 are already live; later ones say at the top whether they have been run |
+| `../supabase/functions/report-cards/` | Edge Function: OpenCerts check, AI report card check, and the daily deletion job (setup in `../supabase/VERIFICATION.md`) |
 
 ## Accounts (Supabase Auth)
 
@@ -47,15 +54,20 @@ In the Supabase dashboard (Authentication):
 
 ## Where a booking goes
 
-Every Book button on the homepage opens `book.html`. Parents log in there and book a real tutor's
-open hour, which is saved in Supabase (`book_slot` / `cancel_booking`). There are no booking
-emails yet.
+Every Book button on the homepage opens `book.html`. Parents can look at checked tutors and their
+free hours before signing up, then log in to book a real tutor's open hour, which is saved in
+Supabase (`book_slot` / `cancel_booking`). All lessons are online, on the tutor's own Meet or Zoom
+link. There are no booking emails yet (PR #1 adds them once a sending domain is set up), no in-app
+payments and no reviews.
 
 ## Placeholders to replace before launch
 
 - Email `hello@studenttutor.example`, WhatsApp `+65 0000 0000`, Instagram `@studenttutor`
   (in `index.html`, footer and the mailto links)
 - Starting prices S$20 (primary) and S$30 (secondary), in `index.html` and the meta description
+- The same email and WhatsApp number also appear in `book.html`, `centres.html`, `centre.html`,
+  `consent.html`, `safety.html`, `src/book-page.js` and `src/centre-page.js`. Search for
+  `studenttutor.example` and `6500000000` to catch them all
 
 ## Testing the fallback
 
