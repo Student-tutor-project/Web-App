@@ -316,3 +316,56 @@
 .cc-safety__list h3::before { background: var(--accent); }
 .cc-cost__figs div { padding-top: 18px; border-top: 2px solid var(--leaf); }
 .cc-ledger__col:not(.cc-ledger__col--never) h3 { color: var(--leaf); }
+
+/* ---- volunteer page: profile, groups with join codes, roles, applications ---- */
+.vol [hidden] { display: none !important; }
+.vol .view { gap: 56px; }
+.vol__fine { font-size: 16px; color: var(--muted); }
+.vol__muted { color: var(--muted); font-weight: 400; }
+.vol__toast { position: sticky; top: 84px; z-index: 5; }
+.vol__sec { display: grid; gap: 28px; padding-top: 40px; border-top: 1px solid var(--line); }
+.vol__sec-head { display: grid; gap: 10px; max-width: 42rem; }
+.vol__sec-head h2 { font-size: 34px; }
+.vol__sec-head p { color: var(--text-2); }
+.vol__sec.is-waiting, .vol .lessons.is-waiting { opacity: .45; pointer-events: none; }
+.vol__profile { display: grid; gap: 24px; max-width: 44rem; }
+.vol__summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  max-width: 44rem; padding: 20px 24px; background: var(--surface); border-radius: var(--radius-panel); }
+.vol__summary-line { font-size: 17px; }
+.vol__empty { color: var(--muted); }
+
+.vol__groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.vol__group { display: grid; gap: 20px; align-content: start; padding: 28px; background: var(--surface); border-radius: var(--radius-panel); }
+.vol__group-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+.vol__group h3 { font-size: 24px; letter-spacing: -0.02em; }
+.vol__code { display: grid; justify-items: end; gap: 4px; }
+.vol__code-label { font-size: 14px; color: var(--muted); }
+.vol__code-value { font-size: 28px; font-weight: 700; letter-spacing: .06em; font-variant-numeric: tabular-nums; color: var(--accent); white-space: nowrap; }
+.vol__lock { font-size: 15px; color: var(--text-2); padding: 12px 14px; border-left: 2px solid var(--accent); background: rgba(168,213,242,.06); }
+.vol__members { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line); }
+.vol__members li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 16px; min-height: 52px; border-bottom: 1px solid var(--line); }
+.vol__member-name { font-weight: 600; overflow-wrap: anywhere; }
+.vol__group-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.vol__start { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 860px; }
+.vol__box { display: grid; gap: 18px; align-content: start; justify-items: start; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-panel); }
+.vol__box .field { width: 100%; }
+.vol__box h3 { font-size: 20px; }
+.vol__code-input { text-transform: uppercase; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+
+.vol__roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 16px; align-items: start; }
+.vol__apply { display: grid; gap: 18px; padding-top: 20px; border-top: 1px solid var(--line); }
+
+.vol__app { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 20px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.vol__app-main { display: grid; gap: 4px; }
+.vol__app-title { font-weight: 600; font-size: 18px; }
+.vol__app-where { color: var(--accent); font-size: 15px; }
+
+@media (max-width: 720px) {
+  .vol__sec-head h2 { font-size: 26px; }
+  .vol__start { grid-template-columns: 1fr; }
+  .vol__group, .vol__box { padding: 20px; }
+  .vol__code { justify-items: start; }
+  .vol__app { grid-template-columns: minmax(0, 1fr) auto; }
+  .vol__app > :last-child { grid-column: 1 / -1; justify-self: start; }
+}

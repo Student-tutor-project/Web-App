@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Tutor: volunteer at a community centre</title>
+  <meta name="description" content="Student volunteers find VIA roles at community centres, alone or as a group, and apply together with one code." />
+  <meta name="theme-color" content="#141C22" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141C22'/%3E%3Cpath d='M8 21 Q16 7 24 17' fill='none' stroke='%23A8D5F2' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='21' r='3.6' fill='%23A8D5F2'/%3E%3Ccircle cx='24' cy='20' r='3.2' fill='none' stroke='%23A8D5F2' stroke-width='2'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body class="app" data-account-stay>
+  <header class="bar bar--solid">
+    <a class="brand" href="./" aria-label="Student Tutor, home">
+      <svg class="brand__mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M7 20 Q20 2 33 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="7" cy="20" r="4.5" fill="currentColor"/><circle cx="33" cy="19" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+      <span>Student Tutor</span>
+    </a>
+    <nav class="bar__nav" aria-label="Main">
+      <a href="./">Home</a>
+      <a href="./centres.html">For centres</a>
+      <span class="bar__who" hidden></span>
+      <button type="button" class="bar__login" data-account="login">Log in</button>
+    </nav>
+  </header>
+
+  <dialog class="account" id="account" aria-labelledby="account-h">
+    <form class="account__form" novalidate>
+      <div class="account__head">
+        <h2 id="account-h">Log in</h2>
+        <button type="button" class="account__close" data-close aria-label="Close">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="account__tabs" role="tablist" aria-label="Account">
+        <button type="button" role="tab" aria-selected="true" data-mode="login">Log in</button>
+        <button type="button" role="tab" aria-selected="false" data-mode="signup">Sign up</button>
+      </div>
+      <div class="field" data-only="signup">
+        <span class="field__label" id="role-l">I am a</span>
+        <div class="chips" role="radiogroup" aria-labelledby="role-l" data-name="role">
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="parent">Parent</button>
+          <button type="button" class="chip" role="radio" aria-checked="true" data-value="tutor">Student</button>
+        </div>
+      </div>
+      <div class="field" data-only="signup">
+        <label class="field__label" for="acc-name">Your name</label>
+        <input id="acc-name" name="name" autocomplete="name" />
+      </div>
+      <div class="field">
+        <label class="field__label" for="acc-email">Email</label>
+        <input id="acc-email" name="email" type="email" inputmode="email" autocomplete="email" />
+      </div>
+      <div class="field">
+        <label class="field__label" for="acc-pass">Password</label>
+        <input id="acc-pass" name="password" type="password" autocomplete="current-password" />
+        <span class="field__hint" data-only="signup">At least 8 characters.</span>
+      </div>
+      <p class="error" role="alert" hidden></p>
+      <button type="submit" class="btn btn--primary account__submit">Log in</button>
+      <p class="account__switch"></p>
+    </form>
+    <div class="account__done" hidden tabindex="-1">
+      <h2 class="account__done-h">You're logged in</h2>
+      <p class="account__done-text"></p>
+      <div class="account__done-actions">
+        <button type="button" class="btn btn--primary" data-goto-book>Continue</button>
+        <button type="button" class="btn btn--quiet" data-close>Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <main class="app__main vol" id="main">
+    <p class="view__wait" data-view="wait" aria-live="polite">Loading…</p>
+
+    <!-- signed out -->
+    <section class="view view--gate" data-view="out" hidden>
+      <h1>Volunteer at a community centre</h1>
+      <p>Help children from families who can't pay for tuition, at a centre near you. Go alone, or bring your class or CCA as one group. Every hour counts towards VIA, confirmed by the centre.</p>
+      <p>Each person needs their own account first. Then one of you starts a group and the others join with its code.</p>
+      <div class="view__actions">
+        <button type="button" class="btn btn--primary" data-account="signup" data-role="tutor">Create an account</button>
+        <button type="button" class="btn btn--quiet" data-account="login">Log in</button>
+      </div>
+      <p class="vol__fine">No parent account needed for centre volunteering. If you're under 18, the centre asks a parent to sign its own consent form before you start.</p>
+    </section>
+
+    <!-- signed in -->
+    <section class="view" data-view="me" hidden>
+      <div class="view__head">
+        <h1>Volunteer at a community centre</h1>
+        <p>Go alone, or apply as a group with your class or CCA. The centre sees one application for the whole group and says yes or no to all of you together.</p>
+      </div>
+      <p class="demo-note" data-demo-note hidden>This is a demo with sample people and roles. Nothing you do here is saved.</p>
+      <p class="cd-toast vol__toast" role="status" aria-live="polite" hidden></p>
+
+      <!-- 1. About you -->
+      <section class="vol__sec" aria-labelledby="v-me-h" data-sec="profile">
+        <div class="vol__sec-head">
+          <h2 id="v-me-h">About you</h2>
+          <p>Centres see your first name, level and subjects. They never see your email, school or surname.</p>
+        </div>
+        <div class="vol__summary" hidden>
+          <p class="vol__summary-line"></p>
+          <button type="button" class="btn btn--quiet btn--small" data-edit-profile>Edit</button>
+        </div>
+        <form class="vol__profile" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="v-first">First name</label>
+              <input id="v-first" name="first" autocomplete="given-name" maxlength="40" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="v-level">Level</label>
+              <select id="v-level" name="level"></select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="v-born">Year you were born</label>
+              <select id="v-born" name="born"></select>
+              <span class="field__hint">Some roles are for older volunteers. Centres only see whether you're under 18.</span>
+            </div>
+            <div></div>
+          </div>
+          <div class="field">
+            <span class="field__label" id="v-subj-l">Subjects you could help with</span>
+            <div class="chips" role="group" aria-labelledby="v-subj-l" data-subjects></div>
+          </div>
+          <p class="error" role="alert" hidden></p>
+          <div class="view__actions">
+            <button type="submit" class="btn btn--primary">Save</button>
+            <button type="button" class="btn btn--quiet" data-cancel-profile hidden>Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- 2. Groups -->
+      <section class="vol__sec" aria-labelledby="v-groups-h" data-sec="groups">
+        <div class="vol__sec-head">
+          <h2 id="v-groups-h">Your groups</h2>
+          <p>One person starts the group and shares its code. Everyone else joins with the code from their own account. Only the person who started it can apply for the group.</p>
+        </div>
+        <div class="vol__groups" data-groups></div>
+        <div class="vol__start">
+          <form class="vol__box" data-form="create" novalidate>
+            <h3>Start a group</h3>
+            <div class="field">
+              <label class="field__label" for="v-gname">Group name</label>
+              <input id="v-gname" name="name" maxlength="60" placeholder="3E Service Learning" autocomplete="off" />
+            </div>
+            <p class="error" role="alert" hidden></p>
+            <button type="submit" class="btn btn--primary btn--small">Start group</button>
+          </form>
+          <form class="vol__box" data-form="join" novalidate>
+            <h3>Join with a code</h3>
+            <div class="field">
+              <label class="field__label" for="v-code">Group code</label>
+              <input id="v-code" name="code" class="vol__code-input" maxlength="7" placeholder="ABC-234" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+            </div>
+            <p class="error" role="alert" hidden></p>
+            <button type="submit" class="btn btn--quiet btn--small">Join group</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 3. Roles -->
+      <section class="vol__sec" aria-labelledby="v-roles-h" data-sec="roles">
+        <div class="vol__sec-head">
+          <h2 id="v-roles-h">Open roles</h2>
+          <p>Posted by community centres we've checked. The room and full address show once the centre accepts you.</p>
+        </div>
+        <div class="vol__roles" data-roles></div>
+      </section>
+
+      <!-- 4. Applications -->
+      <section class="lessons" aria-labelledby="v-apps-h">
+        <h2 id="v-apps-h">Your applications</h2>
+        <ul class="lessons__list vol__apps" data-apps></ul>
+      </section>
+    </section>
+  </main>
+
+  <footer class="app__foot">
+    <a href="./safety.html">Safety, privacy and terms</a>
+    <a href="mailto:hello@studenttutor.example?subject=Report%20a%20problem">Report a problem</a>
+  </footer>
+
+  <script type="module" src="/src/volunteer-page.js"></script>
+</body>
+</html>

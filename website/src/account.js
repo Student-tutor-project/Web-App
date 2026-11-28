@@ -94,8 +94,9 @@ export function initAccount({ lenis } = {}) {
   dlg.addEventListener("close", () => { lenis?.start(); opener?.focus?.(); });
 
   // the booking page: parents book there, student tutors set their hours there
-  const onBookPage = !!document.querySelector('[data-view="parent"]');
-  const goBook = () => { if (!onBookPage) location.href = "./book.html"; };
+  // pages with their own signed-in view (the volunteer page) set data-account-stay on <body>
+  const stay = !!document.querySelector('[data-view="parent"]') || document.body.hasAttribute("data-account-stay");
+  const goBook = () => { if (!stay) location.href = "./book.html"; };
 
   function showDone(heading, text, isParent) {
     form.hidden = true;
@@ -104,7 +105,7 @@ export function initAccount({ lenis } = {}) {
     done.querySelector(".account__done-text").textContent = text;
     const go = done.querySelector("[data-goto-book]");
     go.hidden = isParent === null;                             // still waiting on the email link
-    go.textContent = isParent ? "Book a lesson" : "Set your teaching hours";
+    go.textContent = document.body.hasAttribute("data-account-stay") ? "Continue" : isParent ? "Book a lesson" : "Set your teaching hours";
     done.focus();
   }
 
