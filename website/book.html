@@ -92,6 +92,7 @@
       <div class="view__head">
         <h1 id="parent-h">Book an online lesson</h1>
         <p>Every lesson is a one-hour video call on Google Meet or Zoom. Choose a tutor, then tap a lit hour on their timetable.</p>
+        <p class="browse-note" hidden>Look around as much as you like. We'll ask you to log in or make an account when you book. <button type="button" class="link-btn" data-account="signup" data-role="tutor">Want to teach instead?</button></p>
       </div>
 
       <div class="find">
@@ -300,6 +301,11 @@
           <p class="tt-gate" hidden>Save your profile first, then tap the hours you can teach.</p>
           <div class="tt" data-tt="tutor" aria-labelledby="t-tt-h"></div>
           <p class="tt-key"><span class="tt-key__lit" aria-hidden="true"></span> Open for booking <span class="tt-key__booked" aria-hidden="true"></span> Booked</p>
+          <div class="repeat" hidden>
+            <button type="button" class="btn btn--quiet btn--small" data-repeat>Open the same hours every week</button>
+            <span class="field__hint">Copies this week's open hours to the weeks after it, up to four weeks ahead.</span>
+          </div>
+          <p class="saved tt-saved" role="status" hidden></p>
           <p class="error tt-error" role="alert" hidden></p>
         </div>
       </div>
