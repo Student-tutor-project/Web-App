@@ -412,7 +412,7 @@ textarea::placeholder { color: #6A7A84; }
 .tick { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; color: #D3DCE0; cursor: pointer; }
 .tick input { width: 20px; height: 20px; min-height: 0; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
 .pick__check { grid-column: 2; grid-row: 2; font-size: 14px; color: var(--accent); white-space: nowrap; text-align: right; }
-.bar__admin[hidden] { display: none; }
+.bar__admin[hidden], .bar__messages[hidden] { display: none; }
 
 /* ---- admin: tutor checks ---- */
 .admin-list { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line); }

@@ -59,6 +59,7 @@ if (!supabase) {
 function route(u) {
   user = u;
   const who = $(".bar__who");
+  $(".bar__messages").hidden = !u;   // chats open from bookings, so only signed-in people need the link
   if (!u) { role = null; who.hidden = true; $(".bar__admin").hidden = true; show("out"); return; }
   role = u.user_metadata?.role === "tutor" ? "tutor" : "parent";   // older "student" accounts book like parents
   const first = (u.user_metadata?.full_name || "").split(" ")[0];
