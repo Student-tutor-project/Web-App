@@ -57,8 +57,8 @@ In the Supabase dashboard (Authentication):
 Every Book button on the homepage opens `book.html`. Parents can look at checked tutors and their
 free hours before signing up, then log in to book a real tutor's open hour, which is saved in
 Supabase (`book_slot` / `cancel_booking`). All lessons are online, on the tutor's own Meet or Zoom
-link. There are no booking emails yet (PR #1 adds them once a sending domain is set up), no in-app
-payments and no reviews.
+link. The parent and tutor get an email when a lesson is booked or cancelled, once the email setup
+in `../supabase/README.md` is done. There are no in-app payments and no reviews.
 
 ## Placeholders to replace before launch
 
