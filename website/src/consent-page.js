@@ -9,6 +9,7 @@ const token = new URLSearchParams(location.search).get("t") || "";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const fDate = new Intl.DateTimeFormat("en-SG", { day: "numeric", month: "long", year: "numeric" });
 let tutor = "";
+document.querySelector("[data-chats-link]").href = `./guardian.html?t=${encodeURIComponent(token)}`;   // read-only view of the student's chats
 
 const doneText = (name, at) => `You agreed${at ? ` on ${fDate.format(new Date(at))}` : ""}. ${name} can now send the profile to our team for checking.`;
 
