@@ -178,6 +178,20 @@
           <p class="check__note" hidden></p>
         </div>
         <div class="check__body">
+          <div class="field results">
+            <span class="field__label" id="res-l">Your result in each subject you teach</span>
+            <span class="field__hint">You need an A2 or better at O-Level, or the same standard in another exam. Parents see the subject, your grade and how we checked it.</span>
+            <ul class="results__list" aria-labelledby="res-l"></ul>
+          </div>
+          <div class="field" data-editable>
+            <span class="field__label">Have O-Level or A-Level results? Prove them in one step</span>
+            <label class="btn btn--quiet btn--small file-btn">
+              Upload your SEAB results file
+              <input type="file" class="file-btn__input" data-opencert accept=".opencert,.json,application/json" />
+            </label>
+            <span class="field__hint">Get it free on the MySkillsFuture portal: log in with Singpass, open Skills Passport, and download your results. We check SEAB's digital signature, so these grades show as Verified by SEAB. We don't keep the file.</span>
+            <p class="results__msg" role="status" hidden></p>
+          </div>
           <div class="field">
             <span class="field__label" id="files-l">Your latest report card or results slip</span>
             <ul class="files" aria-labelledby="files-l"></ul>
@@ -185,7 +199,7 @@
               Upload a file
               <input type="file" class="file-btn__input" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic" />
             </label>
-            <span class="field__hint" data-editable>A PDF or a photo, up to 10 MB. Cover your NRIC or birth certificate number first, by cropping it out or putting a sticky note over it. Only you and the Student Tutor team can see the file, and we delete it once you're approved.</span>
+            <span class="field__hint" data-editable>A PDF or a photo, up to 10 MB. Cover your NRIC or birth certificate number first, by cropping it out or putting a sticky note over it. Only you and the Student Tutor team, helped by an AI checker, see the file. We delete it as soon as you're approved, and never keep it more than 30 days. We keep only your grades.</span>
           </div>
           <div class="field" data-editable>
             <span class="field__label" id="age-l">How old are you?</span>
