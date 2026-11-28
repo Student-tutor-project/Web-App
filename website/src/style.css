@@ -490,3 +490,7 @@ textarea::placeholder { color: #6A7A84; }
 .kids[hidden], .repeat[hidden] { display: none; }
 .repeat { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
 .tt-saved { margin-top: 8px; }
+.browse-note[hidden] { display: none; }
+body.browsing .browse-note { display: block; }
+body.browsing [data-view="parent"] .lessons { display: none; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }

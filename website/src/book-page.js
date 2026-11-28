@@ -64,7 +64,14 @@ if (!supabase) {
 function route(u) {
   user = u;
   const who = $(".bar__who");
-  if (!u) { role = null; who.hidden = true; $(".bar__admin").hidden = true; show("out"); return; }
+  if (!u) {
+    role = null; who.hidden = true; $(".bar__admin").hidden = true;
+    // signed out: parents can still look at tutors and open hours; booking asks them to log in
+    week = 0;
+    Parent.load().then((ok) => { if (user) return; document.body.classList.toggle("browsing", ok); show(ok ? "parent" : "out"); });
+    return;
+  }
+  document.body.classList.remove("browsing");
   role = u.user_metadata?.role === "tutor" ? "tutor" : "parent";   // older "student" accounts book like parents
   const first = (u.user_metadata?.full_name || "").split(" ")[0];
   who.hidden = !first;
@@ -223,18 +230,37 @@ const Parent = (() => {
 
   async function load() {
     if (!wired) wire();
-    const [t, s, b] = await Promise.all([
+    // signed out, the public functions give only checked tutors' public details and their free hours
+    const [t, s, b] = await Promise.all(user ? [
       supabase.from("tutor_profiles").select("id, display_name, school, about, subjects, stages, rate, status").eq("status", "approved"),   // only checked tutors are listed
       supabase.from("slots").select("*").eq("booked", false).gt("starts_at", new Date().toISOString()).lt("starts_at", weekEnd().toISOString()).order("starts_at"),
       supabase.from("bookings").select("*, tutor_profiles(display_name)").eq("parent_id", user.id),
+    ] : [
+      supabase.rpc("public_tutors"),
+      supabase.rpc("public_open_slots", { p_until: weekEnd().toISOString() }),
+      Promise.resolve({ data: [] }),
     ]);
     const fail = t.error || s.error || b.error;
+    if (fail && !user) return false;                              // public browsing isn't switched on yet: show the log-in page
     if (fail) { picks.innerHTML = `<p class="picks__empty">${esc(explain(fail))}</p>`; return; }
     tutors = t.data; slots = s.data; bookings = b.data;
     if (tutor) tutor = tutors.find((x) => x.id === tutor.id) || null;
     renderList();
     renderTimes();
     renderLessons($('[data-lessons="parent"]'), bookings, "parent");
+    resumePending();
+    return true;
+  }
+  // an hour tapped before logging in is picked again once they're in
+  const PENDING = "st:pending-hour";
+  function resumePending() {
+    let p = null;
+    try { p = JSON.parse(sessionStorage.getItem(PENDING) || "null"); } catch {}
+    if (!p || !user) return;
+    try { sessionStorage.removeItem(PENDING); } catch {}
+    if (!tutors.some((t) => t.id === p.tutor)) return;
+    pickTutor(p.tutor);
+    pickHour(p.at);
   }
 
   function matching() {
@@ -292,6 +318,11 @@ const Parent = (() => {
   function pickHour(at) {
     const s = slots.find((x) => x.tutor_id === tutor?.id && new Date(x.starts_at).toISOString() === at);
     if (!s) return;
+    if (!user) {
+      try { sessionStorage.setItem(PENDING, JSON.stringify({ tutor: tutor.id, at })); } catch {}
+      $('[data-view="out"] [data-account="signup"]').click();     // the account panel, set to Parent
+      return;
+    }
     picked = s;
     const d = new Date(s.starts_at);
     $(".confirm__h", form).textContent = `${fLong.format(d)}, ${timeRange(d, s.minutes)}, with ${tutor.display_name}`;
