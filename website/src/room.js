@@ -115,15 +115,20 @@ export async function initRoom({ lenis, account } = {}) {
   try {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: !LITE, powerPreference: "high-performance", preserveDrawingBuffer: false });
   } catch { fail(); return null; }
-  // render a little above the screen's own resolution on desktop so edges and textures stay crisp;
+  // render at the screen's own resolution (the bloom target adds 4x MSAA on desktop, so edges stay clean);
   // the adaptive loop below steps it down if the frame rate drops
-  let dpr = LITE ? Math.min(devicePixelRatio, 1.5) : Math.min(Math.max(devicePixelRatio, 1.25), 2);
+  // (phones start at 1.25: the scene is soft daylight and haze, and every extra pixel is GPU time the scroll needs)
+  let dpr = LITE ? Math.min(devicePixelRatio, 1.25) : Math.min(devicePixelRatio, 2);
   renderer.setPixelRatio(dpr);
   renderer.setSize(innerWidth, innerHeight, false);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.82;
   renderer.shadowMap.enabled = !LITE;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  // nothing that casts a shadow moves, and the sun only moves once a minute (applyLight), so the
+  // 4096px shadow map is drawn on demand instead of every frame
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = true;
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); fail(); });
 
   const accent = css("--accent") || "#A8D5F2";
@@ -314,6 +319,7 @@ export async function initRoom({ lenis, account } = {}) {
     glassRain.material.uniforms.uRain.value = L.rain;
     glassRain.material.uniforms.uLight.value.set(L.sky[1]).lerp(new THREE.Color("#FFFFFF"), 0.5);
     cityRain.material.uniforms.uRain.value = REDUCED ? 0 : L.rain;
+    renderer.shadowMap.needsUpdate = true;
     document.documentElement.dataset.daylight = L.night > 0.6 ? "night" : L.sun.elevation < 12 && L.sun.intensity > 0.3 ? "golden" : "day";
   }
   applyLight();
@@ -348,7 +354,7 @@ export async function initRoom({ lenis, account } = {}) {
   }
   st.signs = 1;
 
-  gsap.to(".stage-dim", { opacity: 0.88, ease: "none",
+  const dimTween = gsap.to(".stage-dim", { opacity: 0.88, ease: "none",
     scrollTrigger: { trigger: "#story", start: "bottom 90%", end: "bottom 40%", scrub: true } });
 
   // ---- choosing: glide towards the object, then open the panel ----
@@ -423,6 +429,7 @@ export async function initRoom({ lenis, account } = {}) {
   const clock = new THREE.Clock();
   const camPos = new THREE.Vector3(), camLook = new THREE.Vector3(), tmp = new THREE.Vector3();
   const drift = { x: 0, y: 0 };
+  let dimmed = false;
 
   function tick() {
     const now = performance.now(), dt = now - last;
@@ -431,9 +438,9 @@ export async function initRoom({ lenis, account } = {}) {
     const t = clock.getElapsedTime();
 
     acc += dt; frames_++;
-    if (frames_ === 90) {
+    if (frames_ === 45) {
       fps = 1000 / (acc / frames_);
-      if (fps < 42 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); resize(); }
+      if (fps < 45 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); renderer.setPixelRatio(dpr); resize(); }
       frames_ = 0; acc = 0;
     }
 
@@ -478,6 +485,10 @@ export async function initRoom({ lenis, account } = {}) {
     glassRain.material.uniforms.uTime.value = REDUCED ? 0 : t;
     cityRain.material.uniforms.uTime.value = t;
 
+    // past the story the room sits under an 88% dim while people read: draw it every other frame there
+    // (the motion is the same, just half the GPU work while the text scrolls over it)
+    dimmed = !REDUCED && dimTween.progress() > 0.98 && view.t === 0 ? !dimmed : false;
+    if (dimmed) return;
     composer ? composer.render() : renderer.render(scene, camera);
   }
 

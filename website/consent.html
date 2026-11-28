@@ -9,7 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141C22'/%3E%3Cpath d='M8 21 Q16 7 24 17' fill='none' stroke='%23A8D5F2' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='21' r='3.6' fill='%23A8D5F2'/%3E%3Ccircle cx='24' cy='20' r='3.2' fill='none' stroke='%23A8D5F2' stroke-width='2'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 </head>
 <body class="app">
   <header class="bar bar--solid">
@@ -30,7 +30,7 @@
     <section class="view" data-view="ask" hidden aria-labelledby="ask-h">
       <div class="view__head">
         <h1 id="ask-h"><span data-tutor>Your child</span> would like to tutor on Student Tutor</h1>
-        <p>Student Tutor lets secondary, JC and university students give online lessons to younger students. Because <span data-tutor>the student</span> <span data-is>is</span> under 18, we need a parent or guardian to agree first.</p>
+        <p>Student Tutor lets secondary, JC and university students give online lessons to younger students. Because <span data-tutor>the student</span> <span data-is>is</span> under 18, we need a parent or guardian to agree first. After you agree, someone from our team will call or message you on the contact <span data-tutor>the student</span> gave us, to check it was really you.</p>
       </div>
       <article class="doc">
         <section aria-labelledby="what-h">
@@ -38,7 +38,7 @@
           <ul>
             <li>One-hour lessons by video call on Google Meet or Zoom, with Primary or Secondary school students. The student's parent books each lesson.</li>
             <li><span data-tutor>Your child</span> chooses which hours to open and sets the hourly rate. Fees are agreed and paid between the parent and the tutor.</li>
-            <li>Our team checks <span data-tutor>your child</span>'s report card before any parent can see the profile. We delete the report card once the profile is approved.</li>
+            <li>Our team checks <span data-tutor>your child</span>'s report card before any parent can see the profile. We delete the report card as soon as the profile is approved, and never keep it more than 30 days. We keep only the grades.</li>
             <li>Parents see only the first name, school year, subjects and rate.</li>
             <li>Every lesson follows our <a href="./safety.html#lessons">lesson rules</a>: cameras on, no swapping phone numbers or social media, and a parent nearby for younger children.</li>
             <li>You can withdraw your agreement at any time by emailing <a href="mailto:hello@studenttutor.example?subject=Withdraw%20guardian%20agreement">hello@studenttutor.example</a>. We then hide the profile from parents.</li>
@@ -61,6 +61,8 @@
     <section class="view view--gate" data-view="done" hidden>
       <h1>Thank you</h1>
       <p class="agree__done" data-done-text></p>
+      <p>You can read every chat <span data-tutor>the student</span> has on Student Tutor, with parents or community centres, at any time. Bookmark this link and keep it private.</p>
+      <div class="view__actions"><a class="btn btn--primary" data-chats-link href="./guardian.html">Read the chats</a></div>
       <p>If you change your mind, email <a href="mailto:hello@studenttutor.example?subject=Withdraw%20guardian%20agreement">hello@studenttutor.example</a> and we'll hide the profile from parents.</p>
     </section>
   </main>

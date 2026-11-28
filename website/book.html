@@ -9,7 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141C22'/%3E%3Cpath d='M8 21 Q16 7 24 17' fill='none' stroke='%23A8D5F2' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='21' r='3.6' fill='%23A8D5F2'/%3E%3Ccircle cx='24' cy='20' r='3.2' fill='none' stroke='%23A8D5F2' stroke-width='2'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 </head>
 <body class="app">
   <header class="bar bar--solid">
@@ -19,6 +19,7 @@
     </a>
     <nav class="bar__nav" aria-label="Main">
       <a href="./">Home</a>
+      <a class="bar__messages" href="./messages.html" hidden>Messages</a>
       <a class="bar__admin" href="./admin.html" hidden>Tutor checks</a>
       <span class="bar__who" hidden></span>
       <button type="button" class="bar__login" data-account="login">Log in</button>
@@ -92,6 +93,7 @@
       <div class="view__head">
         <h1 id="parent-h">Book an online lesson</h1>
         <p>Every lesson is a one-hour video call on Google Meet or Zoom. Choose a tutor, then tap a lit hour on their timetable.</p>
+        <p class="browse-note" hidden>Look around as much as you like. We'll ask you to log in or make an account when you book. <button type="button" class="link-btn" data-account="signup" data-role="tutor">Want to teach instead?</button></p>
       </div>
 
       <div class="find">
@@ -148,6 +150,7 @@
                 <label class="field__label" for="c-note">What should the tutor know? <span class="field__opt">(optional)</span></label>
                 <textarea id="c-note" name="note" rows="3" maxlength="280" placeholder="Topics to cover, a test coming up"></textarea>
               </div>
+              <p class="confirm__fine">You pay the tutor's rate and nothing else. You can cancel from Your lessons any time before the lesson starts, at no charge. Please give at least 24 hours' notice so the tutor can plan.</p>
               <p class="error" role="alert" hidden></p>
               <div class="step__nav">
                 <button type="button" class="btn btn--quiet" data-cancel-pick>Choose another hour</button>
@@ -178,6 +181,20 @@
           <p class="check__note" hidden></p>
         </div>
         <div class="check__body">
+          <div class="field results">
+            <span class="field__label" id="res-l">Your result in each subject you teach</span>
+            <span class="field__hint">You need an A2 or better at O-Level, or the same standard in another exam. Parents see the subject, your grade and how we checked it.</span>
+            <ul class="results__list" aria-labelledby="res-l"></ul>
+          </div>
+          <div class="field" data-editable>
+            <span class="field__label">Have O-Level or A-Level results? Prove them in one step</span>
+            <label class="btn btn--quiet btn--small file-btn">
+              Upload your SEAB results file
+              <input type="file" class="file-btn__input" data-opencert accept=".opencert,.json,application/json" />
+            </label>
+            <span class="field__hint">Get it free on the MySkillsFuture portal: log in with Singpass, open Skills Passport, and download your results. We check SEAB's digital signature, so these grades show as Verified by SEAB. We don't keep the file.</span>
+            <p class="results__msg" role="status" hidden></p>
+          </div>
           <div class="field">
             <span class="field__label" id="files-l">Your latest report card or results slip</span>
             <ul class="files" aria-labelledby="files-l"></ul>
@@ -185,7 +202,7 @@
               Upload a file
               <input type="file" class="file-btn__input" accept="application/pdf,image/jpeg,image/png,image/webp,image/heic" />
             </label>
-            <span class="field__hint" data-editable>A PDF or a photo, up to 10 MB. Cover your NRIC or birth certificate number first, by cropping it out or putting a sticky note over it. Only you and the Student Tutor team can see the file, and we delete it once you're approved.</span>
+            <span class="field__hint" data-editable>A PDF or a photo, up to 10 MB. Cover your NRIC or birth certificate number first, by cropping it out or putting a sticky note over it. Only you and the Student Tutor team, helped by an AI checker, see the file. We delete it as soon as you're approved, and never keep it more than 30 days. We keep only your grades.</span>
           </div>
           <div class="field" data-editable>
             <span class="field__label" id="age-l">How old are you?</span>
@@ -197,7 +214,7 @@
             <p class="age-stop" hidden>You need to be 13 or older to tutor on Student Tutor. Keep your account, and come back to send your profile once you turn 13.</p>
           </div>
           <div class="guardian" hidden>
-            <p class="guardian__intro">Because you're under 18, a parent or guardian has to agree before parents can book you. We'll make a private link for them to open.</p>
+            <p class="guardian__intro">Because you're under 18, a parent or guardian has to agree before parents can book you. We'll make a private link for them to open, and someone from our team will also call or message them to check it was really them.</p>
             <div class="field-row" data-editable>
               <div class="field">
                 <label class="field__label" for="g-name">Parent or guardian's name</label>
@@ -218,7 +235,7 @@
               <input id="g-link" readonly />
               <div class="guardian__acts">
                 <button type="button" class="btn btn--quiet btn--small" data-copy-link>Copy link</button>
-                <a class="btn btn--quiet btn--small" data-wa target="_blank" rel="noopener">Send on WhatsApp</a>
+                <button type="button" class="btn btn--quiet btn--small" data-share-link hidden>Share</button>
                 <a class="btn btn--quiet btn--small" data-mail hidden>Send by email</a>
               </div>
             </div>
@@ -286,6 +303,11 @@
           <p class="tt-gate" hidden>Save your profile first, then tap the hours you can teach.</p>
           <div class="tt" data-tt="tutor" aria-labelledby="t-tt-h"></div>
           <p class="tt-key"><span class="tt-key__lit" aria-hidden="true"></span> Open for booking <span class="tt-key__booked" aria-hidden="true"></span> Booked</p>
+          <div class="repeat" hidden>
+            <button type="button" class="btn btn--quiet btn--small" data-repeat>Open the same hours every week</button>
+            <span class="field__hint">Copies this week's open hours to the weeks after it, up to four weeks ahead.</span>
+          </div>
+          <p class="saved tt-saved" role="status" hidden></p>
           <p class="error tt-error" role="alert" hidden></p>
         </div>
       </div>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Centre dashboard · Student Tutor</title>
+  <meta name="description" content="Community centres post volunteering roles, choose student volunteers and confirm their VIA hours." />
+  <meta name="theme-color" content="#141C22" />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141C22'/%3E%3Cpath d='M8 21 Q16 7 24 17' fill='none' stroke='%23A8D5F2' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='21' r='3.6' fill='%23A8D5F2'/%3E%3Ccircle cx='24' cy='20' r='3.2' fill='none' stroke='%23A8D5F2' stroke-width='2'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body class="app desk-app">
+  <header class="bar bar--solid">
+    <a class="brand" href="./centres.html" aria-label="Student Tutor for community centres">
+      <svg class="brand__mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M7 20 Q20 2 33 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="7" cy="20" r="4.5" fill="currentColor"/><circle cx="33" cy="19" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+      <span>Student Tutor</span>
+    </a>
+    <nav class="bar__nav" aria-label="Main">
+      <a href="./centres.html">For centres</a>
+      <span class="bar__who" data-who hidden></span>
+    </nav>
+  </header>
+
+  <div class="demo-note" data-demo-note hidden>
+    <p><strong>Demo with sample data.</strong> Try anything: nothing here is saved, and the centre and students are made up.</p>
+    <a href="./centres.html">Back to the centres page</a>
+  </div>
+
+  <main class="app__main cd">
+    <p class="view__wait" data-view="wait">Loading your centre…</p>
+
+    <!-- Not in the demo: centre accounts aren't open yet -->
+    <section class="view view--gate" data-view="soon" hidden>
+      <h1>Centre accounts open soon</h1>
+      <p>We're setting up the first community centres by hand. Try the dashboard with sample data, or tell us about your centre and we'll call you.</p>
+      <div class="view__actions">
+        <a class="btn btn--primary" href="./centre.html?demo">Try the demo</a>
+        <a class="btn btn--quiet" href="mailto:hello@studenttutor.example?subject=Our%20centre%20would%20like%20to%20join&body=Centre%20name%3A%0AYour%20name%20and%20role%3A%0APhone%3A%0A">Tell us about your centre</a>
+      </div>
+    </section>
+
+    <!-- The dashboard -->
+    <section class="view" data-view="desk" hidden>
+      <div class="cd-head">
+        <div class="cd-head__name">
+          <h1 data-centre-name></h1>
+          <p class="cd-head__meta"><span data-centre-type></span> <span class="ui-tag ui-tag--done" data-centre-status>Checked by Student Tutor</span></p>
+        </div>
+        <button type="button" class="btn btn--primary" data-new-role>Post a role</button>
+      </div>
+
+      <div class="cd-tabs" role="tablist" aria-label="Your centre">
+        <button type="button" role="tab" id="tab-roles" aria-controls="p-roles" aria-selected="true" data-tab="roles">Roles</button>
+        <button type="button" role="tab" id="tab-apps" aria-controls="p-apps" aria-selected="false" data-tab="apps" tabindex="-1">Applications <span class="cd-count" data-count="apps"></span></button>
+        <button type="button" role="tab" id="tab-hours" aria-controls="p-hours" aria-selected="false" data-tab="hours" tabindex="-1">Hours <span class="cd-count" data-count="hours"></span></button>
+        <button type="button" role="tab" id="tab-impact" aria-controls="p-impact" aria-selected="false" data-tab="impact" tabindex="-1">Impact</button>
+        <button type="button" role="tab" id="tab-centre" aria-controls="p-centre" aria-selected="false" data-tab="centre" tabindex="-1">Centre</button>
+      </div>
+
+      <p class="cd-toast" role="status" aria-live="polite" hidden></p>
+
+      <div class="cd-panel" role="tabpanel" id="p-roles" aria-labelledby="tab-roles" data-panel="roles"></div>
+      <div class="cd-panel" role="tabpanel" id="p-apps" aria-labelledby="tab-apps" data-panel="apps" hidden></div>
+      <div class="cd-panel" role="tabpanel" id="p-hours" aria-labelledby="tab-hours" data-panel="hours" hidden></div>
+      <div class="cd-panel" role="tabpanel" id="p-impact" aria-labelledby="tab-impact" data-panel="impact" hidden></div>
+      <div class="cd-panel" role="tabpanel" id="p-centre" aria-labelledby="tab-centre" data-panel="centre" hidden></div>
+    </section>
+
+    <!-- Post or edit a role: the form, and the card students will see -->
+    <section class="view" data-view="edit" hidden>
+      <div class="cd-edit__head">
+        <button type="button" class="cd-back" data-cancel-edit>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Roles
+        </button>
+        <h1 data-edit-title>Post a role</h1>
+      </div>
+      <div class="cd-edit">
+        <form class="cd-form" novalidate>
+          <div class="field">
+            <label class="field__label" for="r-title">What the role is called</label>
+            <input id="r-title" name="title" maxlength="60" placeholder="For example, Primary 5 Maths homework club" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="r-what">What volunteers will do</label>
+            <textarea id="r-what" name="what" rows="3" maxlength="300" placeholder="Help small groups of children with their homework. Our staff stay in the room."></textarea>
+          </div>
+          <div class="field">
+            <span class="field__label" id="r-subj-l">Subjects</span>
+            <div class="chips" role="group" aria-labelledby="r-subj-l" data-multi="subjects"></div>
+          </div>
+          <div class="field">
+            <span class="field__label" id="r-lvl-l">Children's levels</span>
+            <div class="chips" role="group" aria-labelledby="r-lvl-l" data-multi="levels"></div>
+          </div>
+          <div class="field-row field-row--3">
+            <div class="field">
+              <label class="field__label" for="r-day">Day</label>
+              <select id="r-day" name="day"></select>
+            </div>
+            <div class="field">
+              <label class="field__label" for="r-start">From</label>
+              <select id="r-start" name="start"></select>
+            </div>
+            <div class="field">
+              <label class="field__label" for="r-end">To</label>
+              <select id="r-end" name="end"></select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="r-from">First session</label>
+              <input id="r-from" name="startsOn" type="date" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="r-room">Room <span class="field__opt">(optional)</span></label>
+              <input id="r-room" name="room" maxlength="60" placeholder="Activity Room 2" />
+            </div>
+          </div>
+          <div class="field">
+            <span class="field__label" id="r-where-l">Where</span>
+            <div class="chips" role="radiogroup" aria-labelledby="r-where-l" data-one="where">
+              <button type="button" class="chip" role="radio" aria-checked="true" data-value="centre">At the centre</button>
+              <button type="button" class="chip" role="radio" aria-checked="false" data-value="online">Online, hosted by our staff</button>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <span class="field__label" id="r-n-l">Students you need</span>
+              <div class="stepper" role="group" aria-labelledby="r-n-l">
+                <button type="button" class="stepper__btn" data-step="-1" aria-label="One fewer">−</button>
+                <output class="stepper__val" data-places aria-live="polite">4</output>
+                <button type="button" class="stepper__btn" data-step="1" aria-label="One more">+</button>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field__label" id="r-age-l">Youngest volunteer</span>
+              <div class="chips" role="radiogroup" aria-labelledby="r-age-l" data-one="minAge">
+                <button type="button" class="chip" role="radio" aria-checked="true" data-value="13">13</button>
+                <button type="button" class="chip" role="radio" aria-checked="false" data-value="15">15</button>
+                <button type="button" class="chip" role="radio" aria-checked="false" data-value="17">17</button>
+              </div>
+            </div>
+          </div>
+          <p class="error" role="alert" hidden></p>
+          <div class="cd-form__actions">
+            <button type="submit" class="btn btn--primary" data-save>Post role</button>
+            <button type="button" class="btn btn--quiet" data-cancel-edit>Cancel</button>
+          </div>
+        </form>
+
+        <aside class="cd-preview" aria-label="What students will see">
+          <p class="cd-preview__label">What students will see</p>
+          <div class="ui-role" data-ui data-preview></div>
+          <p class="cd-preview__note">Students see the room only after you accept them.</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/src/centre-page.js"></script>
+</body>
+</html>
