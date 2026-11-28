@@ -8,6 +8,9 @@
   --accent: #A8D5F2;     /* daylight through the glass: buttons, focus, the glow on a chosen seat */
   --alert: #F4A896;      /* errors only */
   --line: #2C3A44;
+  /* added 2026-11-28: two warm/fresh signals on top of the palette above (nothing above changed) */
+  --sun: #F2C26B;        /* afternoon sun on the floor of the room: prices and the words that matter */
+  --leaf: #A9E0C0;       /* the free track and community centres: giving back */
   --text-2: #D3DCE0;      /* supporting copy on the dark room: still reads as ink, a half step back */
   --font: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-head: var(--font);   /* one family: hierarchy comes from size and weight, not a second face */
@@ -477,3 +480,37 @@ textarea::placeholder { color: #6A7A84; }
   .brand span { font-size: 15px; }
   .bar__nav { gap: 8px; }
 }
+
+/* =====================================================================
+   Colour signals (2026-11-28). The palette above is unchanged; these add
+   three meanings so the page is easier to remember:
+     daylight blue  = act (buttons, focus)        -- as before
+     sun amber      = value (prices, the key words)
+     leaf green     = free / community centres
+   Flat colour only: no gradients or glow.
+   ===================================================================== */
+.hl { text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: .09em;
+  text-underline-offset: .12em; text-decoration-skip-ink: none; }
+.hl--leaf { text-decoration-color: var(--leaf); }
+
+/* prices read warm; the S$0 agency fee keeps its daylight blue */
+.impact__rates div:not(:last-child) .impact__num { color: var(--sun); }
+.impact__rates div { padding-top: 18px; border-top: 2px solid var(--line); }
+.impact__rates div:not(:last-child) { border-top-color: var(--sun); }
+.impact__rates div:last-child { border-top-color: var(--accent); }
+.pick__rate { color: var(--sun); }
+
+/* a short coloured rule over each point, so the lists have a rhythm */
+.trust__list h3::before, .tutors-for__list strong::before {
+  content: ""; display: block; width: 28px; height: 3px; margin-bottom: 14px; background: var(--accent); }
+.tutors-for__list strong::before { background: var(--sun); }
+.tutors-for__list li:last-child strong::before { background: var(--leaf); }   /* the VIA / free track point */
+
+/* FAQ: the open question lights up */
+.faq details[open] summary { color: var(--accent); }
+.faq details[open] summary::after { border-color: var(--accent); }
+.faq summary:hover::after { border-color: var(--text); }
+
+/* the free track: its button carries the leaf colour */
+.free__copy .btn--quiet { border-color: var(--leaf); color: var(--text); }
+.free__copy .btn--quiet:hover { background: rgba(169,224,192,.14); border-color: var(--leaf); }

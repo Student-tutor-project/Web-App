@@ -289,3 +289,12 @@
   .field-row--3 .field:first-child { grid-column: 1 / -1; }
   .cd-session { padding: 18px; }
 }
+
+/* ---- colour signals (2026-11-28): leaf green marks the free / community track ---- */
+.ui-role { box-shadow: inset 0 3px 0 var(--leaf); }   /* inset, so the border pulse animation is untouched */
+.cc-try .ui-role { box-shadow: inset 0 3px 0 var(--leaf), 0 24px 60px -24px rgba(20,28,34,.35); }
+.cc-step__text h3::before, .cc-safety__list h3::before {
+  content: ""; display: block; width: 28px; height: 3px; margin-bottom: 14px; background: var(--leaf); }
+.cc-safety__list h3::before { background: var(--accent); }
+.cc-cost__figs div { padding-top: 18px; border-top: 2px solid var(--leaf); }
+.cc-ledger__col:not(.cc-ledger__col--never) h3 { color: var(--leaf); }
