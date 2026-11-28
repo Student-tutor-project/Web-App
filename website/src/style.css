@@ -477,3 +477,16 @@ textarea::placeholder { color: #6A7A84; }
   .brand span { font-size: 15px; }
   .bar__nav { gap: 8px; }
 }
+
+/* ---- usability pass: inline cancel, past lessons, children, repeat week ---- */
+.lesson__sure { grid-column: 1 / -1; display: grid; gap: 12px; padding: 16px 20px; border-left: 3px solid var(--accent); background: var(--surface); }
+.lesson__sure[hidden] { display: none; }
+.lesson__sure .lesson__acts { justify-content: flex-start; }
+.past { margin-top: 8px; }
+.past summary { cursor: pointer; font-weight: 700; padding: 12px 0; color: var(--muted); }
+.past summary:hover { color: var(--text); }
+.lesson--past .lesson__when { font-size: 17px; }
+.kids { display: grid; gap: 8px; }
+.kids[hidden], .repeat[hidden] { display: none; }
+.repeat { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
+.tt-saved { margin-top: 8px; }
