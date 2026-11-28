@@ -1,0 +1,424 @@
+// The centre dashboard: a community centre posts volunteering roles, chooses student
+// volunteers (alone or in groups), and confirms the VIA hours they log.
+// For now it runs on sample data (?demo). The Supabase tables come in the next change;
+// every write goes through `store`, so swapping the demo for the database touches only that.
+import "./style.css";
+import "./centres.css";
+import { demoData } from "./centre-demo.js";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const show = (name) => $$("[data-view]").forEach((v) => { v.hidden = v.dataset.view !== name; });
+const fDay = new Intl.DateTimeFormat("en-SG", { weekday: "short", day: "numeric", month: "short" });
+const fLong = new Intl.DateTimeFormat("en-SG", { day: "numeric", month: "long", year: "numeric" });
+const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+const SUBJECTS = ["English", "Maths", "Science", "Chinese", "Malay", "Tamil", "Physics", "Chemistry", "Biology"];
+const LEVELS = ["Primary 1", "Primary 2", "Primary 3", "Primary 4", "Primary 5", "Primary 6", "Secondary 1", "Secondary 2", "Secondary 3", "Secondary 4"];
+const DAYS = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"];
+const TIMES = Array.from({ length: 29 }, (_, i) => { const m = 8 * 60 + i * 30; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; });   // 8 am to 10 pm
+const clock = (t) => { const [h, m] = t.split(":").map(Number); const hh = h % 12 || 12; return `${hh}${m ? `.${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`; };
+const span = (a, b) => { const [x, y] = [clock(a), clock(b)]; return x.slice(-2) === y.slice(-2) ? `${x.slice(0, -3)} to ${y}` : `${x} to ${y}`; };
+const hoursOf = (a, b) => { const m = (t) => { const [h, mm] = t.split(":").map(Number); return h * 60 + mm; }; return Math.max(0, (m(b) - m(a)) / 60); };
+const hrs = (n) => `${String(n).replace(/\.0$/, "")} ${n === 1 ? "hour" : "hours"}`;
+const levelRange = (ls) => {
+  if (!ls.length) return "";
+  const sorted = LEVELS.filter((l) => ls.includes(l));
+  if (sorted.length === 1) return sorted[0];
+  const [a, b] = [sorted[0], sorted[sorted.length - 1]];
+  return a.split(" ")[0] === b.split(" ")[0] ? `${a} to ${b.split(" ")[1]}` : `${a} to ${b}`;
+};
+
+// ---------------------------------------------------------------------
+// The store: the demo keeps everything in memory for this tab
+// ---------------------------------------------------------------------
+const DEMO = new URLSearchParams(location.search).has("demo");
+let db = null;
+const store = {
+  load: async () => (db = demoData()),
+  saveRole: async (role) => {
+    if (role.id) Object.assign(db.roles.find((r) => r.id === role.id), role);
+    else db.roles.unshift({ ...role, id: `r${Date.now()}` });
+  },
+  setRoleStatus: async (id, status) => { db.roles.find((r) => r.id === id).status = status; },
+  decide: async (id, status) => { db.applications.find((a) => a.id === id).status = status; },
+  setHours: async (ids, status) => db.sessions.flatMap((s) => s.entries).filter((e) => ids.includes(e.id)).forEach((e) => { e.status = status; }),
+};
+
+const roleOf = (id) => db.roles.find((r) => r.id === id);
+const people = (a) => (a.kind === "group" ? a.members.length : 1);
+const filled = (role) => db.applications.filter((a) => a.roleId === role.id && a.status === "accepted").reduce((n, a) => n + people(a), 0);
+const waitingApps = () => db.applications.filter((a) => a.status === "waiting");
+const waitingHours = () => db.sessions.flatMap((s) => s.entries).filter((e) => e.status === "logged");
+
+let toastTimer;
+function toast(msg) {
+  const t = $(".cd-toast");
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 5000);
+}
+
+// ---------------------------------------------------------------------
+// Tabs
+// ---------------------------------------------------------------------
+let tab = "roles";
+function setTab(name, focus = false) {
+  tab = name;
+  $$(".cd-tabs [role=tab]").forEach((b) => {
+    const on = b.dataset.tab === name;
+    b.setAttribute("aria-selected", String(on));
+    b.tabIndex = on ? 0 : -1;
+    if (on && focus) b.focus();
+  });
+  $$("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== name; });
+  history.replaceState(null, "", `${location.search}#${name}`);
+}
+$(".cd-tabs").addEventListener("click", (e) => { const b = e.target.closest("[role=tab]"); if (b) setTab(b.dataset.tab); });
+$(".cd-tabs").addEventListener("keydown", (e) => {
+  const tabs = $$(".cd-tabs [role=tab]"), i = tabs.findIndex((b) => b.dataset.tab === tab);
+  const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  setTab(tabs[(next + tabs.length) % tabs.length].dataset.tab, true);
+});
+
+function renderCounts() {
+  const a = waitingApps().length, h = waitingHours().length;
+  $('[data-count="apps"]').textContent = a || "";
+  $('[data-count="hours"]').textContent = h || "";
+  $('[data-count="apps"]').setAttribute("aria-label", a ? `${a} waiting` : "");
+  $('[data-count="hours"]').setAttribute("aria-label", h ? `${h} to confirm` : "");
+}
+
+function renderAll() {
+  renderCounts();
+  renderRoles();
+  renderApps();
+  renderHours();
+  renderCentre();
+}
+
+// ---------------------------------------------------------------------
+// Roles
+// ---------------------------------------------------------------------
+const STATUS = { open: ["Open", "ui-tag--open"], draft: ["Draft", "ui-tag--wait"], closed: ["Closed", "ui-tag--wait"] };
+
+function renderRoles() {
+  const p = $('[data-panel="roles"]');
+  if (!db.roles.length) {
+    p.innerHTML = `<div class="cd-empty"><h2>Post your first role</h2><p>Say what you need, and checked students can start applying today.</p><button type="button" class="btn btn--primary" data-new-role>Post a role</button></div>`;
+    return;
+  }
+  const order = { open: 0, draft: 1, closed: 2 };
+  const rows = [...db.roles].sort((a, b) => order[a.status] - order[b.status]).map((r) => {
+    const n = filled(r), waiting = waitingApps().filter((a) => a.roleId === r.id).length;
+    const [label, cls] = STATUS[r.status];
+    return `<li class="cd-row">
+      <div class="cd-row__main">
+        <h3 class="cd-row__title">${esc(r.title)}</h3>
+        <p class="cd-row__meta">${esc(r.day)}, ${span(r.start, r.end)} · ${esc(r.subjects.join(", "))} · ${esc(levelRange(r.levels))}</p>
+      </div>
+      <div class="cd-row__places">
+        <span class="ui-meter" style="--fill:${Math.min(1, n / r.places)}" aria-hidden="true"></span>
+        <span>${n} of ${r.places} filled</span>
+        ${waiting ? `<button type="button" class="cd-link" data-goto="apps">${plural(waiting, "application")} waiting</button>` : ""}
+      </div>
+      <span class="ui-tag ${cls}">${label}</span>
+      <div class="cd-row__actions">
+        <button type="button" class="btn btn--quiet btn--small" data-edit="${r.id}">Edit</button>
+        ${r.status === "open" ? `<button type="button" class="btn btn--quiet btn--small" data-close="${r.id}">Close</button>`
+          : `<button type="button" class="btn btn--quiet btn--small" data-open="${r.id}">Reopen</button>`}
+      </div>
+    </li>`;
+  }).join("");
+  p.innerHTML = `<ul class="cd-list">${rows}</ul>`;
+}
+
+$('[data-panel="roles"]').addEventListener("click", async (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.edit) return openEditor(roleOf(b.dataset.edit));
+  if (b.dataset.goto) return setTab(b.dataset.goto);
+  if (b.dataset.close) { await store.setRoleStatus(b.dataset.close, "closed"); toast(`${roleOf(b.dataset.close).title} is closed. Students can't apply, and accepted volunteers keep their place.`); }
+  if (b.dataset.open) { await store.setRoleStatus(b.dataset.open, "open"); toast(`${roleOf(b.dataset.open).title} is open again.`); }
+  renderAll();
+});
+
+// ---------------------------------------------------------------------
+// Applications
+// ---------------------------------------------------------------------
+let confirming = null;   // the under-18 application whose consent box is showing
+
+function appRow(a, decided) {
+  const r = roleOf(a.roleId);
+  const who = a.kind === "group"
+    ? `<h3 class="cd-row__title">Group of ${a.members.length}, led by ${esc(a.name)}</h3><p class="cd-row__members">${esc(a.members.join(", "))}</p>`
+    : `<h3 class="cd-row__title">${esc(a.name)}</h3>`;
+  const tags = a.under18 ? `<span class="ui-tag">Under 18</span>` : "";
+  let actions;
+  if (decided) {
+    actions = `<span class="ui-tag ${a.status === "accepted" ? "ui-tag--done" : "ui-tag--wait"}">${a.status === "accepted" ? "Accepted" : "Declined"}</span>
+      <button type="button" class="cd-link" data-undo="${a.id}">Undo</button>`;
+  } else if (confirming === a.id) {
+    actions = "";
+  } else {
+    actions = `<button type="button" class="btn btn--primary btn--small" data-accept="${a.id}">${a.kind === "group" ? "Accept group" : "Accept"}</button>
+      <button type="button" class="btn btn--quiet btn--small" data-decline="${a.id}">Decline</button>`;
+  }
+  const consent = confirming === a.id ? `
+    <form class="cd-consent" data-consent="${a.id}">
+      <label class="cd-check"><input type="checkbox" name="ok" />
+        <span>We hold a consent form signed by a parent or guardian for ${a.kind === "group" ? "each student in this group who is under 18" : esc(a.name)}.</span></label>
+      <p class="error" role="alert" hidden></p>
+      <div class="cd-consent__actions">
+        <button type="submit" class="btn btn--primary btn--small">${a.kind === "group" ? "Accept group" : `Accept ${esc(a.name)}`}</button>
+        <button type="button" class="btn btn--quiet btn--small" data-cancel-consent>Cancel</button>
+      </div>
+    </form>` : "";
+  return `<li class="cd-row cd-row--app${decided ? " is-decided" : ""}">
+    <div class="cd-row__main">
+      ${who}
+      <p class="cd-row__meta">${esc(a.level)} · ${esc(a.subjects.join(", "))} · applied ${fDay.format(new Date(a.appliedAt))}</p>
+      ${a.note && !decided ? `<blockquote class="cd-row__note">${esc(a.note)}</blockquote>` : ""}
+    </div>
+    <div class="cd-row__tags">${tags}</div>
+    <div class="cd-row__actions">${actions}</div>
+    ${consent}
+    ${decided ? "" : `<p class="cd-row__role">For <strong>${esc(r.title)}</strong> · ${filled(r)} of ${r.places} places filled</p>`}
+  </li>`;
+}
+
+function renderApps() {
+  const p = $('[data-panel="apps"]');
+  const waiting = waitingApps();
+  const decided = db.applications.filter((a) => a.status !== "waiting").slice(-6).reverse();
+  p.innerHTML = `
+    <div class="cd-section">
+      <h2 class="cd-section__h">Waiting for you</h2>
+      ${waiting.length ? `<ul class="cd-list">${waiting.map((a) => appRow(a, false)).join("")}</ul>`
+        : `<p class="cd-quiet">No applications waiting. New ones appear here, and we email you when they arrive.</p>`}
+    </div>
+    <div class="cd-section">
+      <h2 class="cd-section__h">Decided</h2>
+      ${decided.length ? `<ul class="cd-list cd-list--quiet">${decided.map((a) => appRow(a, true)).join("")}</ul>`
+        : `<p class="cd-quiet">Volunteers you accept or decline are listed here.</p>`}
+    </div>
+    <p class="cd-fine">You see each student's first name, level and subjects. Their contact details, school and age stay private. You talk to volunteers at your centre.</p>`;
+  if (confirming) $(`[data-consent="${confirming}"] input`, p)?.focus();
+}
+
+async function accept(a) {
+  const r = roleOf(a.roleId);
+  await store.decide(a.id, "accepted");
+  confirming = null;
+  const over = filled(r) - r.places;
+  toast(`${a.kind === "group" ? `${a.name}'s group is` : `${a.name} is`} in. ${over > 0 ? `That's ${plural(over, "volunteer")} more than you asked for, which is fine if you have room.` : "They'll see the room and the first date now."}`);
+  renderAll();
+}
+
+$('[data-panel="apps"]').addEventListener("click", async (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  const a = db.applications.find((x) => x.id === (b.dataset.accept || b.dataset.decline || b.dataset.undo));
+  if (b.dataset.accept) {
+    if (a.under18) { confirming = a.id; renderApps(); return; }
+    return accept(a);
+  }
+  if (b.dataset.decline) { await store.decide(a.id, "declined"); toast(`Declined. ${a.kind === "group" ? "The group sees" : `${a.name} sees`} that the places are taken, with no reason given.`); }
+  if (b.dataset.undo) { await store.decide(a.id, "waiting"); toast("Moved back to waiting."); }
+  if (b.hasAttribute("data-cancel-consent")) confirming = null;
+  renderAll();
+});
+$('[data-panel="apps"]').addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.target, a = db.applications.find((x) => x.id === f.dataset.consent);
+  if (!f.ok.checked) { const err = $(".error", f); err.textContent = "Tick the box once you have the signed form. You can't accept a student under 18 without it."; err.hidden = false; return; }
+  accept(a);
+});
+
+// ---------------------------------------------------------------------
+// Hours
+// ---------------------------------------------------------------------
+function renderHours() {
+  const p = $('[data-panel="hours"]');
+  const pending = db.sessions.filter((s) => s.entries.some((e) => e.status === "logged")).sort((a, b) => a.date.localeCompare(b.date));
+  const done = db.sessions.flatMap((s) => s.entries.filter((e) => e.status === "confirmed").map((e) => ({ ...e, s })));
+  const total = done.reduce((n, e) => n + e.hours, 0);
+  const block = (s) => {
+    const r = roleOf(s.roleId), open = s.entries.filter((e) => e.status === "logged"), planned = hoursOf(r.start, r.end);
+    return `<li class="cd-session">
+      <div class="cd-session__head">
+        <div><h3 class="cd-row__title">${esc(r.title)}</h3><p class="cd-row__meta">${fDay.format(new Date(s.date))}, ${span(r.start, r.end)}</p></div>
+        ${open.length > 1 ? `<button type="button" class="btn btn--primary btn--small" data-confirm="${open.map((e) => e.id).join(",")}">Confirm all ${open.length}</button>` : ""}
+      </div>
+      <ul class="cd-entries">${open.map((e) => `<li class="cd-entry">
+        <span class="cd-entry__name">${esc(e.name)}</span>
+        <span class="cd-entry__hrs">${hrs(e.hours)}${e.hours !== planned ? ` <span class="cd-entry__diff">(session is ${hrs(planned)})</span>` : ""}</span>
+        <span class="cd-entry__actions">
+          <button type="button" class="btn btn--quiet btn--small" data-confirm="${e.id}">Confirm</button>
+          <button type="button" class="cd-link" data-reject="${e.id}">Not right</button>
+        </span></li>`).join("")}</ul>
+    </li>`;
+  };
+  p.innerHTML = `
+    <div class="cd-section">
+      <h2 class="cd-section__h">Waiting for you to confirm</h2>
+      ${pending.length ? `<ul class="cd-list cd-list--sessions">${pending.map(block).join("")}</ul>`
+        : `<p class="cd-quiet">All caught up. When students log a session, it appears here.</p>`}
+    </div>
+    <div class="cd-section">
+      <h2 class="cd-section__h">Confirmed</h2>
+      ${done.length ? `<p class="cd-total"><strong>${hrs(total)}</strong> confirmed by your centre, across ${plural(new Set(done.map((e) => e.name)).size, "student")}.</p>
+        <ul class="cd-list cd-list--quiet">${done.map((e) => `<li class="cd-entry"><span class="cd-entry__name">${esc(e.name)}</span><span class="cd-entry__hrs">${hrs(e.hours)}</span><span class="cd-row__meta">${esc(roleOf(e.s.roleId).title)}, ${fDay.format(new Date(e.s.date))}</span></li>`).join("")}</ul>`
+        : `<p class="cd-quiet">Hours you confirm are listed here. Students can print them for their school.</p>`}
+    </div>
+    <p class="cd-fine">Only your centre can confirm hours. Students can't change an entry once you've confirmed it.</p>`;
+}
+
+$('[data-panel="hours"]').addEventListener("click", async (e) => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.confirm) {
+    const ids = b.dataset.confirm.split(",");
+    await store.setHours(ids, "confirmed");
+    toast(ids.length > 1 ? `Confirmed ${ids.length} entries.` : "Confirmed.");
+  }
+  if (b.dataset.reject) { await store.setHours([b.dataset.reject], "rejected"); toast("Sent back. The student sees it wasn't confirmed and can log it again with the right hours."); }
+  renderAll();
+});
+
+// ---------------------------------------------------------------------
+// Centre details
+// ---------------------------------------------------------------------
+function renderCentre() {
+  const c = db.centre;
+  $('[data-panel="centre"]').innerHTML = `
+    <div class="cd-centre">
+      <dl class="cd-facts">
+        <div><dt>Name</dt><dd>${esc(c.name)}</dd></div>
+        <div><dt>Type</dt><dd>${esc(c.type)}</dd></div>
+        <div><dt>Address</dt><dd>${esc(c.address)}</dd></div>
+        <div><dt>Registration</dt><dd>${esc(c.registration)}</dd></div>
+        <div><dt>Main contact</dt><dd>${esc(c.contact)}<br />${esc(c.phone)}</dd></div>
+        <div><dt>Checked by Student Tutor</dt><dd>${fLong.format(new Date(c.verifiedAt))}</dd></div>
+        <div><dt>Code of conduct</dt><dd>Agreed on ${fLong.format(new Date(c.conductAt))}</dd></div>
+      </dl>
+      <div class="cd-centre__side">
+        <h2 class="cd-section__h">Changing these details</h2>
+        <p>Your centre's name, address and registration were checked by our team, so changes go through us. Email us and we'll update them within two working days.</p>
+        <a class="btn btn--quiet btn--small" href="mailto:hello@studenttutor.example?subject=Change%20our%20centre's%20details">Ask for a change</a>
+        <h2 class="cd-section__h">Something wrong?</h2>
+        <p>If a volunteer or a session worries you, tell us straight away. We can pause a role or a student's account at once.</p>
+        <a class="btn btn--quiet btn--small" href="mailto:hello@studenttutor.example?subject=Report%20a%20concern">Report a concern</a>
+      </div>
+    </div>`;
+}
+
+// ---------------------------------------------------------------------
+// Post or edit a role
+// ---------------------------------------------------------------------
+const form = $(".cd-form");
+let editing = null, places = 4;
+
+function fillChips(name, all) {
+  $(`[data-multi="${name}"]`).innerHTML = all.map((v) => `<button type="button" class="chip" role="checkbox" aria-checked="false" data-value="${esc(v)}">${esc(v)}</button>`).join("");
+}
+fillChips("subjects", SUBJECTS);
+fillChips("levels", LEVELS);
+form.day.innerHTML = DAYS.map((d) => `<option>${d}</option>`).join("");
+form.start.innerHTML = TIMES.slice(0, -1).map((t) => `<option value="${t}">${clock(t)}</option>`).join("");
+form.end.innerHTML = TIMES.slice(1).map((t) => `<option value="${t}">${clock(t)}</option>`).join("");
+
+const picked = (name) => $$(`[data-multi="${name}"] [aria-checked="true"]`).map((c) => c.dataset.value);
+const one = (name) => $(`[data-one="${name}"] [aria-checked="true"]`)?.dataset.value;
+const setMulti = (name, vals) => $$(`[data-multi="${name}"] .chip`).forEach((c) => c.setAttribute("aria-checked", String(vals.includes(c.dataset.value))));
+const setOne = (name, val) => $$(`[data-one="${name}"] .chip`).forEach((c) => c.setAttribute("aria-checked", String(c.dataset.value === String(val))));
+
+function openEditor(role) {
+  editing = role || null;
+  const r = role || { title: "", what: "", subjects: [], levels: [], day: "Saturdays", start: "10:00", end: "12:00", startsOn: new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10), where: "centre", room: "", places: 4, minAge: 13 };
+  form.title.value = r.title; form.what.value = r.what; form.day.value = r.day; form.start.value = r.start; form.end.value = r.end;
+  form.startsOn.value = r.startsOn; form.room.value = r.room;
+  setMulti("subjects", r.subjects); setMulti("levels", r.levels); setOne("where", r.where); setOne("minAge", r.minAge);
+  places = r.places; $("[data-places]").textContent = places;
+  $("[data-edit-title]").textContent = role ? "Edit role" : "Post a role";
+  $("[data-save]").textContent = role ? "Save changes" : "Post role";
+  $(".error", form).hidden = true;
+  show("edit");
+  scrollTo(0, 0);
+  drawPreview();
+  form.title.focus();
+}
+
+function drawPreview() {
+  const subj = picked("subjects"), lv = picked("levels"), where = one("where");
+  const h = hoursOf(form.start.value, form.end.value);
+  const title = form.title.value.trim();
+  $("[data-preview]").innerHTML = `
+    <div class="ui-role__top"><span class="ui-role__where">${esc(db.centre.name)}</span><span class="ui-tag ui-tag--open">Open</span></div>
+    <h3 class="ui-role__title${title ? "" : " is-empty"}">${esc(title || "Name your role")}</h3>
+    ${form.what.value.trim() ? `<p class="ui-role__what">${esc(form.what.value.trim())}</p>` : ""}
+    <dl class="ui-role__facts">
+      <div><dt>When</dt><dd>${esc(form.day.value)}, ${h > 0 ? span(form.start.value, form.end.value) : "choose a time"}</dd></div>
+      <div><dt>Where</dt><dd>${where === "online" ? "Online, hosted by the centre" : "At the centre"}</dd></div>
+      <div><dt>VIA hours</dt><dd>${h > 0 ? `${hrs(h)} each session` : "None yet"}</dd></div>
+      <div><dt>Places</dt><dd><span class="ui-meter" style="--fill:${editing ? Math.min(1, filled(editing) / places) : 0}" aria-hidden="true"></span> ${editing ? filled(editing) : 0} of ${places} filled</dd></div>
+    </dl>
+    <div class="ui-role__foot"><span>${esc([subj.join(", "), levelRange(lv), `Age ${one("minAge")} and up`].filter(Boolean).join(" · "))}</span><span class="ui-btn">Apply</span></div>`;
+}
+
+form.addEventListener("input", drawPreview);
+form.addEventListener("change", drawPreview);
+form.addEventListener("click", (e) => {
+  const c = e.target.closest(".chip");
+  if (c?.closest("[data-multi]")) c.setAttribute("aria-checked", String(c.getAttribute("aria-checked") !== "true"));
+  else if (c?.closest("[data-one]")) $$(".chip", c.parentElement).forEach((x) => x.setAttribute("aria-checked", String(x === c)));
+  const s = e.target.closest("[data-step]");
+  if (s) { places = Math.max(1, Math.min(30, places + Number(s.dataset.step))); $("[data-places]").textContent = places; }
+  if (c || s) drawPreview();
+});
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = $(".error", form);
+  const role = {
+    title: form.title.value.trim(), what: form.what.value.trim(), subjects: picked("subjects"), levels: picked("levels"),
+    day: form.day.value, start: form.start.value, end: form.end.value, startsOn: form.startsOn.value, where: one("where"),
+    room: form.room.value.trim(), places, minAge: Number(one("minAge")), status: editing?.status === "closed" ? "closed" : "open",
+  };
+  const msg = !role.title ? "Give the role a name, so students know what it is."
+    : !role.subjects.length ? "Choose at least one subject."
+    : !role.levels.length ? "Choose the children's levels."
+    : hoursOf(role.start, role.end) <= 0 ? "The end time has to be after the start time."
+    : !role.startsOn ? "Choose the date of the first session." : "";
+  if (msg) { err.textContent = msg; err.hidden = false; err.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+  err.hidden = true;
+  if (editing) role.id = editing.id;
+  await store.saveRole(role);
+  show("desk"); setTab("roles"); renderAll();
+  toast(editing ? "Saved. Students see the changes now." : `${role.title} is live. Students can apply from today.`);
+  editing = null;
+});
+
+$$("[data-cancel-edit]").forEach((b) => b.addEventListener("click", () => { editing = null; show("desk"); }));
+document.addEventListener("click", (e) => { if (e.target.closest("[data-new-role]")) openEditor(null); });
+
+// ---------------------------------------------------------------------
+// Start
+// ---------------------------------------------------------------------
+async function start() {
+  if (!DEMO) return show("soon");
+  $("[data-demo-note]").hidden = false;
+  document.body.classList.add("is-demo");
+  await store.load();
+  $("[data-centre-name]").textContent = db.centre.name;
+  $("[data-centre-type]").textContent = db.centre.type;
+  const who = $("[data-who]"); who.textContent = db.centre.contact.split(",")[0]; who.hidden = false;
+  renderAll();
+  show("desk");
+  const want = location.hash.slice(1);
+  setTab(["roles", "apps", "hours", "centre"].includes(want) ? want : "roles");
+}
+start();

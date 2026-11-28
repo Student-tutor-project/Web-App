@@ -1,4 +1,4 @@
-// Pages: landing, booking, the team's tutor checks, the guardian's consent link, and safety/privacy/terms.
+// Pages: landing, booking, the community centres page and their dashboard, the team's tutor checks, the guardian's consent link, and safety/privacy/terms.
 // inspect.html stays dev-only.
 import { defineConfig } from "vite";
 import { resolve } from "node:path";
@@ -12,6 +12,8 @@ export default defineConfig({
         admin: resolve(import.meta.dirname, "admin.html"),
         consent: resolve(import.meta.dirname, "consent.html"),
         safety: resolve(import.meta.dirname, "safety.html"),
+        centres: resolve(import.meta.dirname, "centres.html"),
+        centre: resolve(import.meta.dirname, "centre.html"),
       },
     },
   },
