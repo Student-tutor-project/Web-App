@@ -435,7 +435,7 @@ textarea::placeholder { color: #6A7A84; }
 .grade { display: inline-flex; align-items: baseline; gap: 6px; min-height: 28px; padding: 4px 10px; border-radius: var(--radius); background: rgba(168,213,242,.10); font-size: 14px; color: var(--text); }
 .grade__mark { color: var(--sun); font-weight: 700; font-variant-numeric: tabular-nums; }
 .grade__exam { color: var(--muted); }
-.bar__admin[hidden] { display: none; }
+.bar__admin[hidden], .bar__messages[hidden] { display: none; }
 
 /* ---- admin: tutor checks ---- */
 .admin-list { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line); }

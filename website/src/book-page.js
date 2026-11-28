@@ -68,6 +68,7 @@ if (!supabase) {
 function route(u) {
   user = u;
   const who = $(".bar__who");
+  $(".bar__messages").hidden = !u;   // chats open from bookings, so only signed-in people need the link
   if (!u) {
     role = null; who.hidden = true; $(".bar__admin").hidden = true;
     // signed out: parents can still look at tutors and open hours; booking asks them to log in
