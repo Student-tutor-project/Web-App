@@ -5,6 +5,7 @@
 import "./style.css";
 import { supabase } from "./supabase.js";
 import { initAccount } from "./account.js";
+import { EXAMS, examById, meetsBar, ROUTE_LABEL } from "./grades.js";
 
 const HOURS = Array.from({ length: 13 }, (_, i) => 8 + i);   // lessons can start 8am to 8pm
 const WEEKS_AHEAD = 4;
@@ -26,6 +27,8 @@ const keyOf = (d) => d.toISOString();
 const ERRORS = [
   [/just been taken/i, "Someone booked that hour a moment ago. Choose another lit hour."],
   [/overlaps/i, "That hour overlaps another of your open hours. Close the other one first."],
+  [/Add your result for each subject/i, "Add your result for each subject you teach before you send it for checking."],
+  [/tutor_results_meets_bar/i, "That grade is below what we need for this subject."],
   [/duplicate key|unique/i, "That hour is already open."],
   [/row-level security|permission/i, "Your account can't do that. Log out and log in again, then try once more."],
   [/fetch|network/i, "We couldn't reach the server. Check your connection and try again."],
@@ -33,7 +36,12 @@ const ERRORS = [
 // one reusable Google Meet or Zoom link per tutor
 const MEET_LINK = /^https:\/\/(meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}(\?\S*)?|([a-z0-9-]+\.)?zoom\.us\/(j|my)\/\S+)$/i;
 const LINK_HELP = "Paste a Google Meet or Zoom link, like https://meet.google.com/abc-defg-hij or https://zoom.us/j/1234567890.";
-const explain = (e) => (ERRORS.find(([re]) => re.test(e?.message || "")) || [null, `Something went wrong: ${e?.message || "unknown error"}. Try again.`])[1];
+const explain = (e) => {
+  const hit = ERRORS.find(([re]) => re.test(e?.message || ""));
+  if (hit) return hit[1];
+  console.error(e);                                               // the raw message is for us, not for parents
+  return "Something went wrong on our side. Try again in a minute, or use Report a problem at the bottom of the page.";
+};
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -60,7 +68,14 @@ function route(u) {
   user = u;
   const who = $(".bar__who");
   $(".bar__messages").hidden = !u;   // chats open from bookings, so only signed-in people need the link
-  if (!u) { role = null; who.hidden = true; $(".bar__admin").hidden = true; show("out"); return; }
+  if (!u) {
+    role = null; who.hidden = true; $(".bar__admin").hidden = true;
+    // signed out: parents can still look at tutors and open hours; booking asks them to log in
+    week = 0;
+    Parent.load().then((ok) => { if (user) return; document.body.classList.toggle("browsing", ok); show(ok ? "parent" : "out"); });
+    return;
+  }
+  document.body.classList.remove("browsing");
   role = u.user_metadata?.role === "tutor" ? "tutor" : "parent";   // older "student" accounts book like parents
   const first = (u.user_metadata?.full_name || "").split(" ")[0];
   who.hidden = !first;
@@ -110,17 +125,20 @@ function renderTimetable(el, cellFor) {
         aria-label="${esc(name)}"${c.pressed !== undefined ? ` aria-pressed="${c.pressed}"` : ""}${c.disabled || past ? " disabled" : ""}>${c.text || ""}</button>`;
     }
   }
+  const focused = el.contains(document.activeElement) ? document.activeElement.dataset.at : null;
   el.innerHTML = html;
+  if (focused) el.querySelector(`[data-at="${focused}"]`)?.focus({ preventScroll: true });
 }
 const weekEnd = () => { const d = startOfToday(); d.setDate(d.getDate() + WEEKS_AHEAD * 7); return d; };
 
 // ---- lessons list, shared ----
+const isOver = (b) => new Date(b.starts_at).getTime() + b.minutes * 60000 <= Date.now();
 function renderLessons(el, rows, side) {
-  const upcoming = rows.filter((b) => new Date(b.starts_at).getTime() + b.minutes * 60000 > Date.now())
-    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  const upcoming = rows.filter((b) => !isOver(b)).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  renderPast(el, rows, side);
   if (!upcoming.length) {
     el.innerHTML = `<li class="lessons__empty">${side === "parent"
-      ? "No lessons booked yet. Choose a tutor above and tap a lit hour to book one."
+      ? `${rows.some(isOver) ? "No upcoming lessons." : "No lessons booked yet."} Choose a tutor above and tap a lit hour to book one.`
       : "No lessons booked yet. Open some hours on your week, and parents can book them."}</li>`;
     return;
   }
@@ -140,8 +158,36 @@ function renderLessons(el, rows, side) {
       <p class="lesson__what">${who}${note}</p>
       <div class="lesson__acts">${link}<button type="button" class="btn btn--quiet btn--small" data-cancel="${b.id}">Cancel lesson</button>
         <a class="lesson__report" href="${reportHref(b, at)}">Report a problem</a></div>
+      <div class="lesson__sure" data-sure="${b.id}" hidden>
+        <p>${side === "parent"
+          ? `Cancel this lesson? ${esc(b.tutor_profiles?.display_name || "The tutor")}'s hour opens up for other families. We don't message the tutor yet, so let them know too if you can.`
+          : `Cancel this lesson? ${esc(b.parent_name || "The parent")} won't get a message from us yet, so tell them yourself before the lesson.`}</p>
+        <p class="error" role="alert" hidden></p>
+        <div class="lesson__acts"><button type="button" class="btn btn--primary btn--small" data-cancel-yes="${b.id}">Yes, cancel it</button>
+          <button type="button" class="btn btn--quiet btn--small" data-cancel-no="${b.id}">Keep the lesson</button></div>
+      </div>
     </li>`;
   }).join("");
+}
+// the last ten lessons that have already happened, newest first
+function renderPast(el, rows, side) {
+  const past = rows.filter(isOver).sort((a, b) => b.starts_at.localeCompare(a.starts_at)).slice(0, 10);
+  let box = el.parentElement.querySelector(".past");
+  if (!past.length) { box?.remove(); return; }
+  if (!box) {
+    box = document.createElement("details");
+    box.className = "past";
+    el.after(box);
+  }
+  box.innerHTML = `<summary>Past lessons (${past.length})</summary><ul class="lessons__list">${past.map((b) => {
+    const at = new Date(b.starts_at);
+    const what = side === "parent"
+      ? `${esc(b.subject)} with ${esc(b.tutor_profiles?.display_name || "your tutor")}, for ${esc(b.child_name)}`
+      : `${esc(b.subject)} for ${esc(b.child_name)}, ${esc(b.level)}`;
+    const again = side === "parent" ? `<button type="button" class="btn btn--quiet btn--small" data-again="${b.tutor_id}">Book again</button>` : "";
+    return `<li class="lesson lesson--past"><p class="lesson__when">${fLong.format(at)}<span>${timeRange(at, b.minutes)}</span></p>
+      <p class="lesson__what"><strong>${what}</strong></p><div class="lesson__acts">${again}<a class="lesson__report" href="${reportHref(b, at)}">Report a problem</a></div></li>`;
+  }).join("")}</ul>`;
 }
 // a prefilled email to the team about one lesson
 const REPORT_TO = "hello@studenttutor.example";
@@ -150,11 +196,27 @@ function reportHref(b, at) {
   const body = `Lesson: ${b.subject} for ${b.child_name}, ${fLong.format(at)}, ${timeRange(at, b.minutes)}\nLesson reference: ${b.id}\n\nWhat happened:\n`;
   return `mailto:${REPORT_TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
-async function cancelLesson(id, after) {
-  if (!confirm("Cancel this lesson? The hour opens up for booking again.")) return;
-  const { error } = await supabase.rpc("cancel_booking", { p_booking: id });
-  if (error) return alert(explain(error));
-  after();
+// Cancel lesson asks inside the lesson row (no browser pop-up), then cancels
+function wireCancel(list, after) {
+  list.addEventListener("click", async (e) => {
+    const ask = e.target.closest("[data-cancel]"), yes = e.target.closest("[data-cancel-yes]"), no = e.target.closest("[data-cancel-no]");
+    if (ask) {
+      const sure = $(`[data-sure="${ask.dataset.cancel}"]`, list);
+      sure.hidden = false;
+      $("[data-cancel-no]", sure).focus();
+    }
+    if (no) {
+      $(`[data-sure="${no.dataset.cancelNo}"]`, list).hidden = true;
+      $(`[data-cancel="${no.dataset.cancelNo}"]`, list)?.focus();
+    }
+    if (yes) {
+      const sure = $(`[data-sure="${yes.dataset.cancelYes}"]`, list), err = $(".error", sure);
+      yes.disabled = true; yes.textContent = "Cancelling…";
+      const { error } = await supabase.rpc("cancel_booking", { p_booking: yes.dataset.cancelYes });
+      if (error) { yes.disabled = false; yes.textContent = "Yes, cancel it"; err.textContent = explain(error); err.hidden = false; return; }
+      after();
+    }
+  });
 }
 
 // =====================================================================
@@ -172,18 +234,37 @@ const Parent = (() => {
 
   async function load() {
     if (!wired) wire();
-    const [t, s, b] = await Promise.all([
+    // signed out, the public functions give only checked tutors' public details and their free hours
+    const [t, s, b] = await Promise.all(user ? [
       supabase.from("tutor_profiles").select("id, display_name, school, about, subjects, stages, rate, status").eq("status", "approved"),   // only checked tutors are listed
       supabase.from("slots").select("*").eq("booked", false).gt("starts_at", new Date().toISOString()).lt("starts_at", weekEnd().toISOString()).order("starts_at"),
       supabase.from("bookings").select("*, tutor_profiles(display_name)").eq("parent_id", user.id),
+    ] : [
+      supabase.rpc("public_tutors"),
+      supabase.rpc("public_open_slots", { p_until: weekEnd().toISOString() }),
+      Promise.resolve({ data: [] }),
     ]);
     const fail = t.error || s.error || b.error;
+    if (fail && !user) return false;                              // public browsing isn't switched on yet: show the log-in page
     if (fail) { picks.innerHTML = `<p class="picks__empty">${esc(explain(fail))}</p>`; return; }
     tutors = t.data; slots = s.data; bookings = b.data;
     if (tutor) tutor = tutors.find((x) => x.id === tutor.id) || null;
     renderList();
     renderTimes();
     renderLessons($('[data-lessons="parent"]'), bookings, "parent");
+    resumePending();
+    return true;
+  }
+  // an hour tapped before logging in is picked again once they're in
+  const PENDING = "st:pending-hour";
+  function resumePending() {
+    let p = null;
+    try { p = JSON.parse(sessionStorage.getItem(PENDING) || "null"); } catch {}
+    if (!p || !user) return;
+    try { sessionStorage.removeItem(PENDING); } catch {}
+    if (!tutors.some((t) => t.id === p.tutor)) return;
+    pickTutor(p.tutor);
+    pickHour(p.at);
   }
 
   function matching() {
@@ -241,12 +322,18 @@ const Parent = (() => {
   function pickHour(at) {
     const s = slots.find((x) => x.tutor_id === tutor?.id && new Date(x.starts_at).toISOString() === at);
     if (!s) return;
+    if (!user) {
+      try { sessionStorage.setItem(PENDING, JSON.stringify({ tutor: tutor.id, at })); } catch {}
+      $('[data-view="out"] [data-account="signup"]').click();     // the account panel, set to Parent
+      return;
+    }
     picked = s;
     const d = new Date(s.starts_at);
     $(".confirm__h", form).textContent = `${fLong.format(d)}, ${timeRange(d, s.minutes)}, with ${tutor.display_name}`;
     const subjects = filter.subject && tutor.subjects.includes(filter.subject) ? [filter.subject, ...tutor.subjects.filter((x) => x !== filter.subject)] : tutor.subjects;
     form.subject.innerHTML = subjects.map((x) => `<option>${esc(x)}</option>`).join("");
     if (filter.level) form.level.value = filter.level;
+    renderKids();
     err.hidden = true;
     form.hidden = false;
     renderTimes();
@@ -254,6 +341,24 @@ const Parent = (() => {
     form.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
+  function renderKids() {
+    const seen = new Map();
+    [...bookings].sort((a, b) => b.starts_at.localeCompare(a.starts_at)).forEach((b) => {
+      const k = b.child_name.trim().toLowerCase();
+      if (b.child_name && !seen.has(k)) seen.set(k, [b.child_name.trim(), b.level]);
+    });
+    let box = $(".kids", form);
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "kids";
+      form.child.closest(".field-row").before(box);
+    }
+    box.hidden = !seen.size;
+    box.innerHTML = seen.size ? `<span class="field__label" id="kids-l">Booking for</span><div class="chips" role="group" aria-labelledby="kids-l">${
+      [...seen.values()].slice(0, 6).map(([n, l]) => `<button type="button" class="chip" data-kid="${esc(JSON.stringify([n, l]))}">${esc(n)}${l ? `, ${esc(l)}` : ""}</button>`).join("")}</div>` : "";
+    const last = [...seen.values()][0];
+    if (last && !form.child.value) { form.child.value = last[0]; if (!filter.level && last[1]) form.level.value = last[1]; }
+  }
   function wire() {
     wired = true;
     $('[data-filter="subject"]', root).addEventListener("click", (e) => {
@@ -267,7 +372,22 @@ const Parent = (() => {
     tt.addEventListener("click", (e) => { const c = e.target.closest(".tt__cell.is-open"); if (c) pickHour(c.dataset.at); });
     $$("[data-week]", root).forEach((b) => b.addEventListener("click", () => { week += Number(b.dataset.week); renderTimes(); }));
     $("[data-cancel-pick]", form).addEventListener("click", () => { picked = null; form.hidden = true; renderTimes(); });
-    $('[data-lessons="parent"]').addEventListener("click", (e) => { const b = e.target.closest("[data-cancel]"); if (b) cancelLesson(b.dataset.cancel, load); });
+    wireCancel($('[data-lessons="parent"]'), load);
+    // Book again, from Past lessons: show that tutor's hours
+    $(".lessons", root).addEventListener("click", (e) => {
+      const b = e.target.closest("[data-again]"); if (!b) return;
+      if (!tutors.some((t) => t.id === b.dataset.again)) { b.replaceWith(Object.assign(document.createElement("span"), { className: "lesson__opens", textContent: "This tutor isn't taking bookings right now." })); return; }
+      pickTutor(b.dataset.again);
+      $(".find__times", root).scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    // tap a child you've booked for before to fill in their name and level
+    form.addEventListener("click", (e) => {
+      const k = e.target.closest("[data-kid]"); if (!k) return;
+      const [name, level] = JSON.parse(k.dataset.kid);
+      form.child.value = name;
+      if (level) form.level.value = level;
+      err.hidden = true;
+    });
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -310,7 +430,7 @@ const Tutor = (() => {
   const form = $(".profile", root);
   const err = $(".error", form), saved = $(".saved", form);
   const tt = $('[data-tt="tutor"]', root);
-  const ttErr = $(".tt-error", root), gate = $(".tt-gate", root);
+  const ttErr = $(".tt-error", root), ttSaved = $(".tt-saved", root), gate = $(".tt-gate", root);
   let profile = null, mine = [], bookings = [], busy = new Set(), wired = false;
 
   // the full profile row comes through a function: parents can only read the public columns
@@ -353,6 +473,9 @@ const Tutor = (() => {
 
   function renderTimes() {
     renderWeekNav(root);
+    const days = weekDays(), from = days[0].getTime(), to = from + 7 * 864e5;
+    const thisWeek = mine.filter((s) => { const t = new Date(s.starts_at).getTime(); return t >= from && t < to && t > Date.now(); });
+    $(".repeat", root).hidden = !profile || !thisWeek.length || week >= WEEKS_AHEAD - 1;
     gate.hidden = !!profile;
     $(".desk", root).classList.toggle("has-profile", !!profile);
     tt.classList.toggle("is-off", !profile);
@@ -361,11 +484,38 @@ const Tutor = (() => {
       const k = keyOf(at), s = byTime.get(k);
       const b = s?.booked && bookings.find((x) => x.slot_id === s.id);
       if (s?.booked) return { state: "booked", label: `booked${b ? ` by ${b.parent_name || "a parent"}` : ""}`, text: "Booked", disabled: true };
-      if (busy.has(k)) return { state: s ? "open is-busy" : "busy", label: "saving", disabled: true, pressed: !!s };
+      if (busy.has(k)) return { state: s ? "open is-busy" : "busy", label: "saving", pressed: !!s };
       return s ? { state: "open", label: "open, tap to close", pressed: true } : { label: "closed, tap to open", pressed: false };
     });
   }
 
+  // copy this week's open hours to every later week in the booking window
+  async function repeatWeek(btn) {
+    const days = weekDays(), from = days[0].getTime(), to = from + 7 * 864e5, end = weekEnd().getTime();
+    const have = new Set(mine.map((s) => new Date(s.starts_at).toISOString()));
+    const want = [];
+    for (const s of mine) {
+      const t = new Date(s.starts_at);
+      if (t.getTime() < from || t.getTime() >= to) continue;
+      for (let n = 1; ; n++) {
+        const d = new Date(t); d.setDate(t.getDate() + 7 * n);   // same weekday and clock time
+        if (d.getTime() >= end) break;
+        const k = d.toISOString();
+        if (!have.has(k)) { have.add(k); want.push(k); }
+      }
+    }
+    ttErr.hidden = true; ttSaved.hidden = true;
+    if (!want.length) { ttSaved.textContent = "The later weeks already have these hours open."; ttSaved.hidden = false; return; }
+    btn.disabled = true; btn.textContent = "Opening hours…";
+    // one insert per hour, so an hour that clashes doesn't stop the rest
+    const res = await Promise.all(want.map((k) => supabase.from("slots").insert({ tutor_id: user.id, starts_at: k, minutes: 60 }).select().single()));
+    btn.disabled = false; btn.textContent = "Open the same hours every week";
+    const ok = res.filter((r) => !r.error).map((r) => r.data), bad = res.length - ok.length;
+    mine.push(...ok);
+    ttSaved.textContent = `Opened ${ok.length} more ${ok.length === 1 ? "hour" : "hours"} in the coming weeks.${bad ? ` ${bad} couldn't be opened because they clash with other hours.` : ""}`;
+    ttSaved.hidden = false;
+    renderTimes();
+  }
   async function toggle(at) {
     if (!profile || busy.has(at)) return;
     ttErr.hidden = true;
@@ -390,9 +540,10 @@ const Tutor = (() => {
       c.setAttribute("aria-checked", String(c.getAttribute("aria-checked") !== "true"));
       err.hidden = true; saved.hidden = true;
     }));
-    tt.addEventListener("click", (e) => { const c = e.target.closest(".tt__cell:not(:disabled)"); if (c) toggle(c.dataset.at); });
+    tt.addEventListener("click", (e) => { const c = e.target.closest(".tt__cell:not(:disabled)"); if (c) { ttSaved.hidden = true; toggle(c.dataset.at); } });
+    $("[data-repeat]", root).addEventListener("click", (e) => repeatWeek(e.currentTarget));
     $$("[data-week]", root).forEach((b) => b.addEventListener("click", () => { week += Number(b.dataset.week); renderTimes(); }));
-    $('[data-lessons="tutor"]').addEventListener("click", (e) => { const b = e.target.closest("[data-cancel]"); if (b) cancelLesson(b.dataset.cancel, load); });
+    wireCancel($('[data-lessons="tutor"]'), load);
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -435,7 +586,7 @@ const Tutor = (() => {
   const checkErr = $(".error", check);
   const fileInput = $(".file-btn__input", check);
   const guardian = $(".guardian", check);
-  let files = [], myLink = "", age = null, request = null;
+  let verifyLive = true, files = [], results = [], myLink = "", age = null, request = null;
   const STATUS = {
     none: ["Get checked before parents can see you", "Save your profile first. Then upload your latest results and send them for checking."],
     draft: ["Get checked before parents can see you", "A person on the Student Tutor team checks your results against your report card. Until then, parents can't see your profile or your hours."],
@@ -449,8 +600,78 @@ const Tutor = (() => {
   const fDay2 = new Intl.DateTimeFormat("en-SG", { day: "numeric", month: "long" });
 
   async function loadFiles() {
-    const { data, error } = await supabase.storage.from("report-cards").list(user.id, { sortBy: { column: "created_at", order: "asc" } });
+    const [{ data, error }, r] = await Promise.all([
+      supabase.storage.from("report-cards").list(user.id, { sortBy: { column: "created_at", order: "asc" } }),
+      supabase.from("tutor_results").select("*").eq("tutor_id", user.id),
+    ]);
     files = error ? [] : (data || []).filter((f) => f.name && !f.name.startsWith("."));
+    results = r.error ? [] : r.data;
+    // until the verification migration is run, the old flow (report card only) keeps working
+    verifyLive = !r.error;
+  }
+
+  // ---- Results: one grade per subject, at or above the A2 bar ----
+  const resultsList = $(".results__list", check);
+  const resultsMsg = $(".results__msg", check);
+  const draftExam = {};   // exam picked for a subject before a grade is chosen
+  const examLabel = (id) => examById(id)?.label || id;
+
+  function gradeControl(subject, exam, grade) {
+    const e = examById(exam);
+    if (!e) return "";
+    const id = `g-${subject}`;
+    if (e.marks) return `<input id="${id}" class="result__grade" data-grade inputmode="numeric" maxlength="3" placeholder="Mark %" value="${esc(grade || "")}" aria-label="${esc(subject)} mark in percent" />`;
+    return `<select id="${id}" class="result__grade" data-grade aria-label="${esc(subject)} grade"><option value="">Grade</option>${e.grades.map((g) => `<option${g === grade ? " selected" : ""}>${g}</option>`).join("")}</select>`;
+  }
+
+  function renderResults() {
+    $(".results", check).hidden = !verifyLive;
+    $("[data-opencert]", check).closest(".field").hidden = !verifyLive || !editable();
+    if (!verifyLive) return;
+    const subjects = profile?.subjects || [];
+    if (!subjects.length) { resultsList.innerHTML = '<li class="files__empty">Choose your subjects in your profile first.</li>'; return; }
+    resultsList.innerHTML = subjects.map((subject) => {
+      const r = results.find((x) => x.subject === subject);
+      const state = r?.verified_by_route ? `<span class="result__ok">${ROUTE_LABEL[r.verified_by_route]}</span>` : "";
+      if (!editable() || r?.verified_by_route === "opencerts") {
+        return `<li class="result"><span class="result__subj">${esc(subject)}</span><span>${r ? `${esc(examLabel(r.exam))}, ${esc(r.grade)}${examById(r.exam)?.marks ? "%" : ""}` : "No result yet"}</span>${state}</li>`;
+      }
+      const exam = draftExam[subject] || r?.exam || "";
+      return `<li class="result" data-subject="${esc(subject)}"><span class="result__subj">${esc(subject)}</span>
+        <select class="result__exam" data-exam aria-label="${esc(subject)}: which result"><option value="">Which result?</option>${EXAMS.map((e) => `<option value="${e.id}"${e.id === exam ? " selected" : ""}>${e.label}</option>`).join("")}</select>
+        ${gradeControl(subject, exam, r?.exam === exam ? r.grade : "")}
+        <span class="result__need">${exam ? `Needs ${examById(exam).need}` : ""}</span>${state}</li>`;
+    }).join("");
+  }
+
+  function sayResult(text) { resultsMsg.textContent = text; resultsMsg.hidden = !text; }
+
+  async function saveResult(row) {
+    const subject = row.dataset.subject;
+    const exam = $("[data-exam]", row).value, grade = $("[data-grade]", row)?.value.trim().toUpperCase() || "";
+    sayResult("");
+    if (!exam || !grade) return;
+    if (!meetsBar(exam, grade)) {
+      sayResult(`${subject}: ${examLabel(exam)} needs ${examById(exam).need} to teach it here. Take ${subject} off your subjects, or use a better result.`);
+      return;
+    }
+    const { error } = await supabase.from("tutor_results").upsert({ tutor_id: user.id, subject, exam, grade }, { onConflict: "tutor_id,subject" });
+    if (error) { sayResult(explain(error)); return; }
+    delete draftExam[subject];
+    await loadFiles(); renderCheck();
+  }
+
+  async function uploadOpenCert(file) {
+    sayResult("");
+    if (!file) return;
+    let certificate;
+    try { certificate = JSON.parse(await file.text()); } catch { sayResult("That isn't a SEAB results file. It should end in .opencert."); return; }
+    sayResult("Checking with SEAB's digital signature…");
+    const { data, error } = await supabase.functions.invoke("report-cards", { body: { action: "opencert", certificate } });
+    if (error || data?.error) { sayResult(`That didn't work: ${data?.error || error.message}. Try again, or enter your grades below.`); return; }
+    if (!data.ok) { sayResult(data.reason); return; }
+    sayResult(`Verified by SEAB: ${data.verified.map((v) => `${v.subject} ${v.grade}`).join(", ")}.`);
+    await loadFiles(); renderCheck();
   }
 
   function renderGuardian() {
@@ -499,6 +720,7 @@ const Tutor = (() => {
     $(".age-stop", check).hidden = age !== "u13" || !editable();
     $("[data-submit-check]", check).hidden = !editable() || age === "u13";
     renderGuardian();
+    renderResults();
     const list = $(".files", check);
     list.innerHTML = files.length
       ? files.map((f) => `<li class="file"><button type="button" class="file__open" data-open="${esc(f.name)}">${esc(shown(f.name))}</button>${editable() ? `<button type="button" class="file__drop" data-drop="${esc(f.name)}" aria-label="Take off ${esc(shown(f.name))}">Take off</button>` : ""}</li>`).join("")
@@ -512,11 +734,15 @@ const Tutor = (() => {
     const safe = file.name.replace(/[^\w.-]+/g, "-").slice(-80);
     const label = $(".file-btn", check);
     label.classList.add("is-busy");
-    const { error } = await supabase.storage.from("report-cards").upload(`${user.id}/${Date.now()}-${safe}`, file, { contentType: file.type });
+    const name = `${Date.now()}-${safe}`;
+    const { error } = await supabase.storage.from("report-cards").upload(`${user.id}/${name}`, file, { contentType: file.type });
     label.classList.remove("is-busy");
     fileInput.value = "";
     if (error) { checkErr.textContent = /mime|type/i.test(error.message) ? "Upload a PDF or a photo (JPG, PNG, WEBP or HEIC)." : explain(error); checkErr.hidden = false; return; }
     await loadFiles(); renderCheck();
+    // the server checks the file for our team; the tutor only hears about a visible NRIC
+    const { data } = await supabase.functions.invoke("report-cards", { body: { action: "check", file: name } });
+    if (data?.has_nric) { checkErr.textContent = "Your NRIC or birth certificate number is readable on this file. Take it off, cover the number, and upload it again."; checkErr.hidden = false; }
   }
 
   // saving the age band; a change of band clears any guardian consent (the database does this too)
@@ -558,7 +784,9 @@ const Tutor = (() => {
     let msg = "";
     if (!profile) msg = "Save your profile first.";
     else if (!myLink) msg = "Add your video call link to your profile and save it first.";
-    else if (!files.length) msg = "Upload your latest report card or results slip first.";
+    else if (verifyLive && (profile.subjects || []).some((s) => !results.find((r) => r.subject === s))) msg = `Add your result for ${(profile.subjects || []).filter((s) => !results.find((r) => r.subject === s)).join(", ")}.`;
+    else if ((profile.stages || []).includes("Secondary") && results.some((r) => examById(r.exam)?.primaryOnly && r.verified_by_route !== "opencerts")) msg = "PSLE results only cover primary lessons. Untick Secondary in your profile, or use a secondary school result.";
+    else if (!files.length && (!verifyLive || !results.length || results.some((r) => r.verified_by_route !== "opencerts"))) msg = "Upload your latest report card or results slip first.";
     else if (!age) msg = "Tell us how old you are.";
     else if (age === "13-17" && !profile.guardian_consent) msg = "Your parent or guardian has to open the link and agree first.";
     if (msg) { checkErr.textContent = msg; checkErr.hidden = false; return; }
@@ -587,6 +815,12 @@ const Tutor = (() => {
       setTimeout(() => { b.textContent = "Copy link"; }, 2000);
     });
     $("[data-submit-check]", check).addEventListener("click", submitCheck);
+    resultsList.addEventListener("change", (e) => {
+      const row = e.target.closest(".result[data-subject]"); if (!row) return;
+      if (e.target.matches("[data-exam]")) { draftExam[row.dataset.subject] = e.target.value; renderResults(); $(`[data-subject="${CSS.escape(row.dataset.subject)}"] [data-grade]`, resultsList)?.focus(); return; }
+      if (e.target.matches("[data-grade]")) saveResult(row);
+    });
+    $("[data-opencert]", check).addEventListener("change", (e) => { uploadOpenCert(e.target.files?.[0]); e.target.value = ""; });
     $(".files", check).addEventListener("click", async (e) => {
       const open = e.target.closest("[data-open]"), drop = e.target.closest("[data-drop]");
       if (open) {

@@ -1,0 +1,5 @@
+# Only the settings this repo relies on. The rest of the project lives in the Supabase dashboard.
+[functions.report-cards]
+# The function checks the caller itself: a user JWT for tutor and admin actions, a shared secret
+# header for the daily clean-up job.
+verify_jwt = false

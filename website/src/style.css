@@ -8,6 +8,9 @@
   --accent: #A8D5F2;     /* daylight through the glass: buttons, focus, the glow on a chosen seat */
   --alert: #F4A896;      /* errors only */
   --line: #2C3A44;
+  /* added 2026-11-28: two warm/fresh signals on top of the palette above (nothing above changed) */
+  --sun: #F2C26B;        /* afternoon sun on the floor of the room: prices and the words that matter */
+  --leaf: #A9E0C0;       /* the free track and community centres: giving back */
   --text-2: #D3DCE0;      /* supporting copy on the dark room: still reads as ink, a half step back */
   --font: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-head: var(--font);   /* one family: hierarchy comes from size and weight, not a second face */
@@ -404,6 +407,20 @@ textarea::placeholder { color: #6A7A84; }
 .file__drop { color: var(--muted); font-size: 14px; flex: none; }
 .file__drop:hover { color: var(--alert); }
 .files__empty { color: var(--muted); font-size: 16px; }
+.results__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.result { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.result__subj { font-weight: 600; min-width: 5.5em; }
+.result select { width: auto; padding-right: 36px; }
+.result input.result__grade { width: 6.5em; }
+.result__need { font-size: 14px; color: var(--muted); }
+.result__ok { font-size: 14px; font-weight: 600; color: var(--accent); }
+.results__msg { margin: 0; font-size: 14px; }
+.results__msg[hidden] { display: none; }
+.review__risk { display: inline-block; font-size: 13px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--line); }
+.review__risk[data-risk="high"] { background: rgba(255, 99, 88, .18); color: #FFB4AC; }
+.review__risk[data-risk="medium"] { background: rgba(255, 190, 80, .18); color: #FFD58A; }
+.review__risk[data-risk="low"] { background: rgba(80, 200, 120, .16); color: #A6E3B8; }
+.review__reasons { margin: 4px 0 0; padding-left: 18px; font-size: 14px; }
 .file-btn { position: relative; justify-self: start; }
 .file-btn__input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
 .file-btn:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
@@ -477,3 +494,53 @@ textarea::placeholder { color: #6A7A84; }
   .brand span { font-size: 15px; }
   .bar__nav { gap: 8px; }
 }
+
+/* ==============================================================
+   Colour signals (2026-11-28). The palette above is unchanged; these add
+   three meanings so the page is easier to remember:
+     daylight blue  = act (buttons, focus)        -- as before
+     sun amber      = value (prices, the key words)
+     leaf green     = free / community centres
+   Flat colour only: no gradients or glow.
+   ===================================================================== */
+.hl { text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: .09em;
+  text-underline-offset: .12em; text-decoration-skip-ink: none; }
+.hl--leaf { text-decoration-color: var(--leaf); }
+
+/* prices read warm; the S$0 agency fee keeps its daylight blue */
+.impact__rates div:not(:last-child) .impact__num { color: var(--sun); }
+.impact__rates div { padding-top: 18px; border-top: 2px solid var(--line); }
+.impact__rates div:not(:last-child) { border-top-color: var(--sun); }
+.impact__rates div:last-child { border-top-color: var(--accent); }
+.pick__rate { color: var(--sun); }
+
+/* a short coloured rule over each point, so the lists have a rhythm */
+.trust__list h3::before, .tutors-for__list strong::before {
+  content: ""; display: block; width: 28px; height: 3px; margin-bottom: 14px; background: var(--accent); }
+.tutors-for__list strong::before { background: var(--sun); }
+.tutors-for__list li:last-child strong::before { background: var(--leaf); }   /* the VIA / free track point */
+
+/* FAQ: the open question lights up */
+.faq details[open] summary { color: var(--accent); }
+.faq details[open] summary::after { border-color: var(--accent); }
+.faq summary:hover::after { border-color: var(--text); }
+
+/* the free track: its button carries the leaf colour */
+.free__copy .btn--quiet { border-color: var(--leaf); color: var(--text); }
+.free__copy .btn--quiet:hover { background: rgba(169,224,192,.14); border-color: var(--leaf); }
+/* ---- usability pass: inline cancel, past lessons, children, repeat week ---- */
+.lesson__sure { grid-column: 1 / -1; display: grid; gap: 12px; padding: 16px 20px; border-left: 3px solid var(--accent); background: var(--surface); }
+.lesson__sure[hidden] { display: none; }
+.lesson__sure .lesson__acts { justify-content: flex-start; }
+.past { margin-top: 8px; }
+.past summary { cursor: pointer; font-weight: 700; padding: 12px 0; color: var(--muted); }
+.past summary:hover { color: var(--text); }
+.lesson--past .lesson__when { font-size: 17px; }
+.kids { display: grid; gap: 8px; }
+.kids[hidden], .repeat[hidden] { display: none; }
+.repeat { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 12px; }
+.tt-saved { margin-top: 8px; }
+.browse-note[hidden] { display: none; }
+body.browsing .browse-note { display: block; }
+body.browsing [data-view="parent"] .lessons { display: none; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
