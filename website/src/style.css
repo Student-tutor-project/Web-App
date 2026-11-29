@@ -1,3 +1,4 @@
+@import "./looks.css";
 /* Student Tutor: brand tokens, taken from the conference room (copy/brand-kit.md, section 6) */
 :root {
   --bg: #141C22;         /* deep slate: the room's wall in shadow */
@@ -550,59 +551,3 @@ textarea::placeholder { color: #6A7A84; }
 body.browsing .browse-note { display: block; }
 body.browsing [data-view="parent"] .lessons { display: none; }
 .link-btn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-
-/* ==============================================================
-   Colour fields (2026-11-29). Additions only; nothing above is changed or removed.
-   Boldness comes from whole fields of flat colour, not from effects:
-     the office dims into the colour of the Singapore sky right now (src/hour-field.js),
-     the prices sit on a field of sun yellow, the last call to book on cobalt,
-     and the page closes on the sky colour with the name set large.
-   No gradients, no glow, no new motion. The 3D room and every animation are untouched.
-   ===================================================================== */
-:root {
-  --sun-field: #FFC53D;   /* the afternoon sun on the room's floor, at full strength */
-  --sun-ink: #141C22;     /* 10.9:1 on the sun field */
-  --sun-ink-2: #4A3A10;   /* 7.0:1, supporting copy on the sun field */
-  --cobalt: #1747D6;      /* white text 7.2:1 */
-  --cobalt-ink-2: #DCE6FF;/* 5.8:1 on cobalt */
-  --hour-field: #0B1A3A;  /* replaced on load by the Singapore time of day; night until then */
-}
-
-/* ---- the office's background: as the room dims, it dims into the sky outside right now ---- */
-.stage-dim { background: var(--hour-field); }
-
-/* ---- prices: a field of sun ---- */
-.impact { background: var(--sun-field); color: var(--sun-ink); }
-.impact h2 { text-shadow: none; color: var(--sun-ink); font-size: clamp(46px, 5.4vw, 80px); }
-.impact__rates dt, .impact__rates dd { color: var(--sun-ink-2); }
-.impact__rates dt { font-weight: 700; color: var(--sun-ink); }
-.impact .impact__num,
-.impact__rates div:not(:last-child) .impact__num { color: var(--sun-ink); font-size: clamp(56px, 5.6vw, 92px); }
-.impact__rates div:last-child .impact__num { color: var(--cobalt); }
-.impact__rates div,
-.impact__rates div:not(:last-child),
-.impact__rates div:last-child { border-top: 4px solid var(--sun-ink); }
-.impact__note { color: var(--sun-ink-2); font-size: 16px; }
-.impact ::selection { background: var(--sun-ink); color: var(--sun-field); }
-
-/* ---- the last call: cobalt ---- */
-.cta { background: var(--cobalt); text-shadow: none; }
-.cta p { color: var(--cobalt-ink-2); }
-.cta .btn--primary { background: #FFFFFF; color: var(--cobalt); }
-.cta .btn--primary:hover { background: var(--sun-field); color: var(--sun-ink); }
-.cta :focus-visible { outline-color: #FFFFFF; }
-
-/* ---- the close: the sky colour, the name set large ---- */
-.footer { background: var(--hour-field); border-top: 0; }
-.footer__brand { grid-column: 1 / -1; }
-.footer__name { font-size: clamp(64px, 15vw, 240px); line-height: .85; letter-spacing: -0.055em; margin-top: 8px; }
-.footer__brand p:last-child, .footer__brand p { color: var(--text-2); }
-.footer__brand .footer__name { color: var(--text); }
-.footer__hour { font-size: 16px; }
-.footer__hour[hidden] { display: none; }
-.footer__contact span, .footer__legal { color: var(--text-2); }
-.footer__contact a:hover { color: var(--sun-field); }
-
-@media (max-width: 768px) {
-  .impact .impact__num, .impact__rates div:not(:last-child) .impact__num { font-size: 60px; }
-}

@@ -1,0 +1,138 @@
+/* ==============================================================
+   Design preview: three directions to choose from, switched with ?look=a|b|c (index.html head script).
+   With no look set, nothing in this file applies and the site is exactly as before.
+   Each look follows the 60/30/10 rule: one dominant ground, one secondary, one accent; everything else neutral.
+   The 3D office takes each look's colours through the tokens it already reads (--wall, --accent) and --chair.
+   No animation is changed. No gradients, glows or gradient text.
+   ===================================================================== */
+
+/* ---- the preview switcher (only rendered while a look is set) ---- */
+.look-switch { position: fixed; z-index: 60; left: 16px; bottom: 16px; display: flex; gap: 4px; padding: 4px;
+  background: #0B0D10; border-radius: 999px; font: 600 13px/1 "Schibsted Grotesk", system-ui, sans-serif; }
+.look-switch a { color: #C9D1DA; text-decoration: none; padding: 10px 12px; border-radius: 999px; min-height: 36px; display: inline-flex; align-items: center; }
+.look-switch a:hover { color: #FFFFFF; }
+.look-switch a[aria-current] { background: #FFFFFF; color: #0B0D10; }
+
+/* =====================================================================
+   A · Midnight
+   Like Apple's product pages and Lusion: a near-black stage so the 3D object is the colour.
+   60 near-black #07090D · 30 cobalt #2450D8 (the chairs, the walls' tint, the last call) · 10 sun #FFC53D (actions, prices)
+   ===================================================================== */
+:root[data-look="a"] {
+  --bg: #07090D; --surface: #11151C; --wall: #18233F; --line: #1F2733;
+  --text: #F5F7FA; --text-2: #C3CCD6; --muted: #8D98A6;
+  --accent: #FFC53D; --sun: #FFC53D; --leaf: #7FA2FF;
+  --cobalt: #2450D8; --chair: #2450D8;
+}
+[data-look="a"] .btn--primary { background: #FFC53D; color: #0A0C10; }
+[data-look="a"] .btn--primary:hover { background: #FFD56E; }
+[data-look="a"] .bar__nav .btn--primary[data-role="tutor"] { background: transparent; color: var(--text); }
+[data-look="a"] .brand__mark { color: #FFFFFF; }
+[data-look="a"] .impact__rates div:last-child .impact__num { color: #7FA2FF; }
+[data-look="a"] .impact__rates div:last-child { border-top-color: #7FA2FF; }
+[data-look="a"] .cta { background: var(--cobalt); text-shadow: none; }
+[data-look="a"] .cta p { color: #E1E8FF; }
+[data-look="a"] .cta :focus-visible { outline-color: #FFFFFF; }
+[data-look="a"] .footer { border-top: 0; }
+[data-look="a"] .footer__name { font-size: clamp(64px, 15vw, 240px); line-height: .85; letter-spacing: -0.055em; }
+[data-look="a"] .footer__brand { grid-column: 1 / -1; }
+[data-look="a"] .tt__cell.is-open { background: var(--cobalt); border-color: #7FA2FF; }
+[data-look="a"] .tt-key__lit { background: var(--cobalt); border-color: #7FA2FF; }
+[data-look="a"] .chip[aria-checked="true"] { background: rgba(255,197,61,.12); }
+
+/* =====================================================================
+   B · Paper
+   Like Apple's light product pages: the 3D room opens the page, then calm paper sections and big ink type.
+   60 paper #F3F1EC · 30 ink navy #0F1B2D (type, bar, footer, the chairs) · 10 tangerine #FF5A1F (actions)
+   ===================================================================== */
+:root[data-look="b"] {
+  --bg: #F3F1EC; --surface: #FFFFFF; --wall: #E6E2DA; --line: #DAD6CE;
+  --text: #0F1B2D; --text-2: #2E3A4C; --muted: #5B6676;
+  --accent: #C2410C;            /* tangerine, darkened so it can be text (4.6:1) */
+  --sun: #C2410C; --leaf: #0F1B2D; --alert: #B42318;
+  --tshadow: none; --chair: #0F1B2D;
+  --ink: #0F1B2D; --tangerine: #FF5A1F;
+}
+/* anything that sits on the 3D room or a photograph keeps light type */
+[data-look="b"] .beat, [data-look="b"] .free__copy, [data-look="b"] .bar, [data-look="b"] .sign,
+[data-look="b"] .footer, [data-look="b"] .cc-safety {
+  --text: #F5F7FA; --text-2: #E3E8EE; --muted: #C9D1DA; --accent: #FF8A5B; --leaf: #FFB08F;
+  --tshadow: 0 1px 2px rgba(8,12,15,.9), 0 3px 12px rgba(8,12,15,.7), 0 10px 44px rgba(8,12,15,.7);
+}
+/* after the opening scenes the page is paper, not the dimmed room */
+[data-look="b"] .impact, [data-look="b"] .trust, [data-look="b"] .tutors-for, [data-look="b"] .faq, [data-look="b"] .cta { background: var(--bg); }
+[data-look="b"] .trust, [data-look="b"] .faq { background: #EBE8E1; }
+[data-look="b"] .bar, [data-look="b"] .bar--solid { background: var(--ink); border-bottom: 0; }
+[data-look="b"] .btn--primary { background: var(--tangerine); color: var(--ink); }
+[data-look="b"] .btn--primary:hover { background: #FF7A45; }
+[data-look="b"] .btn--quiet { border-color: rgba(15,27,45,.35); }
+[data-look="b"] .beat .btn--quiet, [data-look="b"] .free__copy .btn--quiet, [data-look="b"] .bar .btn--quiet { border-color: rgba(238,242,243,.45); }
+[data-look="b"] .bar__nav .btn--primary[data-role="tutor"] { background: transparent; color: #F5F7FA; }
+[data-look="b"] .brand__mark { color: var(--tangerine); }
+[data-look="b"] .hl { text-decoration-color: var(--tangerine); }
+[data-look="b"] .impact h2 { font-size: clamp(46px, 5.4vw, 80px); }
+[data-look="b"] .impact__num { color: var(--ink); }
+[data-look="b"] .impact__rates div:not(:last-child) .impact__num { color: var(--ink); }
+[data-look="b"] .impact__rates div:last-child .impact__num { color: var(--accent); }
+[data-look="b"] .impact__rates div, [data-look="b"] .impact__rates div:not(:last-child) { border-top: 3px solid var(--ink); }
+[data-look="b"] .impact__rates div:last-child { border-top-color: var(--tangerine); }
+[data-look="b"] .trust__list h3::before, [data-look="b"] .tutors-for__list strong::before { background: var(--tangerine); }
+[data-look="b"] .cta h2 { color: var(--ink); }
+[data-look="b"] .footer { background: var(--ink); border-top: 0; }
+[data-look="b"] .footer__name { font-size: clamp(64px, 15vw, 240px); line-height: .85; letter-spacing: -0.055em; }
+[data-look="b"] .footer__brand { grid-column: 1 / -1; }
+[data-look="b"] .pick:hover { background: rgba(15,27,45,.05); }
+[data-look="b"] .chip[aria-checked="true"] { background: rgba(255,90,31,.10); border-color: var(--tangerine); }
+[data-look="b"] .tt__cell.is-open { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+[data-look="b"] .tt__cell.is-picked { background: var(--tangerine); border-color: var(--tangerine); color: var(--ink); }
+[data-look="b"] .tt-key__lit { background: var(--ink); border-color: var(--ink); }
+[data-look="b"] input::placeholder { color: #6B7480; }
+[data-look="b"] .account::backdrop { background: rgba(15,27,45,.55); }
+
+/* =====================================================================
+   C · Highlighter
+   Bold graphic pages in the spirit of Pentagram's work, made from a student's desk: black ink, a yellow
+   highlighter and the red pen that marks the answer right.
+   60 ink black #0D0D0D · 30 highlighter yellow #FFD60A (fields, chairs, actions) · 10 marking red #FF3B30 (marks)
+   ===================================================================== */
+:root[data-look="c"] {
+  --bg: #0D0D0D; --surface: #1A1A1A; --wall: #222222; --line: #2B2B2B;
+  --text: #FFFFFF; --text-2: #D9D9D9; --muted: #A3A3A3;
+  --accent: #FFD60A; --sun: #FFD60A; --leaf: #FFD60A;
+  --red: #FF3B30; --chair: #FFD60A; --radius: 0px; --radius-panel: 0px;
+}
+[data-look="c"] .btn--primary { background: #FFD60A; color: #0D0D0D; }
+[data-look="c"] .btn--primary:hover { background: #FFE14D; }
+[data-look="c"] .bar__nav .btn--primary[data-role="tutor"] { background: transparent; color: var(--text); }
+[data-look="c"] .brand__mark { color: #FFD60A; }
+[data-look="c"] .hl { text-decoration-color: var(--red); }
+[data-look="c"] .trust__list h3::before, [data-look="c"] .tutors-for__list strong::before { background: var(--red); }
+[data-look="c"] .tutors-for__list li:last-child strong::before { background: var(--red); }
+[data-look="c"] :focus-visible { outline-color: #FFD60A; }
+/* the prices: a full field of highlighter */
+[data-look="c"] .impact { background: #FFD60A; color: #0D0D0D; }
+[data-look="c"] .impact h2 { color: #0D0D0D; text-shadow: none; font-size: clamp(46px, 5.4vw, 80px); }
+[data-look="c"] .impact__rates dt { color: #0D0D0D; font-weight: 700; }
+[data-look="c"] .impact__rates dd, [data-look="c"] .impact__note { color: #4A3F00; }
+[data-look="c"] .impact__num, [data-look="c"] .impact__rates div:not(:last-child) .impact__num { color: #0D0D0D; }
+[data-look="c"] .impact__rates div:last-child .impact__num { color: #C8102E; }
+[data-look="c"] .impact__rates div, [data-look="c"] .impact__rates div:not(:last-child), [data-look="c"] .impact__rates div:last-child { border-top: 4px solid #0D0D0D; }
+[data-look="c"] .impact__rates div:last-child { border-top-color: #C8102E; }
+[data-look="c"] .impact ::selection { background: #0D0D0D; color: #FFD60A; }
+/* the close: the name across the whole width on yellow */
+[data-look="c"] .footer { background: #FFD60A; color: #0D0D0D; border-top: 0;
+  --text: #0D0D0D; --text-2: #2B2600; --muted: #4A3F00; --accent: #0D0D0D; }
+[data-look="c"] .footer__name { font-size: clamp(64px, 15vw, 240px); line-height: .85; letter-spacing: -0.055em; }
+[data-look="c"] .footer__brand { grid-column: 1 / -1; }
+[data-look="c"] .footer .brand__mark { color: #0D0D0D; }
+[data-look="c"] .footer :focus-visible { outline-color: #0D0D0D; }
+[data-look="c"] .chip[aria-checked="true"] { background: rgba(255,214,10,.12); }
+[data-look="c"] .tt__cell.is-open { background: #3A3100; border-color: #FFD60A; }
+[data-look="c"] .tt__cell.is-picked { background: #FFD60A; border-color: #FFD60A; color: #0D0D0D; }
+[data-look="c"] .tt-key__lit { background: #3A3100; border-color: #FFD60A; }
+
+/* scoped tokens only take effect where colour is read again */
+[data-look="b"] .beat, [data-look="b"] .free__copy, [data-look="b"] .bar, [data-look="b"] .sign,
+[data-look="b"] .footer, [data-look="b"] .cc-safety { color: var(--text); }
+[data-look="c"] .footer { color: var(--text); }
+[data-look="c"] .bar { background: #0D0D0D; }

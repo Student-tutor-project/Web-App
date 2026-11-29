@@ -2,6 +2,9 @@
 <html lang="en-SG">
 <head>
   <meta charset="utf-8" />
+  <!-- design preview: ?look=a|b|c picks a direction and remembers it, ?look=off goes back -->
+  <script>try{var q=new URLSearchParams(location.search).get("look");if(q==="off"){localStorage.removeItem("look")}else if(/^[abc]$/.test(q)){localStorage.setItem("look",q)}var l=localStorage.getItem("look");if(l){document.documentElement.dataset.look=l;document.addEventListener("DOMContentLoaded",function(){var n=document.createElement("nav");n.className="look-switch";n.setAttribute("aria-label","Design preview");[["a","A Midnight"],["b","B Paper"],["c","C Highlighter"],["off","Current"]].forEach(function(x){var a=document.createElement("a");a.href="?look="+x[0];a.textContent=x[1];if(x[0]===l)a.setAttribute("aria-current","true");n.appendChild(a)});document.body.appendChild(n)})}}catch(e){}</script>
+
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Student Tutor: tuition from students who just sat the same exams</title>
   <meta name="description" content="Primary and secondary tuition in Singapore from S$20 an hour, taught by older students who sat the same papers not long ago. Every tutor's grades are checked by a person, and there is no agency fee." />
@@ -128,7 +131,7 @@
       </div>
     </section>
 
-    <section class="impact stage-cover" aria-labelledby="impact-h">
+    <section class="impact" aria-labelledby="impact-h">
       <h2 id="impact-h">What a lesson costs</h2>
       <dl class="impact__rates">
         <div><dt>Primary school</dt><dd><span class="impact__num">S$20</span> an hour and up</dd></div>
@@ -184,7 +187,7 @@
       </div>
     </section>
 
-    <section class="cta stage-cover" aria-labelledby="cta-h">
+    <section class="cta" aria-labelledby="cta-h">
       <h2 id="cta-h">Find a tutor for <span class="hl">this week.</span></h2>
       <p>Choose a tutor and see the hours they're free.</p>
       <a class="btn btn--primary" href="./book.html">Book a tutor</a>
@@ -195,7 +198,6 @@
         <svg class="brand__mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M7 20 Q20 2 33 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="7" cy="20" r="4.5" fill="currentColor"/><circle cx="33" cy="19" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
         <p class="footer__name">Student Tutor</p>
         <p>Learn it from someone who just did.</p>
-        <p class="footer__hour" data-hour-line hidden></p>
       </div>
       <address class="footer__contact">
         <a href="mailto:hello@studenttutor.example">hello@studenttutor.example</a>
