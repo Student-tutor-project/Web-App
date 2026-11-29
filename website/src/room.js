@@ -245,6 +245,21 @@ export async function initRoom({ lenis, account } = {}) {
       o.material.envMapIntensity = 1.1;
     }
   });
+  // a site look (?look=) can reupholster the chairs; the default look leaves them as modelled
+  const chairTint = css("--chair");
+  if (chairTint) chairSrc.traverse((o) => {
+    if (!o.isMesh) return;
+    const m = o.material = o.material.clone();
+    const tint = new THREE.Color(chairTint);
+    // recolour only the upholstery: the chrome (high metalness in the model's map) keeps its own colour
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uTint = { value: tint };
+      sh.fragmentShader = "uniform vec3 uTint;\n" + sh.fragmentShader.replace("#include <metalnessmap_fragment>",
+        "#include <metalnessmap_fragment>\n float stLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));\n" +
+        " diffuseColor.rgb = mix(uTint * clamp(stLum * 1.7, 0.0, 1.2), diffuseColor.rgb, smoothstep(0.35, 0.65, metalnessFactor));");
+    };
+    m.customProgramCacheKey = () => "chair-tint";
+  });
   const chairBox = new THREE.Box3().setFromObject(chairSrc);
   const chairs = [];
   const seatObjects = {};

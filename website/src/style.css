@@ -550,3 +550,34 @@ textarea::placeholder { color: #6A7A84; }
 body.browsing .browse-note { display: block; }
 body.browsing [data-view="parent"] .lessons { display: none; }
 .link-btn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* =====================================================================
+   Midnight (chosen 2026-11-29 from three previewed directions). Added on top of everything above; nothing removed.
+   Like Apple's product pages and Lusion: a near-black stage so the 3D object is the colour.
+   60 near-black #07090D · 30 cobalt #2450D8 (the chairs, the walls' tint, the last call) · 10 sun #FFC53D (actions, prices)
+   ===================================================================== */
+:root {
+  --bg: #07090D; --surface: #11151C; --wall: #18233F; --line: #1F2733;
+  --text: #F5F7FA; --text-2: #C3CCD6; --muted: #8D98A6;
+  --accent: #FFC53D; --sun: #FFC53D; --leaf: #7FA2FF;
+  --cobalt: #2450D8; --chair: #2450D8;
+}
+.btn--primary { background: #FFC53D; color: #0A0C10; }
+.btn--primary:hover { background: #FFD56E; }
+.bar__nav .btn--primary[data-role="tutor"] { background: transparent; color: var(--text); }
+.brand__mark { color: #FFFFFF; }
+.impact__rates div:last-child .impact__num { color: #7FA2FF; }
+.impact__rates div:last-child { border-top-color: #7FA2FF; }
+.cta { background: var(--cobalt); text-shadow: none; }
+.cta p { color: #E1E8FF; }
+.cta :focus-visible { outline-color: #FFFFFF; }
+.footer { border-top: 0; }
+.footer__name { font-size: clamp(64px, 15vw, 240px); line-height: .85; letter-spacing: -0.055em; }
+.footer__brand { grid-column: 1 / -1; }
+.tt__cell.is-open { background: var(--cobalt); border-color: #7FA2FF; }
+.tt-key__lit { background: var(--cobalt); border-color: #7FA2FF; }
+.chip[aria-checked="true"] { background: rgba(255,197,61,.12); }
+
+.bar { background: linear-gradient(to bottom, rgba(7,9,13,.92), rgba(7,9,13,.5) 60%, rgba(7,9,13,0)); }
+.bar--solid { background: rgba(7,9,13,.96); }
+.sign__card { background: rgba(7,9,13,.9); }
