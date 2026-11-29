@@ -3,6 +3,7 @@ import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { initAccount } from "./account.js";
+import { initHourField } from "./hour-field.js";
 gsap.registerPlugin(ScrollTrigger);
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";   // the story always starts at beat one
 
@@ -22,6 +23,7 @@ document.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener("cli
 }));
 
 initAccount({ lenis });
+initHourField();
 
 // three.js loads after the page text, so the poster and copy paint first.
 // ?nostage shows the poster fallback (the same view a phone gets if WebGL fails).

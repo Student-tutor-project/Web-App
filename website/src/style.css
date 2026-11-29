@@ -552,145 +552,57 @@ body.browsing [data-view="parent"] .lessons { display: none; }
 .link-btn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ==============================================================
-   Vivid layer (2026-11-29). Everything above is unchanged; this only ADDS.
-   The idea comes from the student's desk: a set of highlighter pens
-   (sun yellow and leaf green were already here; ink blue, violet and pink join them)
-   glowing over maths graph paper. The colour lives in the background and in
-   the actions; text stays near-white on dark so it keeps its contrast.
-   No existing animation is touched. The one new motion (a slow drift of the
-   colour washes) is transform-only and switches off for reduced motion.
+   Colour fields (2026-11-29). Additions only; nothing above is changed or removed.
+   Boldness comes from whole fields of flat colour, not from effects:
+     the office dims into the colour of the Singapore sky right now (src/hour-field.js),
+     the prices sit on a field of sun yellow, the last call to book on cobalt,
+     and the page closes on the sky colour with the name set large.
+   No gradients, no glow, no new motion. The 3D room and every animation are untouched.
    ===================================================================== */
 :root {
-  --ink: #2563EB;        /* highlighter-ink blue, deep enough for white text (5.2:1) */
-  --violet: #7C3AED;     /* white text 5.7:1 */
-  --ink-hi: #6FB6FF;     /* bright ink for text on the dark room, 8.0:1 on --bg */
-  --violet-hi: #B9A6FF;  /* 8.2:1 on --bg */
-  --pink: #FF7AB6;       /* highlighter pink, 7.2:1 on --bg */
-  --spectrum: linear-gradient(100deg, var(--ink-hi) 0%, var(--violet-hi) 38%, var(--pink) 70%, var(--sun) 100%);
-  --act: linear-gradient(135deg, var(--ink) 0%, #5B4DF0 55%, var(--violet) 100%);
-  --grid: rgba(168,213,242,.07);
+  --sun-field: #FFC53D;   /* the afternoon sun on the room's floor, at full strength */
+  --sun-ink: #141C22;     /* 10.9:1 on the sun field */
+  --sun-ink-2: #4A3A10;   /* 7.0:1, supporting copy on the sun field */
+  --cobalt: #1747D6;      /* white text 7.2:1 */
+  --cobalt-ink-2: #DCE6FF;/* 5.8:1 on cobalt */
+  --hour-field: #0B1A3A;  /* replaced on load by the Singapore time of day; night until then */
 }
 
-/* ---- the room's background: as you scroll and the office dims, it dims into colour ---- */
-.stage-dim { overflow: hidden; }
-.stage-dim::before, .stage-dim::after { content: ""; position: absolute; pointer-events: none; }
-/* soft washes of highlighter colour: radial gradients only (no blur filter, so nothing repaints on scroll) */
-.stage-dim::before {
-  inset: -20%;
-  background:
-    radial-gradient(38% 42% at 18% 28%, rgba(37,99,235,.55), rgba(37,99,235,0) 70%),
-    radial-gradient(34% 40% at 82% 22%, rgba(124,58,237,.45), rgba(124,58,237,0) 70%),
-    radial-gradient(30% 36% at 72% 82%, rgba(255,122,182,.30), rgba(255,122,182,0) 70%),
-    radial-gradient(26% 30% at 24% 86%, rgba(242,194,107,.22), rgba(242,194,107,0) 70%);
-  will-change: transform;
-  animation: aurora-drift 48s ease-in-out infinite alternate;
+/* ---- the office's background: as the room dims, it dims into the sky outside right now ---- */
+.stage-dim { background: var(--hour-field); }
+
+/* ---- prices: a field of sun ---- */
+.impact { background: var(--sun-field); color: var(--sun-ink); }
+.impact h2 { text-shadow: none; color: var(--sun-ink); font-size: clamp(46px, 5.4vw, 80px); }
+.impact__rates dt, .impact__rates dd { color: var(--sun-ink-2); }
+.impact__rates dt { font-weight: 700; color: var(--sun-ink); }
+.impact .impact__num,
+.impact__rates div:not(:last-child) .impact__num { color: var(--sun-ink); font-size: clamp(56px, 5.6vw, 92px); }
+.impact__rates div:last-child .impact__num { color: var(--cobalt); }
+.impact__rates div,
+.impact__rates div:not(:last-child),
+.impact__rates div:last-child { border-top: 4px solid var(--sun-ink); }
+.impact__note { color: var(--sun-ink-2); font-size: 16px; }
+.impact ::selection { background: var(--sun-ink); color: var(--sun-field); }
+
+/* ---- the last call: cobalt ---- */
+.cta { background: var(--cobalt); text-shadow: none; }
+.cta p { color: var(--cobalt-ink-2); }
+.cta .btn--primary { background: #FFFFFF; color: var(--cobalt); }
+.cta .btn--primary:hover { background: var(--sun-field); color: var(--sun-ink); }
+.cta :focus-visible { outline-color: #FFFFFF; }
+
+/* ---- the close: the sky colour, the name set large ---- */
+.footer { background: var(--hour-field); border-top: 0; }
+.footer__brand { grid-column: 1 / -1; }
+.footer__name { font-size: clamp(64px, 15vw, 240px); line-height: .85; letter-spacing: -0.055em; margin-top: 8px; }
+.footer__brand p:last-child, .footer__brand p { color: var(--text-2); }
+.footer__brand .footer__name { color: var(--text); }
+.footer__hour { font-size: 16px; }
+.footer__hour[hidden] { display: none; }
+.footer__contact span, .footer__legal { color: var(--text-2); }
+.footer__contact a:hover { color: var(--sun-field); }
+
+@media (max-width: 768px) {
+  .impact .impact__num, .impact__rates div:not(:last-child) .impact__num { font-size: 60px; }
 }
-/* maths graph paper, fading out towards the edges */
-.stage-dim::after {
-  inset: 0;
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 40px 40px;
-  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 20%, transparent 80%);
-          mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 20%, transparent 80%);
-}
-@keyframes aurora-drift {
-  0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
-  50%  { transform: translate3d(4%, -3%, 0) rotate(6deg) scale(1.06); }
-  100% { transform: translate3d(-3%, 3%, 0) rotate(-4deg) scale(1.02); }
-}
-
-/* the same backdrop for every page that has no 3D room (book, centres, safety ...):
-   body::before carries the colour washes, body::after the graph paper */
-body.app, body.cc { background: transparent; }
-body.app::before, body.cc::before, body.app::after, body.cc::after { content: ""; position: fixed; z-index: -1; pointer-events: none; }
-body.app::before, body.cc::before {
-  inset: -20%; opacity: .75;
-  background:
-    radial-gradient(38% 42% at 18% 28%, rgba(37,99,235,.5), rgba(37,99,235,0) 70%),
-    radial-gradient(34% 40% at 82% 22%, rgba(124,58,237,.42), rgba(124,58,237,0) 70%),
-    radial-gradient(30% 36% at 72% 82%, rgba(255,122,182,.26), rgba(255,122,182,0) 70%),
-    radial-gradient(26% 30% at 24% 86%, rgba(242,194,107,.18), rgba(242,194,107,0) 70%);
-  will-change: transform; animation: aurora-drift 48s ease-in-out infinite alternate;
-}
-body.app::after, body.cc::after {
-  inset: 0;
-  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 40px 40px;
-  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 20%, transparent 80%);
-          mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, #000 20%, transparent 80%);
-}
-
-/* sections that sit on solid slate get the colour too, without motion */
-.footer, .free { background-color: var(--bg); background-image:
-    radial-gradient(60% 70% at 10% 0%, rgba(37,99,235,.28), rgba(37,99,235,0) 70%),
-    radial-gradient(50% 60% at 95% 100%, rgba(124,58,237,.26), rgba(124,58,237,0) 70%),
-    radial-gradient(40% 50% at 70% 10%, rgba(255,122,182,.12), rgba(255,122,182,0) 70%); }
-.footer { border-top: 0; }
-.footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--spectrum); }
-
-/* ---- the key words: highlighter ink across the letters (the sun underline stays) ---- */
-.hl {
-  background: var(--spectrum); -webkit-background-clip: text; background-clip: text;
-  -webkit-text-fill-color: transparent; color: var(--pink);
-  text-shadow: none; filter: drop-shadow(0 2px 10px rgba(8,12,15,.75));
-}
-.hl--leaf { background: linear-gradient(100deg, var(--leaf) 0%, var(--ink-hi) 100%); -webkit-background-clip: text; background-clip: text; }
-
-/* ---- actions: a confident ink-to-violet button with white text ---- */
-.btn--primary { background: var(--act); color: #FFFFFF; border-color: transparent;
-  box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 8px 24px -8px rgba(91,77,240,.7);
-  transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s, filter .2s; }
-.btn--primary:hover { background: var(--act); filter: brightness(1.12); box-shadow: 0 1px 0 rgba(255,255,255,.22) inset, 0 10px 30px -8px rgba(124,58,237,.85); }
-.btn--primary:active { filter: brightness(.95); }
-.btn--quiet:hover { background: rgba(111,182,255,.08); border-color: var(--ink-hi); }
-.bar__nav .btn--primary[data-role="tutor"] { box-shadow: none; filter: none; }
-.bar__nav .btn--primary[data-role="tutor"]:hover { border-color: var(--violet-hi); }
-.bar__login:hover { color: var(--ink-hi); }
-.ui-btn { background: var(--act); color: #FFFFFF; }
-
-/* the solid top bar on inner pages gets a hairline of the full set of colours */
-.bar--solid { border-bottom-color: transparent; box-shadow: 0 1px 0 rgba(255,255,255,.04); }
-.bar--solid::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--spectrum); opacity: .8; }
-.stage-load { background: var(--spectrum); }
-.brand__mark { color: var(--ink-hi); }
-
-/* ---- rhythm: each point's little rule takes a different pen ---- */
-.trust__list li:nth-child(4n+1) h3::before { background: var(--ink-hi); }
-.trust__list li:nth-child(4n+2) h3::before { background: var(--violet-hi); }
-.trust__list li:nth-child(4n+3) h3::before { background: var(--pink); }
-.trust__list li:nth-child(4n+4) h3::before { background: var(--sun); }
-.trust__list h3::before, .tutors-for__list strong::before { width: 40px; border-radius: 2px; }
-
-/* the S$0 agency fee: the one number in full colour */
-.impact__rates div:last-child .impact__num { background: var(--spectrum); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.impact__rates div:last-child { border-image: var(--spectrum) 1; border-top-width: 2px; border-top-style: solid; }
-
-/* panels on inner pages: a lit top edge */
-.confirm, .profile, .agree, .ui-role { position: relative; }
-.confirm::before, .profile::before, .ui-role::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; border-radius: var(--radius-panel) var(--radius-panel) 0 0; background: var(--spectrum); }
-
-/* the open FAQ question glows in pink instead of pale blue */
-.faq details[open] summary { color: var(--pink); }
-.faq details[open] summary::after { border-color: var(--pink); }
-
-::selection { background: var(--violet); color: #FFFFFF; }
-
-@media (prefers-reduced-motion: reduce) {
-  .stage-dim::before, body.app::before, body.cc::before { animation: none; }
-}
-@media (prefers-contrast: more) {
-  .stage-dim::before, .stage-dim::after, body.app::before, body.cc::before, body.app::after, body.cc::after { display: none; }
-  .hl { -webkit-text-fill-color: currentColor; color: var(--text); filter: none; }
-}
-
-/* ---- the office itself: highlighter light spills in from the edges of the room ----
-   A fixed, static frame of colour over the 3D room (no animation, no blend modes,
-   pointer-events off so every chair, label and the laptop stay clickable). */
-#page::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(55% 60% at 0% 0%, rgba(124,58,237,.38), rgba(124,58,237,0) 70%),
-    radial-gradient(45% 55% at 100% 35%, rgba(37,99,235,.32), rgba(37,99,235,0) 70%),
-    radial-gradient(50% 45% at 30% 100%, rgba(255,122,182,.22), rgba(255,122,182,0) 70%); }
-@media (prefers-contrast: more) { #page::before { display: none; } }
