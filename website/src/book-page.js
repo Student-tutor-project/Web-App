@@ -3,6 +3,7 @@
 // (tables: tutor_profiles, tutor_private, slots, bookings; functions: book_slot, cancel_booking).
 // All lessons are online: one hour on the tutor's own reusable Google Meet or Zoom link.
 import "./style.css";
+import "./daylight.css";
 import { supabase } from "./supabase.js";
 import { initAccount } from "./account.js";
 import { EXAMS, examById, meetsBar, ROUTE_LABEL } from "./grades.js";

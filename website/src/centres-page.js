@@ -2,6 +2,7 @@
 // "write a role" form redraws the student's view of the role as the centre types.
 import "./style.css";
 import "./centres.css";
+import "./daylight.css";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

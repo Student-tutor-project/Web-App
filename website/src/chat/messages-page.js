@@ -3,6 +3,7 @@
 // goes through chat_send, which blocks contact details. ?demo runs on sample data with no account.
 import "../style.css";
 import "./chat.css";
+import "../daylight.css";
 import { supabase } from "../supabase.js";
 import { contactProblem } from "./contact-filter.js";
 import { demoChats } from "./chat-demo.js";

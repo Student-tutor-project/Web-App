@@ -6,6 +6,7 @@
 // ?demo runs the same page on sample data in memory. Every call goes through `store`.
 import "./style.css";
 import "./centres.css";
+import "./daylight.css";
 import { supabase } from "./supabase.js";
 import { initAccount } from "./account.js";
 

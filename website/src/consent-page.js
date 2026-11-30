@@ -1,6 +1,7 @@
 // A parent or guardian agrees to their under-18 child tutoring. No login: the private link's token
 // is the key, and the database functions only reveal the student's first name and the guardian's name.
 import "./style.css";
+import "./daylight.css";
 import { supabase } from "./supabase.js";
 
 const $ = (s, r = document) => r.querySelector(s);

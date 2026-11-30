@@ -5,6 +5,7 @@
 import "./style.css";
 import "./centres.css";
 import "./impact.css";
+import "./daylight.css";
 import { demoData } from "./centre-demo.js";
 
 const $ = (s, r = document) => r.querySelector(s);

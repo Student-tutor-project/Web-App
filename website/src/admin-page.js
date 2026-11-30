@@ -1,6 +1,7 @@
 // Tutor checks: the Student Tutor team reviews each tutor's report card and approves or rejects them.
 // Only accounts listed in the admins table get past is_admin(); the database enforces it too.
 import "./style.css";
+import "./daylight.css";
 import { supabase } from "./supabase.js";
 import { examById, ROUTE_LABEL } from "./grades.js";
 

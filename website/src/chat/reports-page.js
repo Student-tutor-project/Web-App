@@ -3,6 +3,7 @@
 // Every function checks is_admin() in the database, so this page only decides what to show.
 import "../style.css";
 import "./chat.css";
+import "../daylight.css";
 import { supabase } from "../supabase.js";
 
 const $ = (s, r = document) => r.querySelector(s);
