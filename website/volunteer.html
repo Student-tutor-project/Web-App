@@ -179,6 +179,33 @@
         <h2 id="v-apps-h">Your applications</h2>
         <ul class="lessons__list vol__apps" data-apps></ul>
       </section>
+
+      <!-- 5. Hours: log a session the centre accepted you for -->
+      <section class="lessons" aria-labelledby="v-hours-h" data-sec="hours">
+        <h2 id="v-hours-h">Your hours</h2>
+        <p class="vol__fine">Log each session after it finishes. The centre confirms the hours, and confirmed hours are what your school counts for VIA.</p>
+        <form class="vol__log" novalidate>
+          <div class="field-row field-row--3">
+            <div class="field">
+              <label class="field__label" for="v-hour-role">Role</label>
+              <select id="v-hour-role" name="role"></select>
+            </div>
+            <div class="field">
+              <label class="field__label" for="v-hour-date">Date</label>
+              <input id="v-hour-date" name="date" type="date" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="v-hour-hours">Hours</label>
+              <input id="v-hour-hours" name="hours" type="number" inputmode="decimal" min="0.5" max="12" step="0.5" />
+            </div>
+          </div>
+          <p class="error" role="alert" hidden></p>
+          <div class="view__actions">
+            <button type="submit" class="btn btn--primary btn--small">Log this session</button>
+          </div>
+        </form>
+        <ul class="lessons__list vol__hours" data-hours></ul>
+      </section>
     </section>
   </main>
 

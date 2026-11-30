@@ -1,5 +1,6 @@
 // Log in / Sign up panel, backed by Supabase Auth (email and password).
-// Sign-up stores the name and role (parent or tutor) in the user's metadata.
+// Sign-up stores the name and role (parent, tutor, or centre on centre.html) in the user's metadata.
+// The role is only a label for messages: centre access comes from org_members, never from metadata.
 import { supabase } from "./supabase.js";
 
 const ERRORS = [
@@ -169,7 +170,9 @@ export function initAccount({ lenis } = {}) {
         if (data.user && data.user.identities?.length === 0) throw new Error("already registered");
         form.reset();
         if (data.session) {
-          showDone(`Welcome, ${name}`, role === "tutor"
+          showDone(`Welcome, ${name}`, role === "centre"
+            ? "Your account is ready. Next, type in the access code our team gave your centre."
+            : role === "tutor"
             ? "Your account is ready. Next, fill in your profile and open the hours you can teach."
             : "Your account is ready. Book a first lesson whenever you like.", role !== "tutor");
         } else {
@@ -181,7 +184,9 @@ export function initAccount({ lenis } = {}) {
         form.reset();
         const meta = data.user?.user_metadata || {};
         const first = (meta.full_name || "").split(" ")[0];
-        showDone(first ? `Welcome back, ${first}` : "You're logged in", meta.role === "tutor"
+        showDone(first ? `Welcome back, ${first}` : "You're logged in", meta.role === "centre"
+          ? "You're logged in. Your centre dashboard is on this page."
+          : meta.role === "tutor"
           ? "You're logged in. Your teaching hours and booked lessons are on the booking page."
           : "You're logged in. Book a first lesson whenever you like.", meta.role !== "tutor");
       }

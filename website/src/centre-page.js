@@ -1,11 +1,13 @@
 // The centre dashboard: a community centre posts volunteering roles, chooses student
 // volunteers (alone or in groups), and confirms the VIA hours they log.
-// For now it runs on sample data (?demo). The Supabase tables come in the next change;
-// every write goes through `store`, so swapping the demo for the database touches only that.
+// Live through supabase/migrations/20261130120000_centre_dashboard.sql; ?demo runs the same
+// page on sample data in memory. Every write goes through `store`.
 import "./style.css";
 import "./centres.css";
 import "./impact.css";
 import { demoData } from "./centre-demo.js";
+import { supabase } from "./supabase.js";
+import { initAccount } from "./account.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -36,17 +38,114 @@ const levelRange = (ls) => {
 // ---------------------------------------------------------------------
 const DEMO = new URLSearchParams(location.search).has("demo");
 let db = null;
-const store = {
-  load: async () => (db = demoData()),
-  saveRole: async (role) => {
-    if (role.id) Object.assign(db.roles.find((r) => r.id === role.id), role);
-    else db.roles.unshift({ ...role, id: `r${Date.now()}` });
-  },
-  setRoleStatus: async (id, status) => { db.roles.find((r) => r.id === id).status = status; },
-  decide: async (id, status) => { db.applications.find((a) => a.id === id).status = status; },
-  setChildren: async (sessionId, n) => { db.sessions.find((s) => s.id === sessionId).children = n; },
-  setHours: async (ids, status) => db.sessions.flatMap((s) => s.entries).filter((e) => ids.includes(e.id)).forEach((e) => { e.status = status; }),
-};
+
+// The kinds of centre, in the words the dashboard shows.
+const KIND = { community_club: "Community club", family_service_centre: "Family service centre", charity: "Charity", other: "Community organisation" };
+const KINDS = Object.entries(KIND);
+
+// The demo keeps everything in memory for this tab.
+function demoStore() {
+  return {
+    load: async () => (db = demoData()),
+    saveRole: async (role) => {
+      if (role.id) Object.assign(db.roles.find((r) => r.id === role.id), role);
+      else { role.id = `r${Date.now()}`; db.roles.unshift({ ...role }); }
+      return role.id;
+    },
+    saveProfile: async (p) => { Object.assign(db.centre, p, { type: KIND[p.kind] }); },
+    uploadImage: async (file) => URL.createObjectURL(file),
+    setRoleImage: async (id, url) => { const r = db.roles.find((x) => x.id === id); if (r) r.image = url; },
+    claim: async () => { throw new Error("The demo can't use a real code. Ask our team for one, then sign in to claim it."); },
+    setRoleStatus: async (id, status) => { db.roles.find((r) => r.id === id).status = status; },
+    decide: async (id, status) => { db.applications.find((a) => a.id === id).status = status; },
+    setChildren: async (sessionId, n) => { db.sessions.find((s) => s.id === sessionId).children = n; },
+    setHours: async (ids, status) => db.sessions.flatMap((s) => s.entries).filter((e) => ids.includes(e.id)).forEach((e) => { e.status = status; }),
+  };
+}
+
+// The live dashboard: one call loads everything; every write goes through a function in
+// supabase/migrations/20261130120000_centre_dashboard.sql.
+function liveStore() {
+  const call = async (fn, args) => {
+    const { data, error } = await supabase.rpc(fn, args);
+    if (error) throw error;
+    return data;
+  };
+  return {
+    load: async () => { db = fromDashboard(await call("centre_dashboard")); },
+    saveRole: async (role) => {
+      return await call("save_via_role", {
+        p_id: role.id || null, p_title: role.title, p_what: role.what, p_subjects: role.subjects,
+        p_levels: role.levels, p_day: role.day, p_start: role.start, p_end: role.end,
+        p_starts_on: role.startsOn, p_mode: role.where, p_room: role.room, p_places: role.places,
+        p_min_age: role.minAge, p_status: role.status,
+      });
+    },
+    setRoleStatus: (id, status) => call("set_via_role_status", { p_role: id, p_status: status }),
+    decide: (id, status, consent = false) => status === "waiting"
+      ? call("centre_reopen_via_application", { p_app: id })
+      : call("decide_via_application", { p_app: id, p_accept: status === "accepted", p_consent_held: !!consent }),
+    setChildren: (sessionId, n) => {
+      const [role, date] = sessionId.split(":");
+      return call("centre_set_children", { p_role: role, p_date: date, p_children: n });
+    },
+    setHours: (ids, status) => call("centre_decide_hours", { p_ids: ids, p_status: status }),
+    saveProfile: (p) => call("save_centre_profile", {
+      p_name: p.name, p_kind: p.kind, p_address: p.address, p_area: p.area,
+      p_registration: p.registration, p_description: p.description,
+      p_contact: p.contact, p_phone: p.phone,
+    }),
+    claim: (f) => call("claim_centre_invite", {
+      p_code: f.code, p_name: f.name, p_kind: f.kind, p_contact: f.contact,
+      p_phone: f.phone, p_address: f.address, p_area: f.area,
+      p_registration: f.registration, p_description: f.description,
+    }),
+    uploadImage: async (file) => {
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const path = `${db.centre.id}/${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabase.storage.from("centre-media")
+        .upload(path, file, { cacheControl: "31536000", contentType: file.type });
+      if (error) throw error;
+      return supabase.storage.from("centre-media").getPublicUrl(path).data.publicUrl;
+    },
+    setRoleImage: (id, url) => call("set_via_role_image", { p_role: id, p_url: url }),
+  };
+}
+
+// The dashboard payload, in the same shape the demo data uses, so every render path is shared.
+function fromDashboard(d) {
+  const org = d?.org || {};
+  const people = (a) => a.people || [];
+  return {
+    centre: {
+      id: org.id, kind: org.kind,
+      name: org.name || "", type: KIND[org.kind] || "Community organisation",
+      description: org.description || "", area: org.area || "",
+      address: org.address || "", registration: org.registration || "",
+      contact: org.contact || "", phone: org.phone || "",
+      status: org.status, verifiedAt: org.verified_at, conductAt: org.verified_at,
+    },
+    roles: (d?.roles || []).map((r) => ({
+      id: r.id, title: r.title, what: r.what, subjects: r.subjects || [], levels: r.levels || [],
+      day: r.day, start: String(r.start).slice(0, 5), end: String(r.end).slice(0, 5),
+      startsOn: r.starts_on, where: r.where, room: r.room || "", places: r.places,
+      minAge: r.min_age, status: r.status, image: r.image_url || "",
+    })),
+    applications: (d?.applications || []).map((a) => ({
+      id: a.id, roleId: a.role_id, kind: a.kind, name: a.lead || people(a)[0]?.name || "",
+      members: people(a).map((p) => p.name), level: people(a)[0]?.level || "",
+      subjects: [...new Set(people(a).flatMap((p) => p.subjects || []))],
+      under18: people(a).some((p) => p.minor), note: a.note || "",
+      appliedAt: a.created_at, status: a.status,
+    })),
+    sessions: (d?.sessions || []).map((s) => ({
+      id: `${s.role_id}:${s.date}`, roleId: s.role_id, date: s.date, children: s.children,
+      entries: (s.entries || []).map((e) => ({ id: e.id, name: e.name, hours: Number(e.hours), status: e.status })),
+    })),
+  };
+}
+
+const store = DEMO ? demoStore() : supabase ? liveStore() : null;
 
 const roleOf = (id) => db.roles.find((r) => r.id === id);
 const people = (a) => (a.kind === "group" ? a.members.length : 1);
@@ -212,9 +311,9 @@ function renderApps() {
   if (confirming) $(`[data-consent="${confirming}"] input`, p)?.focus();
 }
 
-async function accept(a) {
+async function accept(a, consent = false) {
   const r = roleOf(a.roleId);
-  await store.decide(a.id, "accepted");
+  await store.decide(a.id, "accepted", consent);
   confirming = null;
   const over = filled(r) - r.places;
   toast(`${a.kind === "group" ? `${a.name}'s group is` : `${a.name} is`} in. ${over > 0 ? `That's ${plural(over, "volunteer")} more than you asked for, which is fine if you have room.` : "They'll see the room and the first date now."}`);
@@ -238,7 +337,7 @@ $('[data-panel="apps"]').addEventListener("submit", (e) => {
   e.preventDefault();
   const f = e.target, a = db.applications.find((x) => x.id === f.dataset.consent);
   if (!f.ok.checked) { const err = $(".error", f); err.textContent = "Tick the box once you have the signed form. You can't accept a student under 18 without it."; err.hidden = false; return; }
-  accept(a);
+  accept(a, true);
 });
 
 // ---------------------------------------------------------------------
@@ -386,32 +485,78 @@ $('[data-panel="impact"]').addEventListener("click", async (e) => {
 function renderCentre() {
   const c = db.centre;
   $('[data-panel="centre"]').innerHTML = `
-    <div class="cd-centre">
-      <dl class="cd-facts">
-        <div><dt>Name</dt><dd>${esc(c.name)}</dd></div>
-        <div><dt>Type</dt><dd>${esc(c.type)}</dd></div>
-        <div><dt>Address</dt><dd>${esc(c.address)}</dd></div>
-        <div><dt>Registration</dt><dd>${esc(c.registration)}</dd></div>
-        <div><dt>Main contact</dt><dd>${esc(c.contact)}<br />${esc(c.phone)}</dd></div>
-        <div><dt>Checked by Student Tutor</dt><dd>${fLong.format(new Date(c.verifiedAt))}</dd></div>
-        <div><dt>Code of conduct</dt><dd>Agreed on ${fLong.format(new Date(c.conductAt))}</dd></div>
-      </dl>
-      <div class="cd-centre__side">
-        <h2 class="cd-section__h">Changing these details</h2>
-        <p>Your centre's name, address and registration were checked by our team, so changes go through us. Email us and we'll update them within two working days.</p>
-        <a class="btn btn--quiet btn--small" href="mailto:hello@studenttutor.example?subject=Change%20our%20centre's%20details">Ask for a change</a>
-        <h2 class="cd-section__h">Something wrong?</h2>
-        <p>If a volunteer or a session worries you, tell us straight away. We can pause a role or a student's account at once.</p>
-        <a class="btn btn--quiet btn--small" href="mailto:hello@studenttutor.example?subject=Report%20a%20concern">Report a concern</a>
+    <form class="cd-profile" novalidate>
+      <div class="cd-profile__grid">
+        <div class="field"><label class="field__label" for="cp-name">Centre name</label><input id="cp-name" name="name" maxlength="120" value="${esc(c.name)}" /></div>
+        <div class="field"><label class="field__label" for="cp-kind">Kind of centre</label>
+          <select id="cp-kind" name="kind">${KINDS.map(([v, l]) => `<option value="${v}"${c.kind === v ? " selected" : ""}>${l}</option>`).join("")}</select></div>
+        <div class="field"><label class="field__label" for="cp-area">Area</label><input id="cp-area" name="area" maxlength="60" value="${esc(c.area || "")}" /></div>
+        <div class="field"><label class="field__label" for="cp-address">Address</label><input id="cp-address" name="address" maxlength="160" value="${esc(c.address || "")}" /></div>
+        <div class="field"><label class="field__label" for="cp-reg">UEN or charity number</label><input id="cp-reg" name="registration" maxlength="40" value="${esc(c.registration || "")}" /></div>
+        <div class="field"><label class="field__label" for="cp-phone">Phone</label><input id="cp-phone" name="phone" maxlength="30" value="${esc(c.phone || "")}" /></div>
+        <div class="field"><label class="field__label" for="cp-contact">Main contact</label><input id="cp-contact" name="contact" maxlength="80" value="${esc(c.contact || "")}" /></div>
       </div>
+      <div class="field">
+        <label class="field__label" for="cp-bio">About your centre</label>
+        <textarea id="cp-bio" name="description" rows="5" maxlength="600">${esc(c.description || "")}</textarea>
+        <span class="field__hint">Volunteers see this on your role cards: who you help, the room, and how a session usually runs.</span>
+      </div>
+      <p class="error" role="alert" hidden></p>
+      <div class="view__actions"><button type="submit" class="btn btn--primary">Save centre details</button></div>
+    </form>
+    <div class="cd-centre__side">
+      <h2 class="cd-section__h">Something wrong?</h2>
+      <p>If a volunteer or a session worries you, tell us straight away. We can pause a role or a student's account at once.</p>
+      <a class="btn btn--quiet btn--small" href="mailto:hello@studenttutor.example?subject=Report%20a%20concern">Report a concern</a>
     </div>`;
 }
+
+$('[data-panel="centre"]').addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target.closest(".cd-profile");
+  if (!f) return;
+  const err = $(".error", f);
+  const profile = {
+    name: f.name.value.trim(), kind: f.kind.value, area: f.area.value.trim(),
+    address: f.address.value.trim(), registration: f.registration.value.trim(),
+    contact: f.contact.value.trim(), phone: f.phone.value.trim(),
+    description: f.description.value.trim(),
+  };
+  if (profile.name.length < 2) { err.textContent = "Add your centre's name."; err.hidden = false; return; }
+  err.hidden = true;
+  try { await store.saveProfile(profile); }
+  catch (ex) { err.textContent = ex?.message || "We couldn't save that. Try again."; err.hidden = false; return; }
+  db.centre = { ...db.centre, ...profile, type: KIND[profile.kind] };
+  fillHead();
+  toast("Saved. Volunteers see this on your role cards.");
+});
 
 // ---------------------------------------------------------------------
 // Post or edit a role
 // ---------------------------------------------------------------------
 const form = $(".cd-form");
-let editing = null, places = 4;
+let editing = null, places = 4, photoFile = null, photoUrl = "";
+const photoInput = $("#r-photo"), photoBox = $("[data-photo-preview]");
+
+function drawPhoto() {
+  photoBox.hidden = !photoUrl;
+  photoBox.innerHTML = photoUrl
+    ? `<img alt="The photo volunteers will see" src="${photoUrl}" /><button type="button" class="link-btn" data-photo-clear>Remove photo</button>`
+    : "";
+}
+
+photoInput.addEventListener("change", () => {
+  const file = photoInput.files?.[0] || null;
+  if (file && !/^image\/(jpeg|png|webp)$/.test(file.type)) { photoInput.value = ""; toast("Use a JPEG, PNG or WebP picture."); return; }
+  if (file && file.size > 5 * 1024 * 1024) { photoInput.value = ""; toast("That picture is over 5 MB. Use a smaller one."); return; }
+  photoFile = file;
+  photoUrl = file ? URL.createObjectURL(file) : photoUrl;
+  drawPhoto(); drawPreview();
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest("[data-photo-clear]")) return;
+  photoFile = null; photoUrl = ""; photoInput.value = ""; drawPhoto(); drawPreview();
+});
 
 function fillChips(name, all) {
   $(`[data-multi="${name}"]`).innerHTML = all.map((v) => `<button type="button" class="chip" role="checkbox" aria-checked="false" data-value="${esc(v)}">${esc(v)}</button>`).join("");
@@ -432,6 +577,7 @@ function openEditor(role) {
   const r = role || { title: "", what: "", subjects: [], levels: [], day: "Saturdays", start: "10:00", end: "12:00", startsOn: new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10), where: "centre", room: "", places: 4, minAge: 13 };
   form.title.value = r.title; form.what.value = r.what; form.day.value = r.day; form.start.value = r.start; form.end.value = r.end;
   form.startsOn.value = r.startsOn; form.room.value = r.room;
+  photoFile = null; photoUrl = r.image || ""; photoInput.value = ""; drawPhoto();
   setMulti("subjects", r.subjects); setMulti("levels", r.levels); setOne("where", r.where); setOne("minAge", r.minAge);
   places = r.places; $("[data-places]").textContent = places;
   $("[data-edit-title]").textContent = role ? "Edit role" : "Post a role";
@@ -448,6 +594,7 @@ function drawPreview() {
   const h = hoursOf(form.start.value, form.end.value);
   const title = form.title.value.trim();
   $("[data-preview]").innerHTML = `
+    ${photoUrl ? `<img class="ui-role__photo" src="${photoUrl}" alt="" />` : ""}
     <div class="ui-role__top"><span class="ui-role__where">${esc(db.centre.name)}</span><span class="ui-tag ui-tag--open">Open</span></div>
     <h3 class="ui-role__title${title ? "" : " is-empty"}">${esc(title || "Name your role")}</h3>
     ${form.what.value.trim() ? `<p class="ui-role__what">${esc(form.what.value.trim())}</p>` : ""}
@@ -487,9 +634,26 @@ form.addEventListener("submit", async (e) => {
   if (msg) { err.textContent = msg; err.hidden = false; err.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
   err.hidden = true;
   if (editing) role.id = editing.id;
-  await store.saveRole(role);
+  try {
+    const id = await store.saveRole(role);
+    if (photoFile) {
+      const url = await store.uploadImage(photoFile);
+      await store.setRoleImage(id || role.id, url);
+      if (!DEMO) await store.load();
+    }
+  }
+  catch (ex) {
+    err.textContent = ex?.message || "We couldn't save that. Try again.";
+    err.hidden = false;
+    err.scrollIntoView({ block: "center", behavior: "smooth" });
+    return;
+  }
+  photoFile = null; photoUrl = "";
   show("desk"); setTab("roles"); renderAll();
-  toast(editing ? "Saved. Students see the changes now." : `${role.title} is live. Students can apply from today.`);
+  const live = db.centre.status === "verified";
+  toast(editing
+    ? (live ? "Saved. Students see the changes now." : "Saved. It shows to volunteers once we've checked your centre.")
+    : (live ? `${role.title} is live. Students can apply from today.` : `${role.title} is saved. We'll show it once we've checked your centre.`));
   editing = null;
 });
 
@@ -499,17 +663,77 @@ document.addEventListener("click", (e) => { if (e.target.closest("[data-new-role
 // ---------------------------------------------------------------------
 // Start
 // ---------------------------------------------------------------------
-async function start() {
-  if (!DEMO) return show("soon");
-  $("[data-demo-note]").hidden = false;
-  document.body.classList.add("is-demo");
-  await store.load();
+function fillHead() {
   $("[data-centre-name]").textContent = db.centre.name;
   $("[data-centre-type]").textContent = db.centre.type;
-  const who = $("[data-who]"); who.textContent = db.centre.contact.split(",")[0]; who.hidden = false;
+  const tag = $("[data-centre-status]");
+  const s = db.centre.status || "pending";
+  tag.textContent = s === "verified" ? "Checked by Student Tutor" : s === "suspended" ? "Paused by Student Tutor" : "Waiting for our check";
+  tag.className = `ui-tag ${s === "verified" ? "ui-tag--done" : "ui-tag--wait"}`;
+  const who = $("[data-who]");
+  who.textContent = (db.centre.contact || "").split(",")[0];
+  who.hidden = !who.textContent;
+}
+
+// The access code our team hands a centre: it creates the centre, then the dashboard opens.
+$(".claim__form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.currentTarget, err = $(".error", f);
+  const data = {
+    code: f.code.value.trim(), name: f.name.value.trim(), kind: f.kind.value,
+    contact: f.contact.value.trim(), phone: f.phone.value.trim(),
+    address: f.address.value.trim(), area: f.area.value.trim(),
+    registration: f.registration.value.trim(), description: f.description.value.trim(),
+  };
+  if (!data.code) { err.textContent = "Type the access code our team gave you."; err.hidden = false; return; }
+  if (data.name.length < 2) { err.textContent = "Add your centre's name."; err.hidden = false; return; }
+  err.hidden = true;
+  const btn = $("button[type=submit]", f);
+  btn.disabled = true; btn.textContent = "Setting up…";
+  try {
+    await store.claim(data);
+    await store.load();
+    openDesk();
+    toast("Your centre is ready. Post your first role when you like.");
+  } catch (ex) {
+    err.textContent = ex?.message || "We couldn't use that code. Check it, or ask us for a new one.";
+    err.hidden = false;
+  } finally {
+    btn.disabled = false; btn.textContent = "Set up my centre";
+  }
+});
+
+function openDesk() {
+  fillHead();
   renderAll();
   show("desk");
   const want = location.hash.slice(1);
   setTab(["roles", "apps", "hours", "centre"].includes(want) ? want : "roles");
+}
+
+async function start() {
+  if (DEMO) {
+    $("[data-demo-note]").hidden = false;
+    document.body.classList.add("is-demo");
+    if (new URLSearchParams(location.search).has("claim")) { show("claim"); return; }   // a look at the code screen
+    await store.load();
+    openDesk();
+    return;
+  }
+
+  if (!supabase) { show("login"); return; }
+  initAccount();
+
+  const boot = async (user) => {
+    if (!user) { show("login"); return; }
+    try { await store.load(); }
+    catch (e) { console.error(e); $(".claim__form .error").hidden = true; show("claim"); return; }   // signed in, but not on a centre yet
+    openDesk();
+  };
+
+  let last;
+  const go = (u) => { const id = u?.id || null; if (id === last) return; last = id; boot(u); };
+  supabase.auth.getSession().then(({ data }) => go(data.session?.user || null));
+  supabase.auth.onAuthStateChange((_e, s) => go(s?.user || null));
 }
 start();

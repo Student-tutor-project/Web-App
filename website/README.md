@@ -30,7 +30,8 @@ npm run preview    # check the built site over HTTP (never open dist/index.html 
 | `book.html`, `src/book-page.js` | Parents browse tutors (signed out too), book and cancel; tutors fill in their profile, grades per subject, open hours and guardian consent |
 | `admin.html`, `src/admin-page.js` | The team's tutor checks (only accounts listed in `admins`) |
 | `consent.html`, `src/consent-page.js` | The private link a guardian opens to agree for a tutor aged 13 to 17 |
-| `centres.html`, `centre.html` | The founding centres pitch, and the centre dashboard (`?demo` shows sample data) |
+| `volunteer.html`, `src/volunteer-page.js` | Student volunteers keep a profile, form VIA groups, apply to centre roles, and log the hours the centre then confirms |
+| `centres.html`, `centre.html` | The founding centres pitch, and the centre dashboard: centre login with a single-use access code, roles (with a photo), applications, head counts, VIA hours and the impact summary. Live for centre staff once `20261130120000_centre_dashboard.sql` is run; `?demo` runs it on sample data |
 | `safety.html` | Safety, privacy and terms (draft, needs a lawyer's review) |
 | `../supabase/migrations/` | Every database table, rule (RLS) and function, in order. Files dated 20261126 are already live; later ones say at the top whether they have been run |
 | `../supabase/functions/report-cards/` | Edge Function: OpenCerts check, AI report card check, and the daily deletion job (setup in `../supabase/VERIFICATION.md`) |
@@ -51,6 +52,16 @@ In the Supabase dashboard (Authentication):
   URLs, so the confirmation link brings people back to the right place.
 - **Email (SMTP):** the built-in sender is for testing only, with tight limits. Add your own SMTP
   provider before launch so confirmation emails reach parents reliably.
+
+## Centre login
+
+Centres can't sign up on their own. After the team has spoken to a centre, an admin runs
+`select public.admin_create_centre_invite('their@email.sg');` in the SQL editor and sends the centre
+the code it returns (`CTR-` and 8 characters, single use, 14 days). The centre opens `centre.html`,
+creates an account with that email, logs in, and redeems the code with its details. The centre starts
+as *waiting for our check*: it can post roles, but students see them only after
+`select public.admin_set_centre_status('<centre id>', 'verified');`. Add more staff with
+`admin_add_centre_staff`.
 
 ## Where a booking goes
 

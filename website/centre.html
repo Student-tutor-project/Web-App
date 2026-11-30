@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 </head>
-<body class="app desk-app">
+<body class="app desk-app" data-account-stay>
   <header class="bar bar--solid">
     <a class="brand" href="./centres.html" aria-label="Student Tutor for community centres">
       <svg class="brand__mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M7 20 Q20 2 33 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="7" cy="20" r="4.5" fill="currentColor"/><circle cx="33" cy="19" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
@@ -21,8 +21,54 @@
     <nav class="bar__nav" aria-label="Main">
       <a href="./centres.html">For centres</a>
       <span class="bar__who" data-who hidden></span>
+      <button type="button" class="bar__login" data-account="login" data-role="centre">Log in</button>
     </nav>
   </header>
+
+  <dialog class="account" id="account" aria-labelledby="account-h">
+    <form class="account__form" novalidate>
+      <div class="account__head">
+        <h2 id="account-h">Log in</h2>
+        <button type="button" class="account__close" data-close aria-label="Close">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="account__tabs" role="tablist" aria-label="Account">
+        <button type="button" role="tab" aria-selected="true" data-mode="login">Log in</button>
+        <button type="button" role="tab" aria-selected="false" data-mode="signup">Sign up</button>
+      </div>
+      <div class="field" data-only="signup">
+        <span class="field__label" id="role-l">I am a</span>
+        <div class="chips" role="radiogroup" aria-labelledby="role-l" data-name="role">
+          <button type="button" class="chip" role="radio" aria-checked="true" data-value="centre">Centre staff</button>
+        </div>
+      </div>
+      <div class="field" data-only="signup">
+        <label class="field__label" for="acc-name">Your name</label>
+        <input id="acc-name" name="name" autocomplete="name" />
+      </div>
+      <div class="field">
+        <label class="field__label" for="acc-email">Email</label>
+        <input id="acc-email" name="email" type="email" inputmode="email" autocomplete="email" />
+      </div>
+      <div class="field">
+        <label class="field__label" for="acc-pass">Password</label>
+        <input id="acc-pass" name="password" type="password" autocomplete="current-password" />
+        <span class="field__hint" data-only="signup">At least 8 characters.</span>
+      </div>
+      <p class="error" role="alert" hidden></p>
+      <button type="submit" class="btn btn--primary account__submit">Log in</button>
+      <p class="account__switch"></p>
+    </form>
+    <div class="account__done" hidden tabindex="-1">
+      <h2 class="account__done-h">You're logged in</h2>
+      <p class="account__done-text"></p>
+      <div class="account__done-actions">
+        <button type="button" class="btn btn--primary" data-goto-book>Continue</button>
+        <button type="button" class="btn btn--quiet" data-close>Close</button>
+      </div>
+    </div>
+  </dialog>
 
   <div class="demo-note" data-demo-note hidden>
     <p><strong>Demo with sample data.</strong> Try anything: nothing here is saved, and the centre and students are made up.</p>
@@ -32,14 +78,77 @@
   <main class="app__main cd">
     <p class="view__wait" data-view="wait">Loading your centre…</p>
 
-    <!-- Not in the demo: centre accounts aren't open yet -->
-    <section class="view view--gate" data-view="soon" hidden>
-      <h1>Centre accounts open soon</h1>
-      <p>We're setting up the first community centres by hand. Try the dashboard with sample data, or tell us about your centre and we'll call you.</p>
+    <!-- signed out: centre accounts are set up by our team -->
+    <section class="view view--gate" data-view="login" hidden>
+      <h1>Log in to your centre dashboard</h1>
+      <p>Use the email you gave our team. If you already have your access code, create an account with that email first, then redeem the code.</p>
       <div class="view__actions">
-        <a class="btn btn--primary" href="./centre.html?demo">Try the demo</a>
-        <a class="btn btn--quiet" href="mailto:hello@studenttutor.example?subject=Our%20centre%20would%20like%20to%20join&body=Centre%20name%3A%0AYour%20name%20and%20role%3A%0APhone%3A%0A">Tell us about your centre</a>
+        <button type="button" class="btn btn--primary" data-account="login" data-role="centre">Log in</button>
+        <button type="button" class="btn btn--quiet" data-account="signup" data-role="centre">Create an account</button>
+        <a class="btn btn--quiet" href="./centre.html?demo">Try the demo first</a>
       </div>
+    </section>
+
+    <!-- signed in, but this account isn't on a centre yet: redeem the access code our team gave them -->
+    <section class="view view--gate" data-view="claim" hidden>
+      <h1>Open your centre on Student Tutor</h1>
+      <p>Our team gives you a code once we've spoken. Redeem it here, tell us about your centre, and post your first volunteering opportunity. We check every centre before its roles go live to students.</p>
+      <form class="claim__form" novalidate>
+        <div class="field">
+          <label class="field__label" for="cl-code">Your access code</label>
+          <input id="cl-code" name="code" maxlength="16" placeholder="CTR-ABCD2345" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+          <span class="field__hint">One use only. Ask us for a new one if it has expired.</span>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label" for="cl-name">Centre name</label>
+            <input id="cl-name" name="name" maxlength="120" autocomplete="organization" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="cl-kind">Kind of centre</label>
+            <select id="cl-kind" name="kind">
+              <option value="community_club">Community club</option>
+              <option value="family_service_centre">Family service centre</option>
+              <option value="charity">Charity</option>
+              <option value="other">Other community organisation</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label" for="cl-area">Area</label>
+            <input id="cl-area" name="area" maxlength="60" placeholder="Bedok" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="cl-address">Address</label>
+            <input id="cl-address" name="address" maxlength="160" placeholder="10 Bedok Road" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label" for="cl-reg">UEN or charity number <span class="field__opt">(optional)</span></label>
+            <input id="cl-reg" name="registration" maxlength="40" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="cl-phone">Phone</label>
+            <input id="cl-phone" name="phone" type="tel" maxlength="30" />
+          </div>
+        </div>
+        <div class="field">
+          <label class="field__label" for="cl-contact">Your name and role</label>
+          <input id="cl-contact" name="contact" maxlength="80" placeholder="Nurul Hassan, programme executive" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="cl-bio">About your centre</label>
+          <textarea id="cl-bio" name="description" rows="4" maxlength="600" placeholder="Who you help, what your rooms are like, and the families you already work with."></textarea>
+          <span class="field__hint">This shows to volunteers on your role cards. Up to 600 characters.</span>
+        </div>
+        <p class="error" role="alert" hidden></p>
+        <div class="view__actions">
+          <button type="submit" class="btn btn--primary">Set up my centre</button>
+          <a class="btn btn--quiet" href="./centres.html">Read about the programme</a>
+        </div>
+      </form>
     </section>
 
     <!-- The dashboard -->
@@ -87,6 +196,12 @@
           <div class="field">
             <label class="field__label" for="r-what">What volunteers will do</label>
             <textarea id="r-what" name="what" rows="3" maxlength="300" placeholder="Help small groups of children with their homework. Our staff stay in the room."></textarea>
+          </div>
+          <div class="field">
+            <label class="field__label" for="r-photo">A photo <span class="field__opt">(optional)</span></label>
+            <input id="r-photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" />
+            <span class="field__hint">One picture of the room or a session, up to 5 MB. It shows on your role card.</span>
+            <p class="cd-photo" data-photo-preview hidden></p>
           </div>
           <div class="field">
             <span class="field__label" id="r-subj-l">Subjects</span>

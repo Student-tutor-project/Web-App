@@ -40,11 +40,18 @@ function demoStore() {
     profile: { first_name: "Wei Ling", level: "Secondary 3", birth_year: YEAR - 15, subjects: ["English", "Maths"] },
     groups: [{ id: "g1", name: "3E Service Learning", code: "KTR482", lead_id: me, members: ["u-me", "u-2", "u-3", "u-4"] }],
     roles: [
-      { id: "r1", centre: "Kampong Ubi Community Club", area: "Ubi", title: "Homework club helpers", what: "Sit with Primary 3 to 6 children while they do their school homework. Explain what they're stuck on; don't do it for them.", subjects: ["English", "Maths"], levels: ["Primary 3", "Primary 6"], day: "Wednesdays", start_time: "15:00", end_time: "17:00", starts_on: `${YEAR + 1}-01-14`, mode: "centre", places: 6, filled: 2, min_age: 13 },
+      { id: "r1", centre: "Kampong Ubi Community Club", area: "Ubi", photo: "", about: "A neighbourhood club in Ubi running homework support for Primary 3 to 6 children. Our staff stay in the room for every session.", title: "Homework club helpers", what: "Sit with Primary 3 to 6 children while they do their school homework. Explain what they're stuck on; don't do it for them.", subjects: ["English", "Maths"], levels: ["Primary 3", "Primary 6"], day: "Wednesdays", start_time: "15:00", end_time: "17:00", starts_on: `${YEAR + 1}-01-14`, mode: "centre", places: 6, filled: 2, min_age: 13 },
       { id: "r2", centre: "Kampong Ubi Community Club", area: "Ubi", title: "Reading buddies", what: "Read picture books and short chapters one to one with Primary 1 and 2 children, then talk about the story.", subjects: ["English"], levels: ["Primary 1", "Primary 2"], day: "Saturdays", start_time: "10:00", end_time: "11:30", starts_on: `${YEAR + 1}-01-10`, mode: "centre", places: 8, filled: 3, min_age: 13 },
       { id: "r3", centre: "Taman Jurong Family Service Centre", area: "Jurong West", title: "PSLE Maths revision, online", what: "Go through past-year PSLE Maths questions with a small group on a video call the centre runs. A staff member is always on the call.", subjects: ["Maths"], levels: ["Primary 6"], day: "Tuesdays", start_time: "19:00", end_time: "20:00", starts_on: `${YEAR + 1}-02-03`, mode: "online", places: 4, filled: 0, min_age: 15 },
     ],
-    apps: [{ id: "a1", role_id: "r2", group_id: "g1", applicant: me, status: "waiting", created_at: new Date(Date.now() - 2 * 864e5).toISOString() }],
+    apps: [
+      { id: "a1", role_id: "r2", group_id: "g1", applicant: me, status: "waiting", created_at: new Date(Date.now() - 2 * 864e5).toISOString() },
+      { id: "a2", role_id: "r1", group_id: null, applicant: me, status: "accepted", created_at: new Date(Date.now() - 6 * 864e5).toISOString() },
+    ],
+    hours: [
+      { id: "h1", role_id: "r1", role: "Homework club helpers", centre: "Kampong Ubi Community Club", date: new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10), hours: 2, status: "confirmed" },
+      { id: "h2", role_id: "r1", role: "Homework club helpers", centre: "Kampong Ubi Community Club", date: new Date(Date.now() - 13 * 864e5).toISOString().slice(0, 10), hours: 2, status: "logged" },
+    ],
   };
   const rid = () => Math.random().toString(36).slice(2, 8);
   const code = () => Array.from({ length: 6 }, () => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random() * 31)]).join("");
@@ -98,6 +105,13 @@ function demoStore() {
       d.apps.unshift({ id: rid(), role_id: roleId, group_id: groupId, applicant: me, status: "waiting", created_at: new Date().toISOString() });
     },
     async withdraw(id) { d.apps.find((a) => a.id === id).status = "withdrawn"; },
+    async hours() { return d.hours; },
+    async logHours(roleId, date, hrs) {
+      const r = d.roles.find((x) => x.id === roleId);
+      const same = d.hours.find((h) => h.role_id === roleId && h.date === date);
+      if (same) { same.hours = hrs; same.status = "logged"; return; }
+      d.hours.unshift({ id: rid(), role_id: roleId, role: r.title, centre: r.centre, date, hours: hrs, status: "logged" });
+    },
   };
 }
 
@@ -118,6 +132,8 @@ function liveStore() {
     newCode: (id) => call("new_via_group_code", { p_group: id }),
     apply: (roleId, groupId) => call("apply_via_role", { p_role: roleId, p_group: groupId || null, p_note: "" }),
     withdraw: (id) => call("withdraw_via_application", { p_app: id }),
+    hours: () => call("my_via_hours"),
+    logHours: (roleId, date, hrs) => call("log_via_hours", { p_role: roleId, p_date: date, p_hours: hrs }),
   };
 }
 
@@ -134,7 +150,13 @@ const explain = (e) => {
 // State and rendering
 // ---------------------------------------------------------------------
 const store = DEMO ? demoStore() : supabase ? liveStore() : null;
-let mine = { profile: null, groups: [], applications: [] }, roles = [], applying = null, editing = false;
+let mine = { profile: null, groups: [], applications: [] }, roles = [], hours = [], applying = null, editing = false;
+const num = (n) => String(Math.round(Number(n) * 10) / 10);
+const HOUR_STATUS = {
+  logged: ["ui-tag--wait", "Waiting for the centre"],
+  confirmed: ["ui-tag--done", "Confirmed"],
+  rejected: ["ui-tag--wait", "Not confirmed"],
+};
 
 let toastTimer;
 function toast(msg) {
@@ -147,9 +169,10 @@ function toast(msg) {
 const fail = (form, e) => { const el = $(".error", form); el.textContent = typeof e === "string" ? e : explain(e); el.hidden = false; };
 
 async function refresh() {
-  [mine, roles] = await Promise.all([store.mine(), store.roles()]);
+  [mine, roles, hours] = await Promise.all([store.mine(), store.roles(), store.hours()]);
   mine.groups ||= [];
   mine.applications ||= [];
+  hours ||= [];
   render();
 }
 
@@ -158,6 +181,7 @@ function render() {
   renderGroups();
   renderRoles();
   renderApps();
+  renderHours();
   // no profile yet: the rest of the page waits for it
   const ready = !!mine.profile;
   $$('[data-sec="groups"], [data-sec="roles"], .vol .lessons').forEach((s) => s.classList.toggle("is-waiting", !ready));
@@ -232,10 +256,12 @@ function renderRoles() {
     const isOpen = applying === r.id;
     return `
     <article class="ui-role vol__role" data-role-id="${r.id}">
+      ${r.photo ? `<img class="ui-role__photo" src="${esc(r.photo)}" alt="" loading="lazy" />` : ""}
       <div class="ui-role__top"><span class="ui-role__where">${esc(r.centre)}${r.area ? `, ${esc(r.area)}` : ""}</span>
         <span class="ui-tag ${left ? "ui-tag--open" : "ui-tag--wait"}">${left ? `${plural(left, "place")} left` : "Full"}</span></div>
       <h3 class="ui-role__title">${esc(r.title)}</h3>
       <p class="ui-role__what">${esc(r.what)}</p>
+      ${r.about ? `<p class="vol__muted vol__role-bio">${esc(r.about)}</p>` : ""}
       <dl class="ui-role__facts">
         <div><dt>When</dt><dd>${esc(r.day)}, ${span(r.start_time, r.end_time)}</dd></div>
         <div><dt>Starts</dt><dd>${fDate.format(new Date(r.starts_on))}</dd></div>
@@ -288,6 +314,36 @@ function renderApps() {
       ${a.mine && ["waiting", "accepted"].includes(a.status) ? `<button type="button" class="link-btn" data-withdraw="${a.id}">Withdraw</button>` : "<span></span>"}
     </li>`;
   }).join("");
+}
+
+function renderHours() {
+  const accepted = mine.applications.filter((a) => a.status === "accepted");
+  const form = $(".vol__log");
+  const keep = form.role.value;
+  form.role.innerHTML = accepted.length
+    ? accepted.map((a) => `<option value="${a.role_id}">${esc(a.role)} — ${esc(a.centre)}</option>`).join("")
+    : `<option value="">No accepted roles yet</option>`;
+  if (keep && accepted.some((a) => a.role_id === keep)) form.role.value = keep;
+  form.querySelector("button[type=submit]").disabled = !accepted.length;
+
+  const list = $("[data-hours]");
+  if (!hours.length) {
+    list.innerHTML = `<li class="lessons__empty">Nothing logged yet. Once a centre accepts you, log each session here and it counts towards VIA.</li>`;
+    return;
+  }
+  const total = (status) => hours.filter((h) => h.status === status).reduce((n, h) => n + Number(h.hours), 0);
+  list.innerHTML = `<li class="lessons__empty">${num(total("confirmed"))} hours confirmed${total("logged") ? `, ${num(total("logged"))} waiting for the centre` : ""}.</li>`
+    + hours.map((h) => {
+      const [cls, label] = HOUR_STATUS[h.status] || HOUR_STATUS.logged;
+      return `<li class="vol__app">
+        <div class="vol__app-main">
+          <span class="vol__app-title">${esc(h.role)}</span>
+          <span class="vol__muted">${esc(h.centre)} · ${fDate.format(new Date(h.date))}</span>
+        </div>
+        <span class="vol__muted">${num(h.hours)} ${Number(h.hours) === 1 ? "hour" : "hours"}</span>
+        <span class="ui-tag ${cls}">${label}</span>
+      </li>`;
+    }).join("");
 }
 
 // ---------------------------------------------------------------------
@@ -394,6 +450,17 @@ $("[data-apps]").addEventListener("click", (e) => {
   if (!b) return;
   if (b.dataset.sure) return act(() => store.withdraw(b.dataset.withdraw), "Withdrawn. If it was a group application, the group can take new members again.");
   b.dataset.sure = "1"; b.textContent = "Tap again to withdraw";
+});
+
+$(".vol__log").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  const roleId = f.role.value, date = f.date.value, hrs = Number(f.hours.value);
+  if (!roleId) return fail(f, "A centre has to accept you for a role first.");
+  if (!date) return fail(f, "Choose the date of the session.");
+  if (!(hrs > 0 && hrs <= 12)) return fail(f, "Enter the hours you volunteered, up to 12.");
+  act(async () => { await store.logHours(roleId, date, hrs); f.hours.value = ""; },
+    "Logged. The centre confirms it, then it counts towards your VIA hours.", f);
 });
 
 // ---------------------------------------------------------------------

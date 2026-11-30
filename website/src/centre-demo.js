@@ -7,8 +7,11 @@ const day = (offset, h = 0) => { const d = new Date(); d.setHours(h, 0, 0, 0); d
 export function demoData() {
   return {
     centre: {
+      kind: "community_club",
       name: "Seri Taman Community Club",
       type: "Community club",
+      area: "Taman Jurong",
+      description: "A neighbourhood club in Taman Jurong running homework support for Primary 3 to 6 children whose families cannot afford tuition. Our staff stay in the room for every session, and the children come from families we already work with.",
       address: "10 Taman Road, Singapore 000000",
       registration: "Sample UEN T00CC0000A",
       contact: "Nurul Hassan, Programme executive",
