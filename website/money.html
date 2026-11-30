@@ -28,64 +28,42 @@
   <main class="app__main">
     <div class="view">
       <div class="view__head">
-        <h1>Where the money goes</h1>
-        <p>When you book a lesson, the tutor's rate is the whole price. Here is who pays for everything else.</p>
+        <h1>0 agency fees</h1>
+        <p>The tutor's hourly rate is the whole price. We don't add a fee, take a cut from the tutor or charge for messages.</p>
       </div>
 
-      <article class="doc">
-        <section id="keep" aria-labelledby="keep-h">
-          <h2 id="keep-h">The tutor keeps every dollar</h2>
-          <p>Parents pay the hourly rate on the tutor's profile. We don't add a fee on top, we don't take a cut from the tutor, and nobody pays to send a message.</p>
-
-          <form class="cut" aria-labelledby="cut-h" onsubmit="return false">
-            <h3 id="cut-h" class="cut__h">A tutor's first month, two ways</h3>
-            <div class="cut__inputs">
-              <div class="field">
-                <label class="field__label" for="cut-rate">Rate, S$ an hour</label>
-                <input id="cut-rate" name="rate" type="number" inputmode="decimal" min="10" max="200" step="1" value="35" />
-              </div>
-              <div class="field">
-                <label class="field__label" for="cut-hours">Hours a week</label>
-                <input id="cut-hours" name="hours" type="number" inputmode="decimal" min="0.5" max="10" step="0.5" value="1.5" />
-              </div>
-            </div>
-            <dl class="cut__rows" aria-live="polite">
-              <div class="cut__row"><dt>Four weeks of lessons</dt><dd data-cut="month">S$210</dd></div>
-              <div class="cut__row cut__row--them"><dt>Kept by an agency that takes half the first month</dt><dd data-cut="agency">S$105</dd></div>
-              <div class="cut__row cut__row--us"><dt>Kept by Student Tutor</dt><dd>S$0</dd></div>
-            </dl>
-            <p class="cut__note">Many Singapore tuition agencies take half of a tutor's first month of fees for each new student. Some also charge GST or admin fees on top.</p>
-          </form>
+      <article class="doc doc--brief">
+        <section id="keep" class="doc__alert" aria-labelledby="keep-h">
+          <h2 id="keep-h" class="cut__h">A tutor's first month at S$35 an hour, 1.5 hours a week</h2>
+          <dl class="cut__rows">
+            <div class="cut__row"><dt>Four weeks of lessons</dt><dd>S$210</dd></div>
+            <div class="cut__row cut__row--them"><dt>Kept by an agency that takes half the first month</dt><dd>S$105</dd></div>
+            <div class="cut__row cut__row--us"><dt>Kept by Student Tutor</dt><dd>S$0</dd></div>
+          </dl>
+          <p class="cut__note">Many Singapore tuition agencies take half of a tutor's first month of fees for each new student, some with GST or admin fees on top.</p>
         </section>
 
         <section id="running" aria-labelledby="running-h">
           <h2 id="running-h">Who pays to run it</h2>
-          <p>Student Tutor is built and run by students. To pay for hosting, tutor checks and the free track, we're applying for grants from foundations. When a grant is confirmed, we'll name the funder on this page.</p>
+          <p>Student Tutor is built and run by students, paid for by grants we're applying for from foundations. We'll name each funder here once confirmed.</p>
         </section>
 
         <section id="free" aria-labelledby="free-h">
           <h2 id="free-h">The free track stays free</h2>
-          <p>Families who can't afford tuition get free lessons from student tutors doing their VIA hours, through the community centres we work with. Nobody pays for these lessons. The centre decides which families take part, and we don't keep anyone's income details.</p>
+          <p>Families who can't afford tuition get free lessons from student tutors doing their VIA hours, through community centres. The centre picks the families. We don't keep income details.</p>
         </section>
 
         <section id="later" aria-labelledby="later-h">
           <h2 id="later-h">What we may charge for later</h2>
-          <p>Once more families use Student Tutor, we plan to add optional study tools that we make ourselves:</p>
-          <ul>
-            <li>practice questions and notes written for the Singapore syllabus</li>
-            <li>videos that work through past-year questions step by step</li>
-            <li>an AI study helper for the questions that come up between lessons</li>
-          </ul>
-          <p>Booking a tutor won't depend on any of them, and tutors will still keep all of their rate.</p>
+          <p>Optional study tools we make ourselves: Singapore syllabus notes and practice questions, past-year question walkthrough videos, and an AI study helper. Booking won't depend on them, and tutors still keep their whole rate.</p>
         </section>
 
         <section id="cancel" aria-labelledby="cancel-h">
           <h2 id="cancel-h">Cancelling a lesson</h2>
-          <p>Parents and tutors can both cancel a lesson from Your lessons before it starts. There's no charge, because no payment goes through the site yet. Please give at least 24 hours' notice so the other side can plan.</p>
-          <p>Before payments start, we'll post the cancellation rule here. It will be the same for parents and tutors.</p>
+          <p>Free for both sides from Your lessons, before the lesson starts. Please give 24 hours' notice. Before payments start, we'll post one cancellation rule for parents and tutors alike.</p>
         </section>
 
-        <p class="doc__updated">Last updated 28 November 2026.</p>
+        <p class="doc__updated">Last updated 30 November 2026.</p>
       </article>
     </div>
   </main>
@@ -93,7 +71,7 @@
   <footer class="app__foot">
     <a href="./book.html">Booking page</a>
     <a href="./safety.html">Safety, privacy and terms</a>
+    <a href="./guidelines.html">Safety guidelines</a>
   </footer>
-  <script type="module" src="/src/money-page.js"></script>
 </body>
 </html>

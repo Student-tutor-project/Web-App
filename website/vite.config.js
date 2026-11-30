@@ -13,6 +13,7 @@ export default defineConfig({
         admin: resolve(import.meta.dirname, "admin.html"),
         consent: resolve(import.meta.dirname, "consent.html"),
         safety: resolve(import.meta.dirname, "safety.html"),
+        guidelines: resolve(import.meta.dirname, "guidelines.html"),
         centres: resolve(import.meta.dirname, "centres.html"),
         centre: resolve(import.meta.dirname, "centre.html"),
         volunteer: resolve(import.meta.dirname, "volunteer.html"),
