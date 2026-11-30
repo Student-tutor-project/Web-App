@@ -1,0 +1,182 @@
+/* =====================================================================
+   Daylight (2026-11-30). The site moves from a dark slate room to a bright
+   paper page with four flat colours, each with one job:
+     sunshine  #FFD23F  = act (every primary button) and prices
+     cobalt    #2B59FF  = trust (checks, links, focus, chosen things)
+     coral     #FF6A3D  = for student tutors
+     mint      #18C08A  = free lessons, VIA and open hours
+   Big sections are solid colour blocks, so scrolling the page feels like
+   turning pages in a bright exercise book. Flat colour only: no gradients,
+   glows or gradient text. The 3D room and every animation are untouched;
+   the room keeps its dark tokens so its copy still reads.
+   Loaded last on every page.
+   ===================================================================== */
+:root {
+  --sun: #FFD23F;  --sun-hover: #FFC21A;
+  --cobalt: #2B59FF; --cobalt-ink: #1F45D6;
+  --coral: #FF6A3D;
+  --mint: #18C08A; --mint-soft: #D5F5E8;
+  --ink: #15161D;
+  --paper: #FFF7EA;
+
+  --bg: var(--paper);
+  --surface: #FFFFFF;
+  --text: var(--ink);
+  --text-2: #3B3E4A;
+  --muted: #5E6270;
+  --line: #EADFCB;
+  --accent: var(--cobalt);
+  --alert: #C8321C;
+  --leaf: var(--mint);
+  --tshadow: none;
+}
+
+/* the dark scopes: the 3D room, the free-lessons photo, the cobalt and ink blocks */
+.beat, .sign, .free, .trust, .footer, .stage-load {
+  --text: #FFFFFF; --text-2: #E8EAF2; --muted: #C3C8D6; --line: rgba(255,255,255,.22); --accent: #9DB4FF;
+  --tshadow: 0 1px 2px rgba(8,12,15,.9), 0 3px 12px rgba(8,12,15,.7), 0 10px 44px rgba(8,12,15,.7);
+}
+.beat { color: var(--text); }
+.stage-dim { background: #0D1220; }   /* the room dims to night, never to grey paper */
+
+/* ---- top bar: a bright strip of paper over everything ---- */
+.bar { background: var(--paper); border-bottom: 2px solid var(--ink); height: 64px; }
+.bar, .bar a, .bar__login { color: var(--ink); }
+.bar__nav a:not(.btn) { color: var(--text-2); }
+.bar__nav a:not(.btn):hover, .bar__login:hover { color: var(--cobalt); }
+.brand__mark { color: var(--cobalt); }
+.bar__nav .btn--primary[data-role="tutor"] { color: var(--ink); border-color: var(--ink); }
+.bar__nav .btn--primary[data-role="tutor"]:hover { background: var(--coral); border-color: var(--ink); }
+.bar--solid { background: var(--paper); border-bottom: 2px solid var(--ink); }
+
+/* ---- buttons: sunshine with an ink edge, so they read on paper and on the room ---- */
+.btn--primary { background: var(--sun); color: var(--ink); border: 2px solid var(--ink); }
+.btn--primary:hover { background: var(--sun-hover); }
+.btn--quiet { color: var(--text); border: 2px solid currentColor; }
+.btn--quiet:hover { border-color: currentColor; background: rgba(21,22,29,.06); }
+.beat .btn--quiet:hover, .free .btn--quiet:hover, .trust .btn--quiet:hover { background: rgba(255,255,255,.12); }
+.ui-btn, .cd-count, .chat__badge { background: var(--sun); color: var(--ink); }
+.ui-box::after { border-color: var(--ink); }
+.link-btn, .account__switch button, .doc a, .doc__toc a { color: var(--cobalt-ink); }
+
+/* ---- highlighter: one flat sunshine block behind the words that matter ---- */
+.hl { text-decoration: none; background: var(--sun); color: var(--ink); padding: 0 .12em; margin: 0 -.04em;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone; text-shadow: none; }
+.hl--leaf { background: var(--mint); color: var(--ink); }
+.tutors-for .hl { background: var(--ink); color: var(--coral); }
+
+/* ---- the story over the 3D room keeps its dark legibility ---- */
+.sign__card { background: rgba(13,18,32,.88); }
+.sign:hover .sign__card, .sign.is-hot .sign__card, .sign:focus-visible .sign__card { background: var(--sun); border-color: var(--ink); }
+.sign:hover .sign__title, .sign.is-hot .sign__title, .sign:focus-visible .sign__title,
+.sign:hover .sign__sub, .sign.is-hot .sign__sub, .sign:focus-visible .sign__sub { color: var(--ink); }
+.sign::after { background: var(--sun); }
+.sign::before { background: var(--sun); }
+
+/* ---- prices: a full sunshine block ---- */
+.impact { position: relative; background: var(--sun); color: var(--ink); --text-2: #2A2B33; --muted: #3B3C45; --line: rgba(21,22,29,.25); }
+.impact__num, .impact__rates div:not(:last-child) .impact__num { color: var(--ink); }
+.impact__rates div:last-child .impact__num { color: var(--cobalt-ink); }
+.impact__rates div, .impact__rates div:not(:last-child) { border-top: 3px solid var(--ink); }
+.impact__rates div:last-child { border-top-color: var(--cobalt-ink); }
+
+/* ---- booking: white card on paper, subjects colour-coded ---- */
+.book { position: relative; background: var(--paper); }
+.book__panel, .confirm, .profile, .check { background: var(--surface); border: 2px solid var(--ink); }
+.chip { background: var(--surface); border: 2px solid var(--line); color: var(--ink); }
+.chip:hover { border-color: var(--ink); }
+.chip[aria-checked="true"] { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
+.chip[data-value="Maths"]::before, .chip[data-value="Science"]::before, .chip[data-value="English"]::before, .chip[data-value="Chinese"]::before {
+  content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; vertical-align: 0; background: var(--cobalt); }
+.chip[data-value="Science"]::before { background: var(--mint); }
+.chip[data-value="English"]::before { background: var(--coral); }
+.chip[data-value="Chinese"]::before { background: var(--sun); box-shadow: inset 0 0 0 1px rgba(21,22,29,.35); }
+.chip[aria-checked="true"]::before { box-shadow: 0 0 0 2px #FFFFFF; }
+select, input, textarea { background: var(--surface); border: 2px solid var(--line); color: var(--ink); }
+select:focus-visible, input:focus-visible, textarea:focus-visible { border-color: var(--cobalt); }
+input::placeholder, textarea::placeholder { color: #8A8D99; }
+.steps__dot { border-color: var(--ink); }
+.steps__item.is-current .steps__dot, .steps__item.is-done .steps__dot { background: var(--sun); border-color: var(--ink); }
+.steps__arc path { stroke: var(--ink); }
+.pick:hover { background: #FFF1D6; }
+.pick[aria-checked="true"] { background: #EAF0FF; box-shadow: inset 4px 0 0 var(--cobalt); }
+.pick__rate { color: var(--ink); background: var(--sun); padding: 2px 8px; border-radius: var(--radius); }
+.pick__next { color: #0E7A55; }
+.summary p { border-left-color: var(--cobalt); }
+
+/* ---- trust: a cobalt block ---- */
+.trust { position: relative; background: var(--cobalt); color: var(--text); --tshadow: none; --text-2: #FFFFFF; --muted: #E3E8FF; }
+.trust h2 { text-shadow: none; }
+.trust__list p { color: var(--text-2); }
+.trust__list h3::before { background: var(--sun); }
+
+/* ---- for student tutors: a coral block ---- */
+.tutors-for { position: relative; background: var(--coral); color: var(--ink); --text: var(--ink); --text-2: #2A1A14; --muted: #3A2219; --line: rgba(21,22,29,.3); }
+.tutors-for__list strong::before, .tutors-for__list li:last-child strong::before { background: var(--ink); }
+.tutors-for .btn--primary { background: var(--ink); color: #FFFFFF; }
+.tutors-for .btn--primary:hover { background: #2C2E38; }
+
+/* ---- free lessons: the photo stays, the copy sits on a mint card ---- */
+.free__copy { margin-left: var(--gutter); padding: 40px; max-width: 34rem; background: var(--mint); border: 2px solid var(--ink);
+  border-radius: var(--radius-panel); color: var(--ink); text-shadow: none; --text: var(--ink); --text-2: #10241C; }
+.free__copy p { color: var(--text-2) !important; }
+.free__copy .hl--leaf { background: var(--ink); color: var(--mint); }
+@media (max-width: 440px) { .free__copy { margin: 0 16px; padding: 28px 20px; } }
+.free__copy .btn--quiet { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+.free__copy .btn--quiet:hover { background: #2C2E38; border-color: var(--ink); }
+
+/* ---- FAQ and the final call on paper ---- */
+.faq, .cta { position: relative; background: var(--paper); }
+.faq details[open] summary { color: var(--cobalt-ink); }
+.faq details[open] summary::after { border-color: var(--cobalt-ink); }
+.faq summary:hover::after { border-color: var(--ink); }
+
+/* ---- footer: ink, with a sunshine mark ---- */
+.footer { background: var(--ink); color: var(--text); border-top: 0; }
+.footer .brand__mark { color: var(--sun); }
+.footer__contact a:hover { color: var(--sun); }
+
+/* ---- app pages (book, centres, money, safety, chat): text that was hard-coded for the dark room ---- */
+.account__done p, .tutor__note, .summary p, .pick__about, .lesson__note, .check__text, .tick, .review__about,
+.guardian__intro, .doc p, .doc li, .view__head p, .view--gate p, .free__copy p, .tutors-for__head p, .cta p { color: var(--text-2); }
+.account { border: 2px solid var(--ink); }
+.account::backdrop, .report::backdrop { background: rgba(21,22,29,.55); }
+.account__tabs { border: 2px solid var(--line); }
+.account__tabs button[aria-selected="true"] { background: var(--ink); color: #FFFFFF; }
+.tt__cell { background: var(--surface); border-color: var(--line); color: var(--ink); }
+.tt__cell.is-open { background: var(--mint); border-color: #0E9A6C; color: var(--ink); box-shadow: none; }
+.tt__cell.is-picked { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
+.tt__cell.is-booked { background: #F1E9DA; border-color: var(--line); color: var(--muted); }
+.tt[data-tt="parent"] .tt__cell:not(.is-open):not(.is-picked) { border-color: var(--line); }
+.tt-key__lit { background: var(--mint); border-color: #0E9A6C; }
+.tt-key__booked { background: #F1E9DA; border-color: var(--line); }
+.tt__day.is-today strong { color: var(--cobalt-ink); }
+.grade { background: #EAF0FF; color: var(--ink); }
+.review__risk[data-risk="high"] { background: #FFE1DA; color: #A32A12; }
+.review__risk[data-risk="medium"] { background: #FFF0C2; color: #7A5600; }
+.review__risk[data-risk="low"] { background: var(--mint-soft); color: #0B6B4A; }
+.saved, .agree__done, .review__done, .guardian.is-agreed .guardian__state, .check[data-status="approved"] .check__h { color: #0B7A52; }
+.ui-meter { background: #EFE6D4; }
+.ui-tag { background: #FFE1DA; color: #A32A12; }
+.ui-tag--open { background: #EAF0FF; color: var(--cobalt-ink); }
+.ui-tag--wait { background: #F1E9DA; color: var(--text-2); }
+.ui-tag--done { background: var(--mint-soft); color: #0B6B4A; }
+.cd-tabs [role=tab]:hover, .chat__row:hover { background: #FFF1D6; }
+.cd-link:hover { color: var(--cobalt); }
+.cd-entry__diff { color: #A32A12; }
+.cd .chip[role="checkbox"][aria-checked="true"] { background: var(--cobalt); border-color: var(--cobalt); color: #FFFFFF; }
+.vol__lock { background: #EAF0FF; }
+.cut__row { background: var(--surface); border: 1px solid var(--line); }
+.cut__row--us { background: var(--sun); border-color: var(--ink); }
+.im-fig--lead { background: var(--mint-soft); }
+.thread__safe { background: #FFF1D6; }
+.msg--mine .msg__body { background: #EAF0FF; border-color: #BFD0FF; }
+
+/* centres page: the safety photo keeps its dark wash; the families block turns cobalt */
+.cc-safety { --text: #FFFFFF; --text-2: #E8EAF2; --muted: #C3C8D6; --line: rgba(255,255,255,.22); --accent: #9DB4FF; color: var(--text); }
+.cc-safety::after { background: rgba(13,18,32,.84); }
+.cc-families { background: var(--mint-soft); }
+.cc-try { background: var(--sun); --line: rgba(21,22,29,.3); --accent: var(--cobalt); }
+.cc-try .ui-btn { background: var(--cobalt); color: #FFFFFF; }
+.demo-note { background: var(--sun); color: var(--ink); border-bottom: 2px solid var(--ink); }
+.demo-note strong { color: var(--ink); }

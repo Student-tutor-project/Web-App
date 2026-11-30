@@ -3,6 +3,7 @@
 // retires old links. ?demo shows sample chats.
 import "../style.css";
 import "./chat.css";
+import "../daylight.css";
 import { supabase } from "../supabase.js";
 import { demoChats } from "./chat-demo.js";
 
