@@ -9,7 +9,10 @@
   --alert: #F4A896;      /* errors only */
   --line: #2C3A44;
   /* added 2026-11-28: two warm/fresh signals on top of the palette above (nothing above changed) */
-  --sun: #F2C26B;        /* afternoon sun on the floor of the room: prices and the words that matter */
+  --sun: #FFC53D;        /* 2026-11-30: the signature colour. Marigold: primary actions, prices, chosen/active states, key words */
+  --on-sun: #1A1405;     /* text on a marigold fill (13:1) */
+  --sun-hover: #FFD772;
+  --sun-tint: rgba(255,197,61,.14);
   --leaf: #A9E0C0;       /* the free track and community centres: giving back */
   --text-2: #D3DCE0;      /* supporting copy on the dark room: still reads as ink, a half step back */
   --font: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -89,8 +92,8 @@ body:not(.signed-in) .bar__lessons { display: none; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px;
   border-radius: var(--radius); font: 700 16px/1 var(--font); letter-spacing: -0.01em; text-decoration: none; cursor: pointer;
   border: 1px solid transparent; transition: background-color .2s, color .2s, border-color .2s; }
-.btn--primary { background: var(--accent); color: #0E2433; }
-.btn--primary:hover { background: #C6E5F8; }
+.btn--primary { background: var(--sun); color: var(--on-sun); }
+.btn--primary:hover { background: var(--sun-hover); }
 .btn--quiet { background: transparent; color: var(--text); border-color: rgba(238,242,243,.35); }
 .btn--quiet:hover { border-color: var(--text); }
 .btn--small { min-height: 44px; padding: 0 18px; font-size: 15px; }
@@ -296,7 +299,7 @@ textarea::placeholder { color: #6A7A84; }
 .pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 18px 16px; margin: 0 -16px; text-align: left;
   background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; color: var(--text); font: inherit; cursor: pointer; }
 .pick:hover { background: rgba(29,40,48,.7); }
-.pick[aria-checked="true"] { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent); }
+.pick[aria-checked="true"] { background: var(--surface); box-shadow: inset 3px 0 0 var(--sun); }
 .pick__name { font-weight: 700; font-size: 18px; }
 .pick__rate { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pick__meta { grid-column: 1 / -1; font-size: 14px; color: var(--muted); }
@@ -313,7 +316,7 @@ textarea::placeholder { color: #6A7A84; }
 .tt { display: grid; grid-template-columns: 44px repeat(7, minmax(0, 1fr)); gap: 4px; }
 .tt__day { padding: 0 0 8px; text-align: center; font-size: 14px; color: var(--muted); line-height: 1.25; }
 .tt__day strong { display: block; color: var(--text); font-size: 16px; }
-.tt__day.is-today strong { color: var(--accent); }
+.tt__day.is-today strong { color: var(--sun); }
 .tt__hour { font-size: 12px; color: var(--muted); text-align: right; padding-right: 6px; align-self: center; }
 .tt__cell { min-height: 36px; border-radius: 2px; border: 1px solid var(--line); background: var(--bg); color: var(--text);
   font: 500 12px/1 var(--font); padding: 0; cursor: pointer; transition: background-color .25s, border-color .25s, box-shadow .25s; }
@@ -322,7 +325,7 @@ textarea::placeholder { color: #6A7A84; }
 .tt__cell.is-past { opacity: .35; }
 .tt__cell.is-open { background: #3B7DA5; border-color: var(--accent); color: var(--text); }   /* a deep shade of the daylight accent: lit, not grey */
 .tt__cell.is-booked { background: var(--surface); border-color: var(--wall); color: var(--muted); }
-.tt__cell.is-picked { background: var(--accent); border-color: var(--accent); color: #0E2433; box-shadow: none; }
+.tt__cell.is-picked { background: var(--sun); border-color: var(--sun); color: var(--on-sun); box-shadow: none; }
 .tt__cell.is-busy { opacity: .6; }
 .tt[data-tt="parent"] .tt__cell:not(.is-open):not(.is-picked) { border-color: rgba(44,58,68,.6); }
 .tt.is-off { opacity: .45; pointer-events: none; }
