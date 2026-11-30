@@ -369,3 +369,16 @@
   .vol__app { grid-template-columns: minmax(0, 1fr) auto; }
   .vol__app > :last-child { grid-column: 1 / -1; justify-self: start; }
 }
+
+/* The access-code screen, the centre's own details, and a photo on a role card */
+.claim__form { max-width: 680px; display: grid; gap: 18px; margin-top: 24px; text-align: left; }
+.cd-profile { max-width: 880px; }
+.cd-profile__grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); margin-bottom: 18px; }
+.cd-photo { margin: 10px 0 0; display: grid; gap: 8px; justify-items: start; }
+.cd-photo img { display: block; width: 100%; max-width: 240px; border-radius: 10px; }
+.ui-role__photo { display: block; width: 100%; height: 168px; object-fit: cover; border-radius: 12px; margin-bottom: 14px; }
+.vol__role-bio { font-size: 14px; line-height: 1.45; margin: 6px 0 10px; }
+
+@media (max-width: 720px) {
+  .claim__form { gap: 14px; }
+}
