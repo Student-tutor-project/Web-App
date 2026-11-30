@@ -550,3 +550,16 @@ textarea::placeholder { color: #6A7A84; }
 body.browsing .browse-note { display: block; }
 body.browsing [data-view="parent"] .lessons { display: none; }
 .link-btn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Safety summary page: short sections, each linking to the full guidelines */
+.view__head a { color: var(--accent); text-underline-offset: 3px; }
+.doc--brief { gap: 0; }
+.doc--brief .doc__toc { padding-bottom: 28px; }
+.doc--brief section { padding: 28px 0; border-top: 1px solid var(--line); gap: 12px; }
+.doc--brief h2 { font-size: 26px; }
+.doc--brief .doc__alert { padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-panel); background: var(--surface); margin-bottom: 28px; }
+.doc--brief .doc__alert + section { border-top: 0; padding-top: 0; }
+.doc__more { justify-self: start; font-size: 16px; font-weight: 600; }
+.doc__more::after { content: " \2192"; }
+.doc__guide { padding-top: 28px; border-top: 1px solid var(--line); }
+.doc--brief .doc__updated { padding-top: 12px; }
