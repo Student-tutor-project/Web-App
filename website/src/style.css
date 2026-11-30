@@ -550,3 +550,75 @@ textarea::placeholder { color: #6A7A84; }
 body.browsing .browse-note { display: block; }
 body.browsing [data-view="parent"] .lessons { display: none; }
 .link-btn { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* =====================================================================
+   Signature colour (2026-11-30): ultramarine + white + one hot pink.
+   The grey slate is gone. Colour now covers whole surfaces instead of
+   2% accents: the room's walls and the reading sections are ultramarine,
+   the chairs and every action are pink, the safety section is white paper,
+   the footer is a pink field. 60 ultramarine / 30 white / 10 pink.
+   Flat fills only: no gradients, glow or gradient text.
+   ===================================================================== */
+:root {
+  --bg: #0E1FA8;          /* ultramarine: the page and the 88% veil over the room */
+  --surface: #0A1786;     /* panels, forms: a step deeper */
+  --wall: #2338E0;        /* the room's walls (3D) */
+  --chair: #FF4FA0;       /* the room's chairs (3D) */
+  --pink: #FF6EB0;
+  --text: #FFFFFF;
+  --text-2: #E3E7FF;
+  --muted: #B8C2FF;       /* 5.6:1 on ultramarine */
+  --accent: #FF6EB0;      /* hot pink: buttons, focus, the chosen seat, links (4.6:1 on ultramarine) */
+  --on-accent: #1F0612;
+  --alert: #FFB3A7;
+  --line: rgba(255,255,255,.22);
+  --sun: #FF6EB0;         /* prices join the pink: three colours, not five */
+  --leaf: #FFFFFF;
+  --tshadow: 0 1px 2px rgba(6,12,70,.85), 0 3px 12px rgba(6,12,70,.6), 0 10px 44px rgba(6,12,70,.55);
+}
+.btn--primary, .tt__cell.is-picked { color: var(--on-accent); }
+.btn--primary:hover { background: #FF8EC2; }
+.account__done p, .pick__about, .lesson__note, .check__text, .tick, .guardian__intro, .review__about { color: var(--text-2) !important; }
+input::placeholder, textarea::placeholder { color: #8E9BEA; }
+
+/* surfaces that were slate glass */
+.bar { background: linear-gradient(to bottom, rgba(14,31,168,.94), rgba(14,31,168,.55) 60%, rgba(14,31,168,0)); }
+.bar--solid { background: var(--bg); }
+.account::backdrop { background: rgba(6,12,70,.75); }
+.sign__card { background: var(--bg); border-color: rgba(255,255,255,.35); }
+.sign:hover .sign__card, .sign.is-hot .sign__card, .sign:focus-visible .sign__card { background: var(--accent); border-color: var(--accent); }
+.sign:hover .sign__title, .sign.is-hot .sign__title, .sign:hover .sign__sub, .sign.is-hot .sign__sub { color: var(--on-accent); }
+.sign::before { background: var(--accent); }
+.beat::before { background: radial-gradient(ellipse 70% 55% at 50% 50%, rgba(10,23,134,.5), rgba(10,23,134,0) 75%); }
+.free__copy .btn--quiet { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.free__copy .btn--quiet:hover { background: #FF8EC2; border-color: #FF8EC2; }
+.pick:hover { background: rgba(255,255,255,.07); }
+.chip[aria-checked="true"] { background: rgba(255,110,176,.18); }
+.grade { background: rgba(255,255,255,.1); }
+
+/* the timetable: open hours are pink windows */
+.tt__cell.is-open { background: rgba(255,110,176,.28); border-color: var(--accent); }
+.tt-key__lit { background: rgba(255,110,176,.28); }
+
+/* the big numbers: pink prices, the S$0 fee in white */
+.impact__rates div:last-child .impact__num { color: var(--text); }
+.impact__rates div:last-child { border-top-color: var(--text); }
+
+/* white paper: how we keep lessons safe */
+.trust { background: #FFFFFF; color: var(--text);
+  --text: #0E1FA8; --text-2: #2A367F; --muted: #4D5799; --accent: #D6006A; --line: rgba(14,31,168,.16); }
+.trust h2 { text-shadow: none; }
+.trust__list h3::before { background: var(--accent); }
+
+/* the final call sits on solid ultramarine, the footer is a pink field */
+.cta { background: var(--bg); text-shadow: none; }
+.footer { background: var(--pink); color: var(--text); border-top: 0;
+  --text: #1F0612; --muted: #5C1636; --accent: #1F0612; --line: rgba(31,6,18,.2); }
+.footer .brand__mark { color: var(--text); }
+.footer__name { font-size: clamp(56px, 11vw, 168px); line-height: .9; letter-spacing: -0.055em; }
+.footer a:hover { text-decoration: underline; }
+
+@media (max-width: 1024px) { .trust h2 { position: static; } }
+@media (max-width: 440px) {
+  .beat::before { background: linear-gradient(to bottom, rgba(10,23,134,.85) 0%, rgba(10,23,134,.6) 60%, rgba(10,23,134,0) 100%); }
+}

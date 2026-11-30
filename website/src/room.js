@@ -245,6 +245,20 @@ export async function initRoom({ lenis, account } = {}) {
       o.material.envMapIntensity = 1.1;
     }
   });
+  // the brand reupholsters the chairs (--chair); the chrome keeps its own colour
+  const chairTint = css("--chair");
+  if (chairTint) chairSrc.traverse((o) => {
+    if (!o.isMesh) return;
+    const m = o.material = o.material.clone();
+    const tint = new THREE.Color(chairTint);
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uTint = { value: tint };
+      sh.fragmentShader = "uniform vec3 uTint;\n" + sh.fragmentShader.replace("#include <metalnessmap_fragment>",
+        "#include <metalnessmap_fragment>\n float stLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));\n" +
+        " diffuseColor.rgb = mix(uTint * clamp(stLum * 1.7, 0.0, 1.2), diffuseColor.rgb, smoothstep(0.35, 0.65, metalnessFactor));");
+    };
+    m.customProgramCacheKey = () => "chair-tint";
+  });
   const chairBox = new THREE.Box3().setFromObject(chairSrc);
   const chairs = [];
   const seatObjects = {};
