@@ -9,7 +9,12 @@
   --alert: #F4A896;      /* errors only */
   --line: #2C3A44;
   /* added 2026-11-28: two warm/fresh signals on top of the palette above (nothing above changed) */
-  --sun: #F2C26B;        /* afternoon sun on the floor of the room: prices and the words that matter */
+  /* 2026-11-30: the signature colour. Highlighter pink, the pen students revise with.
+     Spent in one place: primary actions, chosen/active states, prices, and the highlighted key words. */
+  --pop: #FF4F9A;
+  --on-pop: #1F0612;     /* text on a pink fill */
+  --pop-hover: #FF7AB3;
+  --pop-tint: rgba(255,79,154,.16);
   --leaf: #A9E0C0;       /* the free track and community centres: giving back */
   --text-2: #D3DCE0;      /* supporting copy on the dark room: still reads as ink, a half step back */
   --font: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -89,8 +94,8 @@ body:not(.signed-in) .bar__lessons { display: none; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px;
   border-radius: var(--radius); font: 700 16px/1 var(--font); letter-spacing: -0.01em; text-decoration: none; cursor: pointer;
   border: 1px solid transparent; transition: background-color .2s, color .2s, border-color .2s; }
-.btn--primary { background: var(--accent); color: #0E2433; }
-.btn--primary:hover { background: #C6E5F8; }
+.btn--primary { background: var(--pop); color: var(--on-pop); }
+.btn--primary:hover { background: var(--pop-hover); }
 .btn--quiet { background: transparent; color: var(--text); border-color: rgba(238,242,243,.35); }
 .btn--quiet:hover { border-color: var(--text); }
 .btn--small { min-height: 44px; padding: 0 18px; font-size: 15px; }
@@ -296,7 +301,7 @@ textarea::placeholder { color: #6A7A84; }
 .pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 18px 16px; margin: 0 -16px; text-align: left;
   background: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; color: var(--text); font: inherit; cursor: pointer; }
 .pick:hover { background: rgba(29,40,48,.7); }
-.pick[aria-checked="true"] { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent); }
+.pick[aria-checked="true"] { background: var(--surface); box-shadow: inset 3px 0 0 var(--pop); }
 .pick__name { font-weight: 700; font-size: 18px; }
 .pick__rate { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pick__meta { grid-column: 1 / -1; font-size: 14px; color: var(--muted); }
@@ -313,7 +318,7 @@ textarea::placeholder { color: #6A7A84; }
 .tt { display: grid; grid-template-columns: 44px repeat(7, minmax(0, 1fr)); gap: 4px; }
 .tt__day { padding: 0 0 8px; text-align: center; font-size: 14px; color: var(--muted); line-height: 1.25; }
 .tt__day strong { display: block; color: var(--text); font-size: 16px; }
-.tt__day.is-today strong { color: var(--accent); }
+.tt__day.is-today strong { color: var(--pop); }
 .tt__hour { font-size: 12px; color: var(--muted); text-align: right; padding-right: 6px; align-self: center; }
 .tt__cell { min-height: 36px; border-radius: 2px; border: 1px solid var(--line); background: var(--bg); color: var(--text);
   font: 500 12px/1 var(--font); padding: 0; cursor: pointer; transition: background-color .25s, border-color .25s, box-shadow .25s; }
@@ -322,7 +327,7 @@ textarea::placeholder { color: #6A7A84; }
 .tt__cell.is-past { opacity: .35; }
 .tt__cell.is-open { background: #3B7DA5; border-color: var(--accent); color: var(--text); }   /* a deep shade of the daylight accent: lit, not grey */
 .tt__cell.is-booked { background: var(--surface); border-color: var(--wall); color: var(--muted); }
-.tt__cell.is-picked { background: var(--accent); border-color: var(--accent); color: #0E2433; box-shadow: none; }
+.tt__cell.is-picked { background: var(--pop); border-color: var(--pop); color: var(--on-pop); box-shadow: none; }
 .tt__cell.is-busy { opacity: .6; }
 .tt[data-tt="parent"] .tt__cell:not(.is-open):not(.is-picked) { border-color: rgba(44,58,68,.6); }
 .tt.is-off { opacity: .45; pointer-events: none; }
@@ -433,7 +438,7 @@ textarea::placeholder { color: #6A7A84; }
 /* checked grades on a tutor card: one flat tag per subject, the grade in sun */
 .pick__grades { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 2px; }
 .grade { display: inline-flex; align-items: baseline; gap: 6px; min-height: 28px; padding: 4px 10px; border-radius: var(--radius); background: rgba(168,213,242,.10); font-size: 14px; color: var(--text); }
-.grade__mark { color: var(--sun); font-weight: 700; font-variant-numeric: tabular-nums; }
+.grade__mark { color: var(--pop); font-weight: 700; font-variant-numeric: tabular-nums; }
 .grade__exam { color: var(--muted); }
 .bar__admin[hidden], .bar__messages[hidden] { display: none; }
 
@@ -504,26 +509,27 @@ textarea::placeholder { color: #6A7A84; }
 /* ==============================================================
    Colour signals (2026-11-28). The palette above is unchanged; these add
    three meanings so the page is easier to remember:
-     daylight blue  = act (buttons, focus)        -- as before
-     sun amber      = value (prices, the key words)
+     daylight blue  = links, focus, information
+     highlighter pink = act and value (main buttons, chosen states, prices, highlighted key words; 2026-11-30)
      leaf green     = free / community centres
    Flat colour only: no gradients or glow.
    ===================================================================== */
-.hl { text-decoration: underline; text-decoration-color: var(--sun); text-decoration-thickness: .09em;
-  text-underline-offset: .12em; text-decoration-skip-ink: none; }
-.hl--leaf { text-decoration-color: var(--leaf); }
+.hl { background: var(--pop); color: var(--on-pop); text-shadow: none; padding: 0 .1em; margin: 0 -.02em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }   /* a highlighter stroke over the words that matter */
+.hl--leaf { background: none; color: inherit; text-shadow: inherit; padding: 0; margin: 0; text-decoration: underline;
+  text-decoration-color: var(--leaf); text-decoration-thickness: .09em; text-underline-offset: .12em; text-decoration-skip-ink: none; }
 
 /* prices read warm; the S$0 agency fee keeps its daylight blue */
-.impact__rates div:not(:last-child) .impact__num { color: var(--sun); }
+.impact__rates div:not(:last-child) .impact__num { color: var(--pop); }
 .impact__rates div { padding-top: 18px; border-top: 2px solid var(--line); }
-.impact__rates div:not(:last-child) { border-top-color: var(--sun); }
+.impact__rates div:not(:last-child) { border-top-color: var(--pop); }
 .impact__rates div:last-child { border-top-color: var(--accent); }
-.pick__rate { color: var(--sun); }
+.pick__rate { color: var(--pop); }
 
 /* a short coloured rule over each point, so the lists have a rhythm */
 .trust__list h3::before, .tutors-for__list strong::before {
   content: ""; display: block; width: 28px; height: 3px; margin-bottom: 14px; background: var(--accent); }
-.tutors-for__list strong::before { background: var(--sun); }
+.tutors-for__list strong::before { background: var(--pop); }
 .tutors-for__list li:last-child strong::before { background: var(--leaf); }   /* the VIA / free track point */
 
 /* FAQ: the open question lights up */

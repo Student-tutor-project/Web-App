@@ -9,7 +9,7 @@
 .cut__row--them dd { color: var(--alert); }
 .cut__row--us { background: rgba(242,194,107,.12); }
 .cut__row--us dt { color: var(--text); font-weight: 600; }
-.cut__row--us dd { color: var(--sun); font-size: 34px; }
+.cut__row--us dd { color: var(--pop); font-size: 34px; }
 .doc .cut__note { font-size: 15px; color: var(--muted); }
 @media (max-width: 560px) {
   .cut { padding: 20px 16px; }
