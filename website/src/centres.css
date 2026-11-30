@@ -93,7 +93,7 @@
 .cc-try .chip { color: var(--text); }
 .cc-try .chip[aria-checked="true"] { background: rgba(30,106,151,.1); }
 .cc-try .ui-role { box-shadow: 0 24px 60px -24px rgba(20,28,34,.35); }   /* it floats above the form, as a preview does */
-.cc-try .ui-tag--open { background: rgba(255,197,61,.28); color: #7A4E00; }   /* marigold on white needs the deep shade for text (6.6:1) */
+.cc-try .ui-tag--open { background: rgba(255,197,61,.28); color: #7A4E00; }   /* marigold on white needs the deep shade for text (6.3:1) */
 .cc-try .ui-btn { background: var(--sun); color: var(--on-sun); }
 .cc-try .ui-meter { background: #D5DEE3; }
 .cc-try select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); }
