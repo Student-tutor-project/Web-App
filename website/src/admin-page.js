@@ -191,6 +191,15 @@ list.addEventListener("click", async (e) => {
 // ---------------------------------------------------------------------
 const KIND = { community_club: "Community club", family_service_centre: "Family service centre", charity: "Charity", other: "Community organisation" };
 const fDay = new Intl.DateTimeFormat("en-SG", { day: "numeric", month: "short", year: "numeric" });
+// A hint for the team, never a pass or a fail: official domains are common for centres, but small groups often use Gmail.
+const FREE_MAIL = /@(gmail|yahoo|hotmail|outlook|live|icloud|proton(mail)?)\./i;
+function emailHint(email) {
+  if (!email) return "";
+  if (/@([a-z0-9-]+\.)*gov\.sg$/i.test(email)) return `<span class="ui-tag ui-tag--done">Government address</span>`;
+  if (/@([a-z0-9-]+\.)*(org|edu)\.sg$/i.test(email)) return `<span class="ui-tag ui-tag--done">Organisation address</span>`;
+  if (FREE_MAIL.test(email)) return `<span class="ui-tag ui-tag--wait">Free mail: check by phone</span>`;
+  return "";
+}
 const centreList = $("[data-centres]"), inviteList = $("[data-invites]"), made = $("[data-made]");
 
 $$("[data-desk]").forEach((b) => b.addEventListener("click", () => {
@@ -211,7 +220,7 @@ async function loadCentres() {
         <span class="ui-tag ${o.status === "verified" ? "ui-tag--done" : "ui-tag--wait"}">${o.status === "verified" ? "Checked" : o.status === "suspended" ? "Paused" : "Waiting for a check"}</span></div>
       <p class="cen-meta">${esc(KIND[o.kind] || o.kind)}${o.area ? `, ${esc(o.area)}` : ""} · ${o.roles} ${o.roles === 1 ? "role" : "roles"} · signed up ${fDay.format(new Date(o.created_at))}</p>
       <dl class="cen-facts">
-        <div><dt>Staff email</dt><dd>${esc(o.email || "none")}</dd></div>
+        <div><dt>Staff email</dt><dd>${esc(o.email || "none")} ${emailHint(o.email)}</dd></div>
         <div><dt>UEN or charity no.</dt><dd>${esc(o.registration || "not given")}</dd></div>
         <div><dt>Contact</dt><dd>${esc([o.contact, o.phone].filter(Boolean).join(", ") || "not given")}</dd></div>
         <div><dt>Address</dt><dd>${esc(o.address || "not given")}</dd></div>
