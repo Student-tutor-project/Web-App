@@ -598,3 +598,5 @@ body:not(.is-tutor) .nav-tutor, body.is-tutor .nav-notutor { display: none !impo
 }
 body.signed-in .bar__nav a, body.signed-in .bar__login { white-space: nowrap; }
 @media (max-width: 440px) { .nav-long { display: none; } body.signed-in .bar { padding: 0 12px; gap: 10px; } }
+
+body.signed-in:not(.is-tutor) .nav-vol { display: none !important; }
