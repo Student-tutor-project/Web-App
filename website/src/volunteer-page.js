@@ -478,8 +478,40 @@ $(".vol__log").addEventListener("submit", (e) => {
 // ---------------------------------------------------------------------
 initAccount();
 
+// Anyone can read the open roles (open_via_roles is open to the public); applying needs an account.
+function publicCard(r) {
+  const left = Math.max(0, r.places - (r.filled || 0));
+  return `
+    <article class="ui-role vol__role">
+      ${r.photo || r.centre_cover ? `<img class="ui-role__photo" src="${esc(r.photo || r.centre_cover)}" alt="" loading="lazy" />` : ""}
+      <div class="ui-role__top"><span class="ui-role__where">${esc(r.centre)}${r.area ? `, ${esc(r.area)}` : ""}</span>
+        <span class="ui-tag ${left ? "ui-tag--open" : "ui-tag--wait"}">${left ? `${plural(left, "place")} left` : "Full"}</span></div>
+      <h3 class="ui-role__title">${esc(r.title)}</h3>
+      <p class="ui-role__what">${esc(r.what)}</p>
+      ${r.serves ? `<p class="vol__serves">${esc(r.serves)}</p>` : ""}
+      <dl class="ui-role__facts">
+        <div><dt>When</dt><dd>${esc(r.day)}, ${span(r.start_time, r.end_time)}</dd></div>
+        <div><dt>Starts</dt><dd>${fDate.format(new Date(r.starts_on))}</dd></div>
+        <div><dt>Where</dt><dd>${r.mode === "online" ? "Online, on the centre's call" : "At the centre"}</dd></div>
+        <div><dt>Children</dt><dd>${esc(levelsLine(r.levels))}</dd></div>
+        <div><dt>Subjects</dt><dd>${esc((r.subjects || []).join(", "))}</dd></div>
+      </dl>
+      <div class="ui-role__foot"><span>For volunteers aged ${r.min_age} and up</span></div>
+    </article>`;
+}
+
+async function showPublicRoles() {
+  if (!store) return;
+  try {
+    const list = await store.roles();
+    if (!list?.length) return;
+    $("[data-public-roles]").innerHTML = list.map(publicCard).join("");
+    $("[data-public]").hidden = false;
+  } catch (e) { /* roles not switched on yet: the gate above still works */ }
+}
+
 async function route(user) {
-  if (!user && !DEMO) return show("out");
+  if (!user && !DEMO) { show("out"); showPublicRoles(); return; }
   show("me");
   try { await refresh(); }
   catch (e) { toast(explain(e)); }

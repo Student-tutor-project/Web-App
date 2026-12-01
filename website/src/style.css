@@ -563,3 +563,18 @@ body.browsing [data-view="parent"] .lessons { display: none; }
 .doc__more::after { content: " \2192"; }
 .doc__guide { padding-top: 28px; border-top: 1px solid var(--line); }
 .doc--brief .doc__updated { padding-top: 12px; }
+
+/* Volunteer link beside Teach with us: stays visible on phones, where the other text links hide */
+.bar__nav a.bar__volunteer { color: var(--leaf); font-weight: 600; }
+.bar__nav a.bar__volunteer:hover { color: var(--text); }
+@media (max-width: 768px) {
+  .bar__nav a.bar__volunteer { display: inline; font-size: 14px; }
+}
+@media (max-width: 440px) {
+  .bar__nav a.bar__volunteer { font-size: 13px; }
+  .bar__nav { gap: 10px; }
+  .bar__nav .btn--small { white-space: nowrap; padding: 0 10px; }
+}
+@media (max-width: 400px) {
+  .bar .brand span { display: none; }   /* icon only, so Log in, Volunteer and Book a tutor all fit */
+}
