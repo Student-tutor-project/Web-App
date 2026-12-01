@@ -63,14 +63,14 @@
 
       <div data-pane="centres" hidden>
         <div class="view__head">
-          <p>Talk to a centre first, then make it a one-use access code. Give them the link: it opens their sign-in with the code filled in. A centre's roles only show to students once you mark it checked (UEN, official email, a call back).</p>
+          <p>Talk to a centre first, then make it a one-use access code. The code is the key: whoever holds it can create the centre's account with any email, once. When you say yes or no to a centre, we email its staff the answer. Roles only show to students after a yes.</p>
         </div>
         <form class="cen-new" novalidate>
           <div class="field-row">
             <div class="field">
-              <label class="field__label" for="cn-email">Their email (optional)</label>
-              <input id="cn-email" name="email" type="email" inputmode="email" autocomplete="off" placeholder="staff@centre.org.sg" />
-              <span class="field__hint">If set, only that account can use the code.</span>
+              <label class="field__label" for="cn-label">Which centre is this for?</label>
+              <input id="cn-label" name="label" maxlength="120" autocomplete="off" placeholder="Seri Taman Community Club" />
+              <span class="field__hint">Only so you remember. They set their own name when they sign up.</span>
             </div>
             <div class="field">
               <label class="field__label" for="cn-days">Good for</label>

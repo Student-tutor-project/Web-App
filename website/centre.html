@@ -80,11 +80,22 @@
 
     <!-- signed out: centre accounts are set up by our team -->
     <section class="view view--gate" data-view="login" hidden>
-      <h1>Log in to your centre dashboard</h1>
-      <p>Use the email you gave our team. If you already have your access code, create an account with that email first, then redeem the code.</p>
+      <h1>Your centre dashboard</h1>
+      <p data-gate-text>New here? Our team gives you an access code once we've spoken. Start with the code: any email works for your account.</p>
+      <form class="cd-codebox" data-codecheck novalidate>
+        <div class="field">
+          <label class="field__label" for="cc-code">Your access code</label>
+          <input id="cc-code" name="code" maxlength="16" placeholder="CTR-ABCD2345" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        </div>
+        <p class="error" role="alert" hidden></p>
+        <p class="cd-ok" data-code-ok hidden>That code works. Now make your account.</p>
+        <div class="view__actions">
+          <button type="submit" class="btn btn--primary" data-code-go>Check my code</button>
+          <button type="button" class="btn btn--primary" data-account="signup" data-role="centre" data-code-signup hidden>Create my account</button>
+        </div>
+      </form>
       <div class="view__actions">
-        <button type="button" class="btn btn--primary" data-account="login" data-role="centre">Log in</button>
-        <button type="button" class="btn btn--quiet" data-account="signup" data-role="centre">Create an account</button>
+        <button type="button" class="btn btn--quiet" data-account="login" data-role="centre">I already have an account</button>
         <a class="btn btn--quiet" href="./centre.html?demo">Try the demo first</a>
       </div>
     </section>
@@ -142,6 +153,14 @@
           <label class="field__label" for="cl-bio">About your centre</label>
           <textarea id="cl-bio" name="description" rows="4" maxlength="600" placeholder="Who you help, what your rooms are like, and the families you already work with."></textarea>
           <span class="field__hint">This shows to volunteers on your role cards. Up to 600 characters.</span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="cl-serves">Children you help</label>
+          <input id="cl-serves" name="serves" maxlength="120" placeholder="Primary 3 to 6 children from families in Ubi" />
+        </div>
+        <div class="field">
+          <label class="field__label" for="cl-looking">What you're looking for</label>
+          <textarea id="cl-looking" name="looking" rows="3" maxlength="400" placeholder="The agenda, and the kind of volunteers you need: for example, patient Sec 3 to JC students for Saturday homework help."></textarea>
         </div>
         <p class="error" role="alert" hidden></p>
         <div class="view__actions">
