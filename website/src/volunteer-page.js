@@ -6,6 +6,7 @@
 // ?demo runs the same page on sample data in memory. Every call goes through `store`.
 import "./style.css";
 import "./centres.css";
+import "./profile.css";
 import { supabase } from "./supabase.js";
 import { initAccount } from "./account.js";
 
@@ -158,7 +159,7 @@ const explain = (e) => {
 // State and rendering
 // ---------------------------------------------------------------------
 const store = DEMO ? demoStore() : supabase ? liveStore() : null;
-let mine = { profile: null, groups: [], applications: [] }, roles = [], hours = [], applying = null, editing = false;
+let mine = { profile: null, groups: [], applications: [] }, roles = [], hours = [], applying = null;
 const num = (n) => String(Math.round(Number(n) * 10) / 10);
 const HOUR_STATUS = {
   logged: ["ui-tag--wait", "Waiting for the centre"],
@@ -195,24 +196,14 @@ function render() {
   $$('[data-sec="groups"], [data-sec="roles"], .vol .lessons').forEach((s) => s.classList.toggle("is-waiting", !ready));
 }
 
-function fillProfileForm() {
-  const f = $(".vol__profile"), p = mine.profile || {};
-  f.first.value = p.first_name || "";
-  f.level.innerHTML = `<option value="">Choose your level</option>` + LEVELS.map((l) => `<option${l === p.level ? " selected" : ""}>${l}</option>`).join("");
-  const years = Array.from({ length: 14 }, (_, i) => YEAR - 13 - i);
-  f.born.innerHTML = `<option value="">Choose a year</option>` + years.map((y) => `<option${y === p.birth_year ? " selected" : ""}>${y}</option>`).join("");
-  $("[data-subjects]").innerHTML = SUBJECTS.map((s) => `<button type="button" class="chip" role="checkbox" aria-checked="${(p.subjects || []).includes(s)}" data-subject="${s}">${s}</button>`).join("");
-  $(".error", f).hidden = true;
-}
-
 function renderProfile() {
-  const p = mine.profile, open = !p || editing;
-  $(".vol__profile").hidden = !open;
-  $(".vol__summary").hidden = open;
-  $("[data-cancel-profile]").hidden = !p;
-  if (open) return;
-  const minor = YEAR - p.birth_year < 18;
-  $(".vol__summary-line").innerHTML = `<strong>${esc(p.first_name)}</strong>, ${esc(p.level)}. Helps with ${esc((p.subjects || []).join(", ") || "any subject")}.${minor ? ' <span class="vol__muted">Centres see that you\'re under 18.</span>' : ""}`;
+  const p = mine.profile;
+  const minor = p && YEAR - p.birth_year < 18;
+  $(".vol__summary-line").innerHTML = p
+    ? `Volunteering as <strong>${esc(p.first_name)}</strong>, ${esc(p.level)}. Helps with ${esc((p.subjects || []).join(", ") || "any subject")}.${minor ? ' <span class="vol__muted">Centres see that you\'re under 18.</span>' : ""}`
+    : "Centres need your first name, level and subjects before you can apply. Add them on your profile, then come back.";
+  $("[data-profile-link]").textContent = p ? "Edit on your profile" : "Add your details";
+  $("[data-profile-link]").className = `btn ${p ? "btn--quiet" : "btn--primary"} btn--small`;
 }
 
 function renderGroups() {
@@ -365,35 +356,11 @@ async function act(fn, done, form) {
   catch (e) { form ? fail(form, e) : toast(explain(e)); }
 }
 
-$(".vol__profile").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const f = e.currentTarget;
-  const p = {
-    first_name: f.first.value.trim(),
-    level: f.level.value,
-    birth_year: Number(f.born.value),
-    subjects: $$("[data-subject][aria-checked=true]").map((c) => c.dataset.subject),
-  };
-  if (!p.first_name) return fail(f, "Add your first name.");
-  if (!p.level) return fail(f, "Choose your level.");
-  if (!p.birth_year) return fail(f, "Choose the year you were born.");
-  if (!p.subjects.length) return fail(f, "Choose at least one subject.");
-  const first = !mine.profile;
-  editing = false;
-  act(() => store.saveProfile(p), first ? "Saved. Now start a group, join one with a code, or apply on your own." : "Saved.", f);
-});
-$("[data-subjects]").addEventListener("click", (e) => {
-  const c = e.target.closest("[data-subject]");
-  if (c) c.setAttribute("aria-checked", String(c.getAttribute("aria-checked") !== "true"));
-});
-$("[data-edit-profile]").addEventListener("click", () => { editing = true; fillProfileForm(); renderProfile(); $("#v-first").focus(); });
-$("[data-cancel-profile]").addEventListener("click", () => { editing = false; renderProfile(); });
-
 $('[data-form="create"]').addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.currentTarget, name = f.name.value.trim();
   $(".error", f).hidden = true;
-  if (!mine.profile) return fail(f, "Save the About you section first.");
+  if (!mine.profile) return fail(f, "Add your volunteer details on your profile first.");
   if (name.length < 2) return fail(f, "Give your group a name, like your class or CCA.");
   let code;
   await act(async () => { code = await store.createGroup(name); f.reset(); }, null, f);
@@ -409,7 +376,7 @@ $('[data-form="join"]').addEventListener("submit", (e) => {
   e.preventDefault();
   const f = e.currentTarget, c = f.code.value.replace(/[^A-Z0-9]/gi, "").toUpperCase();
   $(".error", f).hidden = true;
-  if (!mine.profile) return fail(f, "Save the About you section first.");
+  if (!mine.profile) return fail(f, "Add your volunteer details on your profile first.");
   if (c.length !== 6) return fail(f, "Group codes have 6 letters and numbers, like ABC-234.");
   act(async () => { await store.joinGroup(c); f.reset(); }, "You've joined the group. The lead can now apply for all of you.", f);
 });
@@ -439,7 +406,7 @@ $("[data-roles]").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.apply) {
-    if (!mine.profile) { toast("Save the About you section first."); $("#v-first").focus(); return; }
+    if (!mine.profile) { toast("Add your volunteer details on your profile first."); return; }
     applying = b.dataset.apply; renderRoles();
     $(".vol__apply [role=radio]")?.focus();
   } else if (b.hasAttribute("data-cancel-apply")) { applying = null; renderRoles(); }
@@ -515,14 +482,14 @@ async function showPublicRoles() {
 async function route(user) {
   if (!user && !DEMO) { show("out"); showPublicRoles(); return; }
   show("me");
+  const bp = $(".bar__profile"); if (bp) bp.hidden = user?.user_metadata?.role !== "tutor";
   try { await refresh(); }
   catch (e) { toast(explain(e)); }
-  if (!mine.profile) fillProfileForm();
 }
 
 if (DEMO) {
   $("[data-demo-note]").hidden = false;
-  route(true).then(fillProfileForm);
+  route(true);
 } else if (!supabase) {
   show("out");
   $('[data-view="out"] p').textContent = "Accounts aren't set up on this copy of the site yet, so volunteering is switched off.";

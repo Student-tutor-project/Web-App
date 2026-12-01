@@ -17,6 +17,7 @@ export default defineConfig({
         centres: resolve(import.meta.dirname, "centres.html"),
         centre: resolve(import.meta.dirname, "centre.html"),
         volunteer: resolve(import.meta.dirname, "volunteer.html"),
+        profile: resolve(import.meta.dirname, "profile.html"),
         messages: resolve(import.meta.dirname, "messages.html"),
         guardian: resolve(import.meta.dirname, "guardian.html"),
         reports: resolve(import.meta.dirname, "reports.html"),

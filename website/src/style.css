@@ -435,7 +435,7 @@ textarea::placeholder { color: #6A7A84; }
 .grade { display: inline-flex; align-items: baseline; gap: 6px; min-height: 28px; padding: 4px 10px; border-radius: var(--radius); background: rgba(168,213,242,.10); font-size: 14px; color: var(--text); }
 .grade__mark { color: var(--sun); font-weight: 700; font-variant-numeric: tabular-nums; }
 .grade__exam { color: var(--muted); }
-.bar__admin[hidden], .bar__messages[hidden] { display: none; }
+.bar__admin[hidden], .bar__messages[hidden], .bar__profile[hidden] { display: none; }
 
 /* ---- admin: tutor checks ---- */
 .admin-list { list-style: none; margin: 0; padding: 0; display: grid; border-top: 1px solid var(--line); }
@@ -578,3 +578,8 @@ body.browsing [data-view="parent"] .lessons { display: none; }
 @media (max-width: 400px) {
   .bar .brand span { display: none; }   /* icon only, so Log in, Volunteer and Book a tutor all fit */
 }
+
+/* a small row of photos on the parents' tutor cards */
+.pick__photos { grid-column: 1 / -1; display: flex; gap: 8px; overflow-x: auto; margin-bottom: 4px; }
+.pick__photos img { height: 96px; width: 96px; object-fit: cover; border-radius: 10px; flex: none; }
+.bar__nav a.bar__profile { color: var(--leaf); font-weight: 600; }

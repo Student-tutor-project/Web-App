@@ -69,6 +69,7 @@ function route(u) {
   user = u;
   const who = $(".bar__who");
   $(".bar__messages").hidden = !u;   // chats open from bookings, so only signed-in people need the link
+  $(".bar__profile").hidden = u?.user_metadata?.role !== "tutor";
   if (!u) {
     role = null; who.hidden = true; $(".bar__admin").hidden = true;
     // signed out: parents can still look at tutors and open hours; booking asks them to log in
@@ -249,7 +250,7 @@ const Parent = (() => {
     if (fail && !user) return false;                              // public browsing isn't switched on yet: show the log-in page
     if (fail) { picks.innerHTML = `<p class="picks__empty">${esc(explain(fail))}</p>`; return; }
     tutors = t.data; slots = s.data; bookings = b.data;
-    if (user) await attachResults(tutors);
+    if (user) { await attachResults(tutors); await attachPhotos(tutors); }
     if (tutor) tutor = tutors.find((x) => x.id === tutor.id) || null;
     renderList();
     renderTimes();
@@ -265,6 +266,13 @@ const Parent = (() => {
       .in("tutor_id", list.map((x) => x.id)).not("verified_by_route", "is", null);
     if (error) return;
     for (const x of list) x.results = data.filter((r) => r.tutor_id === x.id).map((r) => ({ subject: r.subject, exam: r.exam, grade: r.grade, route: r.verified_by_route }));
+  }
+  // signed in, the direct read has no photo columns: public_tutors() hands out only the photos tutors chose to show
+  async function attachPhotos(list) {
+    const { data, error } = await supabase.rpc("public_tutors");
+    if (error || !Array.isArray(data)) return;
+    const by = new Map(data.map((x) => [x.id, x.photos || []]));
+    for (const x of list) x.photos = by.get(x.id) || [];
   }
   // an hour tapped before logging in is picked again once they're in
   const PENDING = "st:pending-hour";
@@ -296,6 +304,7 @@ const Parent = (() => {
       const meta = [t.school, t.subjects.join(", "), t.stages.join(" and ")].filter(Boolean).join(", ");
       const when = next ? `Next open: ${fLong.format(new Date(next.starts_at))}, ${hourLabel(new Date(next.starts_at).getHours())}` : "No open hours in the next four weeks";
       return `<button type="button" class="pick" role="radio" aria-checked="${tutor?.id === t.id}" data-tutor="${t.id}">
+        ${(t.photos || []).length ? `<span class="pick__photos">${t.photos.map((u) => `<img src="${esc(u)}" alt="" loading="lazy" />`).join("")}</span>` : ""}
         <span class="pick__name">${esc(t.display_name)}</span><span class="pick__rate">S$${t.rate} an hour</span>
         ${gradeBadges(t)}
         <span class="pick__meta">${esc(meta)}</span>
@@ -408,197 +417,6 @@ const Parent = (() => {
       form.child.value = name;
       if (level) form.level.value = level;
       err.hidden = true;
-    });
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const child = form.child.value.trim(), level = form.level.value;
-      let msg = "";
-      if (!picked) msg = "Choose a lit hour on the timetable first.";
-      else if (!child) msg = "Add your child's name so the tutor knows who to expect.";
-      else if (!level) msg = "Choose your child's level.";
-      if (msg) { err.textContent = msg; err.hidden = false; return; }
-      const btn = $('[type="submit"]', form), label = btn.textContent;
-      btn.disabled = true; btn.textContent = "Booking…";
-      const { error } = await supabase.rpc("book_slot", {
-        p_slot: picked.id, p_child: child, p_subject: form.subject.value, p_level: level, p_note: form.note.value.trim(),
-      });
-      btn.disabled = false; btn.textContent = label;
-      if (error) { err.textContent = explain(error); err.hidden = false; if (/taken/i.test(error.message)) { picked = null; load(); } return; }
-      const d = new Date(picked.starts_at), name = tutor.display_name;
-      picked = null;
-      form.reset();
-      form.hidden = true;
-      await load();
-      const note = document.createElement("p");
-      note.className = "done-note";
-      note.setAttribute("role", "status");
-      note.innerHTML = `<strong>Booked: ${esc(fLong.format(d))}, ${esc(timeRange(d))}, with ${esc(name)}.</strong>The video call link is in Your lessons below.`;
-      $(".done-note", root)?.remove();
-      form.after(note);
-    });
-  }
-
-
-  return { load };
-})();
-
-// =====================================================================
-// Student tutor: profile, then open and close hours
-// =====================================================================
-const Tutor = (() => {
-  const root = $('[data-view="tutor"]');
-  const form = $(".profile", root);
-  const err = $(".error", form), saved = $(".saved", form);
-  const tt = $('[data-tt="tutor"]', root);
-  const ttErr = $(".tt-error", root), ttSaved = $(".tt-saved", root), gate = $(".tt-gate", root);
-  let profile = null, mine = [], bookings = [], busy = new Set(), wired = false;
-
-  // the full profile row comes through a function: parents can only read the public columns
-  const readProfile = async () => {
-    const { data, error } = await supabase.rpc("my_tutor_profile");
-    return { data: data?.[0] || null, error };
-  };
-
-  async function load() {
-    if (!wired) wire();
-    const [p, l, s, b, g] = await Promise.all([
-      readProfile(),
-      supabase.from("tutor_private").select("*").eq("id", user.id).maybeSingle(),
-      supabase.from("slots").select("*").eq("tutor_id", user.id).gt("starts_at", startOfToday().toISOString()).order("starts_at"),
-      supabase.from("bookings").select("*").eq("tutor_id", user.id),
-      supabase.from("guardian_requests").select("token, guardian_name, guardian_contact, agreed_at").eq("tutor_id", user.id).order("created_at", { ascending: false }).limit(1),
-    ]);
-    const fail = p.error || l.error || s.error || b.error;
-    if (fail) { ttErr.textContent = explain(fail); ttErr.hidden = false; return; }
-    profile = p.data; mine = s.data; bookings = b.data; myLink = l.data?.meeting_link || "";
-    request = g.data?.[0] || null;
-    fillForm(profile, l.data);
-    renderTimes();
-    await loadFiles();
-    renderCheck();
-    renderLessons($('[data-lessons="tutor"]'), bookings, "tutor");
-  }
-
-  function fillForm(p, priv) {
-    form.full_name.value = p?.full_name || user.user_metadata?.full_name || "";
-    form.school.value = p?.school || "";
-    form.rate.value = p?.rate ?? 25;
-    form.about.value = p?.about || "";
-    form.meeting_link.value = priv?.meeting_link || "";
-    for (const [key, vals] of [["subjects", p?.subjects || []], ["stages", p?.stages || []]]) {
-      $$(`[data-multi="${key}"] .chip`, form).forEach((c) => c.setAttribute("aria-checked", String(vals.includes(c.dataset.value))));
-    }
-  }
-  const picked = (key) => $$(`[data-multi="${key}"] .chip[aria-checked="true"]`, form).map((c) => c.dataset.value);
-
-  function renderTimes() {
-    renderWeekNav(root);
-    const days = weekDays(), from = days[0].getTime(), to = from + 7 * 864e5;
-    const thisWeek = mine.filter((s) => { const t = new Date(s.starts_at).getTime(); return t >= from && t < to && t > Date.now(); });
-    $(".repeat", root).hidden = !profile || !thisWeek.length || week >= WEEKS_AHEAD - 1;
-    gate.hidden = !!profile;
-    $(".desk", root).classList.toggle("has-profile", !!profile);
-    tt.classList.toggle("is-off", !profile);
-    const byTime = new Map(mine.map((s) => [new Date(s.starts_at).toISOString(), s]));
-    renderTimetable(tt, (at) => {
-      const k = keyOf(at), s = byTime.get(k);
-      const b = s?.booked && bookings.find((x) => x.slot_id === s.id);
-      if (s?.booked) return { state: "booked", label: `booked${b ? ` by ${b.parent_name || "a parent"}` : ""}`, text: "Booked", disabled: true };
-      if (busy.has(k)) return { state: s ? "open is-busy" : "busy", label: "saving", pressed: !!s };
-      return s ? { state: "open", label: "open, tap to close", pressed: true } : { label: "closed, tap to open", pressed: false };
-    });
-  }
-
-  // copy this week's open hours to every later week in the booking window
-  async function repeatWeek(btn) {
-    const days = weekDays(), from = days[0].getTime(), to = from + 7 * 864e5, end = weekEnd().getTime();
-    const have = new Set(mine.map((s) => new Date(s.starts_at).toISOString()));
-    const want = [];
-    for (const s of mine) {
-      const t = new Date(s.starts_at);
-      if (t.getTime() < from || t.getTime() >= to) continue;
-      for (let n = 1; ; n++) {
-        const d = new Date(t); d.setDate(t.getDate() + 7 * n);   // same weekday and clock time
-        if (d.getTime() >= end) break;
-        const k = d.toISOString();
-        if (!have.has(k)) { have.add(k); want.push(k); }
-      }
-    }
-    ttErr.hidden = true; ttSaved.hidden = true;
-    if (!want.length) { ttSaved.textContent = "The later weeks already have these hours open."; ttSaved.hidden = false; return; }
-    btn.disabled = true; btn.textContent = "Opening hours…";
-    // one insert per hour, so an hour that clashes doesn't stop the rest
-    const res = await Promise.all(want.map((k) => supabase.from("slots").insert({ tutor_id: user.id, starts_at: k, minutes: 60 }).select().single()));
-    btn.disabled = false; btn.textContent = "Open the same hours every week";
-    const ok = res.filter((r) => !r.error).map((r) => r.data), bad = res.length - ok.length;
-    mine.push(...ok);
-    ttSaved.textContent = `Opened ${ok.length} more ${ok.length === 1 ? "hour" : "hours"} in the coming weeks.${bad ? ` ${bad} couldn't be opened because they clash with other hours.` : ""}`;
-    ttSaved.hidden = false;
-    renderTimes();
-  }
-  async function toggle(at) {
-    if (!profile || busy.has(at)) return;
-    ttErr.hidden = true;
-    const s = mine.find((x) => new Date(x.starts_at).toISOString() === at);
-    busy.add(at); renderTimes();
-    const { data, error } = s
-      ? await supabase.from("slots").delete().eq("id", s.id).select()
-      : await supabase.from("slots").insert({ tutor_id: user.id, starts_at: at, minutes: 60 }).select().single();
-    busy.delete(at);
-    if (error) { ttErr.textContent = explain(error); ttErr.hidden = false; }
-    else if (s) {
-      if (!data?.length) { ttErr.textContent = "A parent booked that hour a moment ago, so it stays open. It's in Booked lessons below."; ttErr.hidden = false; return load(); }
-      mine = mine.filter((x) => x.id !== s.id);
-    } else mine.push(data);
-    renderTimes();
-  }
-
-  function wire() {
-    wired = true;
-    wireCheck();
-    $$("[data-multi] .chip", form).forEach((c) => c.addEventListener("click", () => {
-      c.setAttribute("aria-checked", String(c.getAttribute("aria-checked") !== "true"));
-      err.hidden = true; saved.hidden = true;
-    }));
-    tt.addEventListener("click", (e) => { const c = e.target.closest(".tt__cell:not(:disabled)"); if (c) { ttSaved.hidden = true; toggle(c.dataset.at); } });
-    $("[data-repeat]", root).addEventListener("click", (e) => repeatWeek(e.currentTarget));
-    $$("[data-week]", root).forEach((b) => b.addEventListener("click", () => { week += Number(b.dataset.week); renderTimes(); }));
-    wireCancel($('[data-lessons="tutor"]'), load);
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      saved.hidden = true;
-      const row = {
-        full_name: form.full_name.value.trim(), school: form.school.value.trim(), about: form.about.value.trim(),
-        subjects: picked("subjects"), stages: picked("stages"), rate: Number(form.rate.value), updated_at: new Date().toISOString(),
-      };
-      const link = form.meeting_link.value.trim();
-      let msg = "";
-      if (!row.full_name) msg = "Add the name parents will see.";
-      else if (!row.subjects.length) msg = "Choose at least one subject you teach.";
-      else if (!row.stages.length) msg = "Choose Primary, Secondary, or both.";
-      else if (!(row.rate >= 10 && row.rate <= 200)) msg = "Set a rate between S$10 and S$200 an hour.";
-      else if (link && !MEET_LINK.test(link)) msg = LINK_HELP;
-      if (msg) { err.textContent = msg; err.hidden = false; return; }
-      err.hidden = true;
-      const btn = $('[type="submit"]', form), label = btn.textContent;
-      btn.disabled = true; btn.textContent = "Saving…";
-      const a = profile
-        ? await supabase.from("tutor_profiles").update(row).eq("id", user.id)
-        : await supabase.from("tutor_profiles").insert({ id: user.id, ...row });
-      const b = a.error ? a : await supabase.from("tutor_private").upsert({ id: user.id, meeting_link: link });
-      const c = a.error || b.error ? {} : await readProfile();
-      btn.disabled = false; btn.textContent = label;
-      if (a.error || b.error || c.error) { err.textContent = explain(a.error || b.error || c.error); err.hidden = false; return; }
-      const first = !profile;
-      profile = c.data;
-      myLink = link;
-      renderCheck();
-      saved.textContent = !link ? "Profile saved. Add your video call link too, so parents can join your lessons."
-        : first ? "Profile saved. Now tap the hours you can teach." : "Profile saved.";
-      saved.hidden = false;
-      renderTimes();
     });
   }
 
@@ -807,7 +625,7 @@ const Tutor = (() => {
     checkErr.hidden = true;
     let msg = "";
     if (!profile) msg = "Save your profile first.";
-    else if (!myLink) msg = "Add your video call link to your profile and save it first.";
+    else if (!myLink) msg = "Add your video call link on your profile page first.";
     else if (verifyLive && (profile.subjects || []).some((s) => !results.find((r) => r.subject === s))) msg = `Add your result for ${(profile.subjects || []).filter((s) => !results.find((r) => r.subject === s)).join(", ")}.`;
     else if ((profile.stages || []).includes("Secondary") && results.some((r) => examById(r.exam)?.primaryOnly && r.verified_by_route !== "opencerts")) msg = "PSLE results only cover primary lessons. Untick Secondary in your profile, or use a secondary school result.";
     else if (!files.length && (!verifyLive || !results.length || results.some((r) => r.verified_by_route !== "opencerts"))) msg = "Upload your latest report card or results slip first.";

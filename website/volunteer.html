@@ -19,6 +19,7 @@
     </a>
     <nav class="bar__nav" aria-label="Main">
       <a href="./">Home</a>
+      <a class="bar__profile" href="./profile.html" hidden>Profile</a>
       <span class="bar__who" hidden></span>
       <button type="button" class="bar__login" data-account="login">Log in</button>
     </nav>
@@ -99,45 +100,10 @@
       <p class="demo-note" data-demo-note hidden>This is a demo with sample people and roles. Nothing you do here is saved.</p>
       <p class="cd-toast vol__toast" role="status" aria-live="polite" hidden></p>
 
-      <!-- 1. About you -->
-      <section class="vol__sec" aria-labelledby="v-me-h" data-sec="profile">
-        <div class="vol__sec-head">
-          <h2 id="v-me-h">About you</h2>
-          <p>Centres see your first name, level and subjects. They never see your email, school or surname.</p>
-        </div>
-        <div class="vol__summary" hidden>
-          <p class="vol__summary-line"></p>
-          <button type="button" class="btn btn--quiet btn--small" data-edit-profile>Edit</button>
-        </div>
-        <form class="vol__profile" novalidate>
-          <div class="field-row">
-            <div class="field">
-              <label class="field__label" for="v-first">First name</label>
-              <input id="v-first" name="first" autocomplete="given-name" maxlength="40" />
-            </div>
-            <div class="field">
-              <label class="field__label" for="v-level">Level</label>
-              <select id="v-level" name="level"></select>
-            </div>
-          </div>
-          <div class="field-row">
-            <div class="field">
-              <label class="field__label" for="v-born">Year you were born</label>
-              <select id="v-born" name="born"></select>
-              <span class="field__hint">Some roles are for older volunteers. Centres only see whether you're under 18.</span>
-            </div>
-            <div></div>
-          </div>
-          <div class="field">
-            <span class="field__label" id="v-subj-l">Subjects you could help with</span>
-            <div class="chips" role="group" aria-labelledby="v-subj-l" data-subjects></div>
-          </div>
-          <p class="error" role="alert" hidden></p>
-          <div class="view__actions">
-            <button type="submit" class="btn btn--primary">Save</button>
-            <button type="button" class="btn btn--quiet" data-cancel-profile hidden>Cancel</button>
-          </div>
-        </form>
+      <!-- 1. Your details live on the profile page -->
+      <section class="vol__sec vol__who" data-sec="profile" aria-label="Your volunteer details">
+        <p class="vol__summary-line"></p>
+        <a class="btn btn--quiet btn--small" href="./profile.html#volunteering" data-profile-link>Add your details</a>
       </section>
 
       <!-- 2. Groups -->

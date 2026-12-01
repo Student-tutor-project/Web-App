@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Tutor: your profile</title>
+  <meta name="description" content="Student tutors add photos, subjects and a short bio to their profile." />
+  <meta name="theme-color" content="#141C22" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141C22'/%3E%3Cpath d='M8 21 Q16 7 24 17' fill='none' stroke='%23A8D5F2' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='21' r='3.6' fill='%23A8D5F2'/%3E%3Ccircle cx='24' cy='20' r='3.2' fill='none' stroke='%23A8D5F2' stroke-width='2'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body class="app" data-account-stay>
+  <header class="bar bar--solid">
+    <a class="brand" href="./" aria-label="Student Tutor, home">
+      <svg class="brand__mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M7 20 Q20 2 33 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="7" cy="20" r="4.5" fill="currentColor"/><circle cx="33" cy="19" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
+      <span>Student Tutor</span>
+    </a>
+    <nav class="bar__nav" aria-label="Main">
+      <a href="./">Home</a>
+      <a href="./book.html">Teaching hours</a>
+      <a href="./volunteer.html">Volunteer</a>
+      <span class="bar__who" hidden></span>
+      <button type="button" class="bar__login" data-account="login">Log in</button>
+    </nav>
+  </header>
+
+  <dialog class="account" id="account" aria-labelledby="account-h">
+    <form class="account__form" novalidate>
+      <div class="account__head">
+        <h2 id="account-h">Log in</h2>
+        <button type="button" class="account__close" data-close aria-label="Close">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="account__tabs" role="tablist" aria-label="Account">
+        <button type="button" role="tab" aria-selected="true" data-mode="login">Log in</button>
+        <button type="button" role="tab" aria-selected="false" data-mode="signup">Sign up</button>
+      </div>
+      <div class="field" data-only="signup">
+        <span class="field__label" id="role-l">I am a</span>
+        <div class="chips" role="radiogroup" aria-labelledby="role-l" data-name="role">
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="parent">Parent</button>
+          <button type="button" class="chip" role="radio" aria-checked="true" data-value="tutor">Student</button>
+        </div>
+      </div>
+      <div class="field" data-only="signup">
+        <label class="field__label" for="acc-name">Your name</label>
+        <input id="acc-name" name="name" autocomplete="name" />
+      </div>
+      <div class="field">
+        <label class="field__label" for="acc-email">Email</label>
+        <input id="acc-email" name="email" type="email" inputmode="email" autocomplete="email" />
+      </div>
+      <div class="field">
+        <label class="field__label" for="acc-pass">Password</label>
+        <input id="acc-pass" name="password" type="password" autocomplete="current-password" />
+        <span class="field__hint" data-only="signup">At least 8 characters.</span>
+      </div>
+      <p class="error" role="alert" hidden></p>
+      <button type="submit" class="btn btn--primary account__submit">Log in</button>
+      <p class="account__switch"></p>
+    </form>
+    <div class="account__done" hidden tabindex="-1">
+      <h2 class="account__done-h">You're logged in</h2>
+      <p class="account__done-text"></p>
+      <div class="account__done-actions">
+        <button type="button" class="btn btn--primary" data-goto-book>Continue</button>
+        <button type="button" class="btn btn--quiet" data-close>Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <main class="app__main prof" id="main">
+    <p class="view__wait" data-view="wait" aria-live="polite">Loading…</p>
+
+    <section class="view view--gate" data-view="out" hidden>
+      <h1>Your profile</h1>
+      <p>Log in to add your photos, subjects and a short bio.</p>
+      <div class="view__actions">
+        <button type="button" class="btn btn--primary" data-account="login">Log in</button>
+        <button type="button" class="btn btn--quiet" data-account="signup" data-role="tutor">Create an account</button>
+      </div>
+    </section>
+
+    <section class="view" data-view="me" hidden>
+      <div class="view__head">
+        <h1>Your profile</h1>
+        <p data-lead></p>
+      </div>
+      <p class="demo-note" data-demo-note hidden>This is a demo. Nothing you do here is saved.</p>
+
+      <form class="prof__form" data-form="tutor" novalidate hidden>
+        <section class="prof__sec" aria-labelledby="pf-photo-h">
+          <h2 id="pf-photo-h">Photos</h2>
+          <p class="prof__hint">Up to 4. A clear photo of your face, or you at a desk, works best. JPEG, PNG or WebP, up to 5 MB each.</p>
+          <ul class="prof__photos" data-photos></ul>
+          <label class="btn btn--quiet btn--small file-btn" data-add-photo>
+            Add a photo
+            <input type="file" class="file-btn__input" accept="image/jpeg,image/png,image/webp" multiple />
+          </label>
+          <label class="prof__check">
+            <input type="checkbox" name="photo_public" />
+            <span>Show my photos to parents. Leave this off and only you and our team see them.</span>
+          </label>
+          <p class="prof__note" data-minor-note hidden>You're under 18, so parents never see your photos, whatever this says. That keeps you safer.</p>
+        </section>
+
+        <section class="prof__sec" aria-labelledby="pf-teach-h">
+          <h2 id="pf-teach-h">What you teach</h2>
+          <div class="field">
+            <label class="field__label" for="pf-name">Name shown to parents</label>
+            <input id="pf-name" name="full_name" autocomplete="name" maxlength="80" />
+            <span class="field__hint">If you're under 18, parents see only your first name.</span>
+          </div>
+          <div class="field">
+            <label class="field__label" for="pf-school">School and year</label>
+            <input id="pf-school" name="school" maxlength="80" placeholder="JC2, or University, Year 1" />
+          </div>
+          <div class="field">
+            <span class="field__label" id="pf-subj-l">Subjects you teach</span>
+            <div class="chips" role="group" aria-labelledby="pf-subj-l" data-multi="subjects">
+              <button type="button" class="chip" role="checkbox" aria-checked="false" data-value="Maths">Maths</button>
+              <button type="button" class="chip" role="checkbox" aria-checked="false" data-value="Science">Science</button>
+              <button type="button" class="chip" role="checkbox" aria-checked="false" data-value="English">English</button>
+              <button type="button" class="chip" role="checkbox" aria-checked="false" data-value="Chinese">Chinese</button>
+            </div>
+          </div>
+          <div class="field">
+            <span class="field__label" id="pf-stage-l">Levels you teach</span>
+            <div class="chips" role="group" aria-labelledby="pf-stage-l" data-multi="stages">
+              <button type="button" class="chip" role="checkbox" aria-checked="false" data-value="Primary">Primary</button>
+              <button type="button" class="chip" role="checkbox" aria-checked="false" data-value="Secondary">Secondary</button>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field__label" for="pf-rate">Rate, in S$ an hour</label>
+            <input id="pf-rate" name="rate" type="number" inputmode="numeric" min="10" max="200" step="1" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="pf-about">About you <span class="field__opt">(optional)</span></label>
+            <textarea id="pf-about" name="about" rows="3" maxlength="280" placeholder="Your results in these subjects, and how you like to teach"></textarea>
+          </div>
+          <div class="field">
+            <label class="field__label" for="pf-link">Video call link, Google Meet or Zoom</label>
+            <input id="pf-link" name="meeting_link" type="url" inputmode="url" autocomplete="off" placeholder="https://meet.google.com/abc-defg-hij" />
+            <span class="field__hint">One link you can reuse for every lesson. Only parents who have booked you see it.</span>
+          </div>
+          <p class="error" role="alert" hidden></p>
+          <p class="saved" role="status" hidden></p>
+          <div class="view__actions">
+            <button type="submit" class="btn btn--primary">Save profile</button>
+            <a class="btn btn--quiet" href="./book.html" data-next hidden>Set your teaching hours</a>
+          </div>
+        </section>
+      </form>
+
+      <form class="prof__form" data-form="volunteer" id="volunteering" novalidate>
+        <section class="prof__sec" aria-labelledby="pf-vol-h">
+          <h2 id="pf-vol-h">Volunteering details</h2>
+          <p class="prof__hint">Only if you volunteer at a community centre. Centres see your first name, level and subjects. They never see your email, school or surname.</p>
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="pv-first">First name</label>
+              <input id="pv-first" name="first" autocomplete="given-name" maxlength="40" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="pv-level">Level</label>
+              <select id="pv-level" name="level"></select>
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="pv-born">Year you were born</label>
+              <select id="pv-born" name="born"></select>
+              <span class="field__hint">Some roles are for older volunteers. Centres only see whether you're under 18.</span>
+            </div>
+            <div></div>
+          </div>
+          <div class="field">
+            <span class="field__label" id="pv-subj-l">Subjects you could help with</span>
+            <div class="chips" role="group" aria-labelledby="pv-subj-l" data-subjects></div>
+          </div>
+          <p class="error" role="alert" hidden></p>
+          <p class="saved" role="status" hidden></p>
+          <div class="view__actions">
+            <button type="submit" class="btn btn--primary">Save volunteering details</button>
+            <a class="btn btn--quiet" href="./volunteer.html">Back to volunteering</a>
+          </div>
+        </section>
+      </form>
+    </section>
+  </main>
+
+  <footer class="app__foot">
+    <a href="./safety.html">Safety, privacy and terms</a>
+    <a href="./guidelines.html">Safety guidelines</a>
+    <a href="mailto:hello@studenttutor.example?subject=Report%20a%20problem">Report a problem</a>
+  </footer>
+
+  <script type="module" src="/src/profile-page.js"></script>
+</body>
+</html>

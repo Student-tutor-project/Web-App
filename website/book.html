@@ -20,6 +20,7 @@
     <nav class="bar__nav" aria-label="Main">
       <a href="./">Home</a>
       <a class="bar__messages" href="./messages.html" hidden>Messages</a>
+      <a class="bar__profile" href="./profile.html" hidden>Profile</a>
       <a class="bar__admin" href="./admin.html" hidden>Tutor checks</a>
       <span class="bar__who" hidden></span>
       <button type="button" class="bar__login" data-account="login">Log in</button>
@@ -246,51 +247,11 @@
       </section>
 
       <div class="desk">
-        <form class="profile" novalidate>
+        <div class="profile profile--card">
           <h2 class="find__h">Your profile</h2>
-          <p class="profile__hint">Parents see this before they book.</p>
-          <div class="field">
-            <label class="field__label" for="t-name">Name shown to parents</label>
-            <input id="t-name" name="full_name" autocomplete="name" maxlength="80" />
-            <span class="field__hint">If you're under 18, parents see only your first name.</span>
-          </div>
-          <div class="field">
-            <label class="field__label" for="t-school">School and year</label>
-            <input id="t-school" name="school" maxlength="80" placeholder="JC2, or University, Year 1" />
-          </div>
-          <div class="field">
-            <span class="field__label" id="t-subj-l">Subjects you teach</span>
-            <div class="chips" role="group" aria-labelledby="t-subj-l" data-multi="subjects">
-              <button type="button" class="chip" role="checkbox" aria-checked="false" data-value="Maths">Maths</button>
-              <button type="button" class="chip" role="checkbox" aria-checked="false" data-value="Science">Science</button>
-              <button type="button" class="chip" role="checkbox" aria-checked="false" data-value="English">English</button>
-              <button type="button" class="chip" role="checkbox" aria-checked="false" data-value="Chinese">Chinese</button>
-            </div>
-          </div>
-          <div class="field">
-            <span class="field__label" id="t-stage-l">Levels you teach</span>
-            <div class="chips" role="group" aria-labelledby="t-stage-l" data-multi="stages">
-              <button type="button" class="chip" role="checkbox" aria-checked="false" data-value="Primary">Primary</button>
-              <button type="button" class="chip" role="checkbox" aria-checked="false" data-value="Secondary">Secondary</button>
-            </div>
-          </div>
-          <div class="field">
-            <label class="field__label" for="t-rate">Rate, in S$ an hour</label>
-            <input id="t-rate" name="rate" type="number" inputmode="numeric" min="10" max="200" step="1" />
-          </div>
-          <div class="field">
-            <label class="field__label" for="t-link">Video call link, Google Meet or Zoom</label>
-            <input id="t-link" name="meeting_link" type="url" inputmode="url" autocomplete="off" placeholder="https://meet.google.com/abc-defg-hij" />
-            <span class="field__hint">Make one link you can reuse for every lesson. Google Meet: on meet.google.com choose New meeting, then Create a meeting for later. Zoom: copy your Personal Meeting Room link from your Zoom profile. Only parents who have booked you see it.</span>
-          </div>
-          <div class="field">
-            <label class="field__label" for="t-about">About you <span class="field__opt">(optional)</span></label>
-            <textarea id="t-about" name="about" rows="3" maxlength="280" placeholder="Your results in these subjects, and how you like to teach"></textarea>
-          </div>
-          <p class="error" role="alert" hidden></p>
-          <p class="saved" role="status" hidden></p>
-          <button type="submit" class="btn btn--primary">Save profile</button>
-        </form>
+          <p class="profile__hint" data-profile-line>Parents see your photos, subjects and bio before they book.</p>
+          <a class="btn btn--primary" href="./profile.html" data-profile-link>Set up your profile</a>
+        </div>
 
         <div class="desk__times">
           <div class="tt-head">
@@ -300,7 +261,7 @@
               <button type="button" class="btn btn--quiet btn--small" data-week="1" aria-label="Later week">Later</button>
             </div>
           </div>
-          <p class="tt-gate" hidden>Save your profile first, then tap the hours you can teach.</p>
+          <p class="tt-gate" hidden><a href="./profile.html">Set up your profile</a> first, then tap the hours you can teach.</p>
           <div class="tt" data-tt="tutor" aria-labelledby="t-tt-h"></div>
           <p class="tt-key"><span class="tt-key__lit" aria-hidden="true"></span> Open for booking <span class="tt-key__booked" aria-hidden="true"></span> Booked</p>
           <div class="repeat" hidden>
