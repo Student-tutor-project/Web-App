@@ -271,6 +271,7 @@ function renderRoles() {
       <p class="ui-role__what">${esc(r.what)}</p>
       ${r.serves ? `<p class="vol__serves">${esc(r.serves)}</p>` : ""}
       ${r.about ? `<p class="vol__muted vol__role-bio">${esc(r.about)}</p>` : ""}
+      ${r.looking_for ? `<p class="vol__muted vol__role-bio"><strong>Looking for:</strong> ${esc(r.looking_for)}</p>` : ""}
       <dl class="ui-role__facts">
         <div><dt>When</dt><dd>${esc(r.day)}, ${span(r.start_time, r.end_time)}</dd></div>
         <div><dt>Starts</dt><dd>${fDate.format(new Date(r.starts_on))}</dd></div>
@@ -489,6 +490,7 @@ function publicCard(r) {
       <h3 class="ui-role__title">${esc(r.title)}</h3>
       <p class="ui-role__what">${esc(r.what)}</p>
       ${r.serves ? `<p class="vol__serves">${esc(r.serves)}</p>` : ""}
+      ${r.looking_for ? `<p class="vol__muted vol__role-bio"><strong>Looking for:</strong> ${esc(r.looking_for)}</p>` : ""}
       <dl class="ui-role__facts">
         <div><dt>When</dt><dd>${esc(r.day)}, ${span(r.start_time, r.end_time)}</dd></div>
         <div><dt>Starts</dt><dd>${fDate.format(new Date(r.starts_on))}</dd></div>

@@ -410,3 +410,8 @@
 
 .vol__public { margin-top: 40px; display: grid; gap: 14px; }
 .vol__public h2 { margin: 0; }
+.cen-photo { width: 100%; max-width: 280px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); }
+.cd-codebox { display: grid; gap: 10px; max-width: 420px; margin-top: 18px; }
+.cd-codebox .field { margin: 0; }
+.cd-ok { color: var(--leaf); font-weight: 600; margin: 0; }
+.cd-codebox [hidden] { display: none !important; }

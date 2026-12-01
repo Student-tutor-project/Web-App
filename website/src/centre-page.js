@@ -57,6 +57,7 @@ function demoStore() {
     uploadImage: async (file) => URL.createObjectURL(file),
     setRoleImage: async (id, url) => { const r = db.roles.find((x) => x.id === id); if (r) r.image = url; },
     claim: async () => { throw new Error("The demo can't use a real code. Ask our team for one, then sign in to claim it."); },
+    checkCode: async () => { throw new Error("The demo can't check a real code."); },
     setRoleStatus: async (id, status) => { db.roles.find((r) => r.id === id).status = status; },
     decide: async (id, status) => { db.applications.find((a) => a.id === id).status = status; },
     setChildren: async (sessionId, n) => { db.sessions.find((s) => s.id === sessionId).children = n; },
@@ -97,14 +98,19 @@ function liveStore() {
         p_registration: p.registration, p_description: p.description,
         p_contact: p.contact, p_phone: p.phone,
       });
-      await call("save_centre_extras", { p_serves: p.serves });   // 20261201000000_centre_access.sql
+      await call("save_centre_extras", { p_serves: p.serves, p_looking: p.lookingFor });   // 20261201120000_centre_flow.sql
     },
     setCover: (url) => call("set_centre_cover", { p_url: url }),
-    claim: (f) => call("claim_centre_invite", {
-      p_code: f.code, p_name: f.name, p_kind: f.kind, p_contact: f.contact,
-      p_phone: f.phone, p_address: f.address, p_area: f.area,
-      p_registration: f.registration, p_description: f.description,
-    }),
+    claim: async (f) => {
+      const id = await call("claim_centre_invite", {
+        p_code: f.code, p_name: f.name, p_kind: f.kind, p_contact: f.contact,
+        p_phone: f.phone, p_address: f.address, p_area: f.area,
+        p_registration: f.registration, p_description: f.description,
+      });
+      if (f.serves || f.looking) await call("save_centre_extras", { p_serves: f.serves, p_looking: f.looking });
+      return id;
+    },
+    checkCode: async (code) => !!(await call("check_centre_code", { p_code: code })),
     uploadImage: async (file) => {
       const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
       const path = `${db.centre.id}/${crypto.randomUUID()}.${ext}`;
@@ -125,7 +131,7 @@ function fromDashboard(d) {
     centre: {
       id: org.id, kind: org.kind,
       name: org.name || "", type: KIND[org.kind] || "Community organisation",
-      description: org.description || "", area: org.area || "", serves: org.serves || "", cover: org.cover_url || "",
+      description: org.description || "", area: org.area || "", serves: org.serves || "", cover: org.cover_url || "", lookingFor: org.looking_for || "", note: org.decision_note || "",
       address: org.address || "", registration: org.registration || "",
       contact: org.contact || "", phone: org.phone || "",
       status: org.status, verifiedAt: org.verified_at, conductAt: org.verified_at,
@@ -512,6 +518,11 @@ function renderCentre() {
         <span class="field__hint">One line on the age group and who they are. It sits above your bio on every role card.</span>
       </div>
       <div class="field">
+        <label class="field__label" for="cp-looking">What you're looking for</label>
+        <textarea id="cp-looking" name="looking" rows="4" maxlength="400" placeholder="The agenda, and the kind of volunteers you need.">${esc(c.lookingFor || "")}</textarea>
+        <span class="field__hint">What a session looks like and who would fit. Volunteers read this before they apply.</span>
+      </div>
+      <div class="field">
         <label class="field__label" for="cp-cover">Photo of your centre</label>
         <input id="cp-cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp" />
         <div class="cd-cover" data-cover-preview${c.cover ? "" : " hidden"}>${c.cover ? `<img alt="Your centre photo" src="${esc(c.cover)}" /><button type="button" class="link-btn" data-cover-clear>Remove photo</button>` : ""}</div>
@@ -536,7 +547,7 @@ $('[data-panel="centre"]').addEventListener("submit", async (e) => {
     name: f.name.value.trim(), kind: f.kind.value, area: f.area.value.trim(),
     address: f.address.value.trim(), registration: f.registration.value.trim(),
     contact: f.contact.value.trim(), phone: f.phone.value.trim(),
-    description: f.description.value.trim(), serves: f.serves.value.trim(),
+    description: f.description.value.trim(), serves: f.serves.value.trim(), lookingFor: f.looking.value.trim(),
   };
   if (profile.name.length < 2) { err.textContent = "Add your centre's name."; err.hidden = false; return; }
   const file = f.cover.files?.[0] || null;
@@ -706,7 +717,7 @@ function fillHead() {
   $("[data-centre-type]").textContent = db.centre.type;
   const tag = $("[data-centre-status]");
   const s = db.centre.status || "pending";
-  tag.textContent = s === "verified" ? "Checked by Student Tutor" : s === "suspended" ? "Paused by Student Tutor" : "Waiting for our check";
+  tag.textContent = s === "verified" ? "Approved by Student Tutor" : s === "suspended" ? "Paused by Student Tutor" : s === "declined" ? "Not approved yet" : "Waiting for our answer";
   tag.className = `ui-tag ${s === "verified" ? "ui-tag--done" : "ui-tag--wait"}`;
   const who = $("[data-who]");
   who.textContent = (db.centre.contact || "").split(",")[0];
@@ -718,6 +729,7 @@ $(".claim__form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.currentTarget, err = $(".error", f);
   const data = {
+    serves: f.serves.value.trim(), looking: f.looking.value.trim(),
     code: f.code.value.trim(), name: f.name.value.trim(), kind: f.kind.value,
     contact: f.contact.value.trim(), phone: f.phone.value.trim(),
     address: f.address.value.trim(), area: f.area.value.trim(),
@@ -730,6 +742,7 @@ $(".claim__form").addEventListener("submit", async (e) => {
   btn.disabled = true; btn.textContent = "Setting up…";
   try {
     await store.claim(data);
+    keep("");
     await store.load();
     openDesk();
     toast("Your centre is ready. Post your first role when you like.");
@@ -751,16 +764,38 @@ function openDesk() {
 
 // A link from our team looks like centre.html?code=CTR-ABCD2345. Read the code, then take it out of the
 // address bar so it doesn't linger in history or get copied on by accident.
+// The code is kept in this browser until it is used, so it survives the email-confirmation step.
+const keep = (c) => { try { c ? localStorage.setItem("st_centre_code", c) : localStorage.removeItem("st_centre_code"); } catch { /* private mode */ } };
+const kept = () => { try { return localStorage.getItem("st_centre_code") || ""; } catch { return ""; } };
 const LINK_CODE = (() => {
   const c = new URLSearchParams(location.search).get("code");
   if (!c) return "";
   history.replaceState(null, "", location.pathname + location.hash);
   return c.trim().slice(0, 16);
 })();
-if (LINK_CODE) {
-  $("#cl-code").value = LINK_CODE;
-  const g = $('[data-view="login"] p');
-  if (g) g.textContent = "Your access code is ready. Log in with the email you gave our team, or create an account with it, and the code will be waiting for you.";
+const codeForm = $("[data-codecheck]");
+function codeAccepted(code) {
+  keep(code);
+  $("#cl-code").value = code;
+  $("#cc-code").value = code;
+  $("[data-code-ok]").hidden = false;
+  $("[data-code-signup]").hidden = false;
+  $("[data-code-go]").hidden = true;
+}
+codeForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const err = $(".error", codeForm), code = $("#cc-code").value.trim();
+  err.hidden = true;
+  if (!code) { err.textContent = "Type the access code our team gave you."; err.hidden = false; return; }
+  try {
+    if (await store.checkCode(code)) codeAccepted(code);
+    else { err.textContent = "That code isn't valid. Check it, or ask us for a new one."; err.hidden = false; }
+  } catch (ex) { err.textContent = DEMO || !store ? "Codes can only be checked on the live site." : "We couldn't check that just now. Try again."; err.hidden = false; }
+});
+if (LINK_CODE || kept()) {
+  const c = LINK_CODE || kept();
+  $("#cc-code").value = c; $("#cl-code").value = c;
+  if (!DEMO) store?.checkCode?.(c).then((ok) => { if (ok) codeAccepted(c); else keep(""); }).catch(() => {});
 }
 
 async function start() {
