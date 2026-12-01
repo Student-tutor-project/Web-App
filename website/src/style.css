@@ -578,3 +578,25 @@ body.browsing [data-view="parent"] .lessons { display: none; }
 @media (max-width: 400px) {
   .bar .brand span { display: none; }   /* icon only, so Log in, Volunteer and Book a tutor all fit */
 }
+
+/* a small row of photos on the parents' tutor cards */
+.pick__photos { grid-column: 1 / -1; display: flex; gap: 8px; overflow-x: auto; margin-bottom: 4px; }
+.pick__photos img { height: 96px; width: 96px; object-fit: cover; border-radius: 10px; flex: none; }
+.bar__nav a.bar__profile { color: var(--leaf); font-weight: 600; }
+
+/* Top bar by account: signed out, parent, or student tutor (body.signed-in and body.is-tutor are set in account.js) */
+body:not(.signed-in) .nav-in, body.signed-in .nav-out { display: none !important; }
+body:not(.is-tutor) .nav-tutor, body.is-tutor .nav-notutor { display: none !important; }
+.bar__nav .bar__who { display: none; }
+@media (max-width: 768px) {
+  body.signed-in .bar__nav a:not(.btn):not([hidden]) { display: inline; font-size: 14px; }
+  body.is-tutor .bar__nav a.nav-tutor { display: inline; }
+}
+@media (max-width: 440px) {
+  body.signed-in .bar__nav { gap: 9px; }
+  body.signed-in .bar__nav a:not(.btn), body.signed-in .bar__login { font-size: 12.5px; }
+}
+body.signed-in .bar__nav a, body.signed-in .bar__login { white-space: nowrap; }
+@media (max-width: 440px) { .nav-long { display: none; } body.signed-in .bar { padding: 0 12px; gap: 10px; } }
+
+body.signed-in:not(.is-tutor) .nav-vol { display: none !important; }

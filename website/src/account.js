@@ -34,6 +34,7 @@ export function initAccount({ lenis } = {}) {
     loginBtn.textContent = u ? "Log out" : "Log in";
     loginBtn.dataset.account = u ? "logout" : "login";
     document.body.classList.toggle("signed-in", !!u);
+    document.body.classList.toggle("is-tutor", u?.user_metadata?.role === "tutor");
   }
   supabase?.auth.getSession().then(({ data }) => setUser(data.session?.user || null));
   supabase?.auth.onAuthStateChange((event, session) => {
