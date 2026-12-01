@@ -11,7 +11,7 @@ export function demoData() {
       name: "Seri Taman Community Club",
       type: "Community club",
       area: "Taman Jurong",
-      description: "A neighbourhood club in Taman Jurong running homework support for Primary 3 to 6 children whose families cannot afford tuition. Our staff stay in the room for every session, and the children come from families we already work with.",
+      serves: "Primary 3 to 6 children from families nearby", description: "A neighbourhood club in Taman Jurong running homework support for Primary 3 to 6 children whose families cannot afford tuition. Our staff stay in the room for every session, and the children come from families we already work with.",
       address: "10 Taman Road, Singapore 000000",
       registration: "Sample UEN T00CC0000A",
       contact: "Nurul Hassan, Programme executive",

@@ -39,7 +39,14 @@
 
     <section class="view" data-view="admin" hidden aria-labelledby="admin-h">
       <div class="view__head">
-        <h1 id="admin-h">Tutor checks</h1>
+        <h1 id="admin-h">Team desk</h1>
+        <div class="chips" role="tablist" aria-label="Desk">
+          <button type="button" class="chip" role="tab" aria-selected="true" data-desk="tutors">Tutor checks</button>
+          <button type="button" class="chip" role="tab" aria-selected="false" data-desk="centres">Community centres</button>
+        </div>
+      </div>
+      <div data-pane="tutors">
+      <div class="view__head">
         <p>Open each report card and compare it with the grade the tutor gives for each subject. Grades marked Verified by SEAB are already proven. The AI check points out things to look at, but you decide. Approving deletes the report card.</p>
       </div>
       <div class="field">
@@ -52,6 +59,33 @@
         </div>
       </div>
       <ul class="admin-list" aria-live="polite"></ul>
+      </div>
+
+      <div data-pane="centres" hidden>
+        <div class="view__head">
+          <p>Talk to a centre first, then make it a one-use access code. Give them the link: it opens their sign-in with the code filled in. A centre's roles only show to students once you mark it checked (UEN, official email, a call back).</p>
+        </div>
+        <form class="cen-new" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="cn-email">Their email (optional)</label>
+              <input id="cn-email" name="email" type="email" inputmode="email" autocomplete="off" placeholder="staff@centre.org.sg" />
+              <span class="field__hint">If set, only that account can use the code.</span>
+            </div>
+            <div class="field">
+              <label class="field__label" for="cn-days">Good for</label>
+              <select id="cn-days" name="days"><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option></select>
+            </div>
+          </div>
+          <p class="error" role="alert" hidden></p>
+          <div class="view__actions"><button type="submit" class="btn btn--primary">Make an access code</button></div>
+        </form>
+        <div class="cen-made" data-made hidden></div>
+        <h2 class="cen-h">Centres</h2>
+        <ul class="admin-list" data-centres aria-live="polite"></ul>
+        <h2 class="cen-h">Codes made so far</h2>
+        <ul class="admin-list" data-invites aria-live="polite"></ul>
+      </div>
     </section>
   </main>
 

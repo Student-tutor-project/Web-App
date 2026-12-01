@@ -21,6 +21,14 @@ const LEVELS = ["Secondary 1", "Secondary 2", "Secondary 3", "Secondary 4", "Sec
 const YEAR = new Date().getFullYear();
 const clock = (t) => { const [h, m] = String(t).split(":").map(Number); return `${h % 12 || 12}${m ? `.${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "am" : "pm"}`; };
 const span = (a, b) => { const [x, y] = [clock(a), clock(b)]; return x.slice(-2) === y.slice(-2) ? `${x.slice(0, -3)} to ${y}` : `${x} to ${y}`; };
+const PRIMARY_SEC = ["Primary 1", "Primary 2", "Primary 3", "Primary 4", "Primary 5", "Primary 6", "Secondary 1", "Secondary 2", "Secondary 3", "Secondary 4"];
+const levelsLine = (ls) => {
+  const l = PRIMARY_SEC.filter((x) => (ls || []).includes(x));
+  if (!l.length) return "Any level";
+  if (l.length === 1) return l[0];
+  const [a, b] = [l[0], l[l.length - 1]];
+  return a.split(" ")[0] === b.split(" ")[0] ? `${a} to ${b.split(" ")[1]}` : `${a} to ${b}`;
+};
 const fmtCode = (c) => String(c || "").replace(/^(...)(...)$/, "$1-$2");
 const STATUS = {
   waiting: ["ui-tag--wait", "Waiting for the centre"],
@@ -256,16 +264,18 @@ function renderRoles() {
     const isOpen = applying === r.id;
     return `
     <article class="ui-role vol__role" data-role-id="${r.id}">
-      ${r.photo ? `<img class="ui-role__photo" src="${esc(r.photo)}" alt="" loading="lazy" />` : ""}
+      ${r.photo || r.centre_cover ? `<img class="ui-role__photo" src="${esc(r.photo || r.centre_cover)}" alt="" loading="lazy" />` : ""}
       <div class="ui-role__top"><span class="ui-role__where">${esc(r.centre)}${r.area ? `, ${esc(r.area)}` : ""}</span>
         <span class="ui-tag ${left ? "ui-tag--open" : "ui-tag--wait"}">${left ? `${plural(left, "place")} left` : "Full"}</span></div>
       <h3 class="ui-role__title">${esc(r.title)}</h3>
       <p class="ui-role__what">${esc(r.what)}</p>
+      ${r.serves ? `<p class="vol__serves">${esc(r.serves)}</p>` : ""}
       ${r.about ? `<p class="vol__muted vol__role-bio">${esc(r.about)}</p>` : ""}
       <dl class="ui-role__facts">
         <div><dt>When</dt><dd>${esc(r.day)}, ${span(r.start_time, r.end_time)}</dd></div>
         <div><dt>Starts</dt><dd>${fDate.format(new Date(r.starts_on))}</dd></div>
         <div><dt>Where</dt><dd>${r.mode === "online" ? "Online, on the centre's call" : "At the centre"}</dd></div>
+        <div><dt>Children</dt><dd>${esc(levelsLine(r.levels))}</dd></div>
         <div><dt>Subjects</dt><dd>${esc((r.subjects || []).join(", "))}</dd></div>
       </dl>
       <div class="ui-role__foot">

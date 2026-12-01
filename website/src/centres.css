@@ -382,3 +382,28 @@
 @media (max-width: 720px) {
   .claim__form { gap: 14px; }
 }
+
+/* ---- admin: community centres desk ---- */
+.cen-new { display: grid; gap: 14px; max-width: 640px; margin: 8px 0 20px; }
+.cen-h { font-size: 20px; margin: 32px 0 10px; }
+.cen-made { max-width: 640px; border: 1px solid var(--leaf); border-radius: 4px; padding: 16px 18px; display: grid; gap: 10px; margin: 0 0 8px; }
+.cen-made__lead { font-weight: 600; margin: 0; }
+.cen-made__code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 26px; letter-spacing: .08em; margin: 0; color: var(--leaf); user-select: all; }
+.cen-made__link { margin: 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; user-select: all; }
+.cen-row { display: grid; gap: 8px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.cen-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.cen-head h3 { margin: 0; font-size: 20px; }
+.cen-meta { margin: 0; color: var(--muted); font-size: 14px; }
+.cen-facts { margin: 4px 0 0; display: grid; gap: 6px; }
+.cen-facts div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 12px; font-size: 15px; }
+.cen-facts dt { color: var(--muted); font-size: 14px; }
+.cen-facts dd { margin: 0; overflow-wrap: anywhere; }
+.cen-bio { margin: 4px 0 0; max-width: 62ch; }
+.cen-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+@media (max-width: 560px) { .cen-facts div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+/* centre bio extras */
+.cd-cover { display: grid; gap: 8px; justify-items: start; margin-top: 8px; }
+.cd-cover img { width: 100%; max-width: 360px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); }
+.vol__serves { margin: 6px 0 0; font-weight: 600; color: var(--leaf); font-size: 14px; }
+.cd-profile > .field { margin-top: 18px; }

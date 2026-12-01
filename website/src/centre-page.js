@@ -53,6 +53,7 @@ function demoStore() {
       return role.id;
     },
     saveProfile: async (p) => { Object.assign(db.centre, p, { type: KIND[p.kind] }); },
+    setCover: async (url) => { db.centre.cover = url; },
     uploadImage: async (file) => URL.createObjectURL(file),
     setRoleImage: async (id, url) => { const r = db.roles.find((x) => x.id === id); if (r) r.image = url; },
     claim: async () => { throw new Error("The demo can't use a real code. Ask our team for one, then sign in to claim it."); },
@@ -90,11 +91,15 @@ function liveStore() {
       return call("centre_set_children", { p_role: role, p_date: date, p_children: n });
     },
     setHours: (ids, status) => call("centre_decide_hours", { p_ids: ids, p_status: status }),
-    saveProfile: (p) => call("save_centre_profile", {
-      p_name: p.name, p_kind: p.kind, p_address: p.address, p_area: p.area,
-      p_registration: p.registration, p_description: p.description,
-      p_contact: p.contact, p_phone: p.phone,
-    }),
+    saveProfile: async (p) => {
+      await call("save_centre_profile", {
+        p_name: p.name, p_kind: p.kind, p_address: p.address, p_area: p.area,
+        p_registration: p.registration, p_description: p.description,
+        p_contact: p.contact, p_phone: p.phone,
+      });
+      await call("save_centre_extras", { p_serves: p.serves });   // 20261201000000_centre_access.sql
+    },
+    setCover: (url) => call("set_centre_cover", { p_url: url }),
     claim: (f) => call("claim_centre_invite", {
       p_code: f.code, p_name: f.name, p_kind: f.kind, p_contact: f.contact,
       p_phone: f.phone, p_address: f.address, p_area: f.area,
@@ -120,7 +125,7 @@ function fromDashboard(d) {
     centre: {
       id: org.id, kind: org.kind,
       name: org.name || "", type: KIND[org.kind] || "Community organisation",
-      description: org.description || "", area: org.area || "",
+      description: org.description || "", area: org.area || "", serves: org.serves || "", cover: org.cover_url || "",
       address: org.address || "", registration: org.registration || "",
       contact: org.contact || "", phone: org.phone || "",
       status: org.status, verifiedAt: org.verified_at, conductAt: org.verified_at,
@@ -501,6 +506,17 @@ function renderCentre() {
         <textarea id="cp-bio" name="description" rows="5" maxlength="600">${esc(c.description || "")}</textarea>
         <span class="field__hint">Volunteers see this on your role cards: who you help, the room, and how a session usually runs.</span>
       </div>
+      <div class="field">
+        <label class="field__label" for="cp-serves">Children you help</label>
+        <input id="cp-serves" name="serves" maxlength="120" placeholder="Primary 3 to 6 children from families in Ubi" value="${esc(c.serves || "")}" />
+        <span class="field__hint">One line on the age group and who they are. It sits above your bio on every role card.</span>
+      </div>
+      <div class="field">
+        <label class="field__label" for="cp-cover">Photo of your centre</label>
+        <input id="cp-cover" name="cover" type="file" accept="image/jpeg,image/png,image/webp" />
+        <div class="cd-cover" data-cover-preview${c.cover ? "" : " hidden"}>${c.cover ? `<img alt="Your centre photo" src="${esc(c.cover)}" /><button type="button" class="link-btn" data-cover-clear>Remove photo</button>` : ""}</div>
+        <span class="field__hint">A room or a doorway, not the children. JPEG, PNG or WebP, up to 5 MB. Don't include faces of children.</span>
+      </div>
       <p class="error" role="alert" hidden></p>
       <div class="view__actions"><button type="submit" class="btn btn--primary">Save centre details</button></div>
     </form>
@@ -520,15 +536,37 @@ $('[data-panel="centre"]').addEventListener("submit", async (e) => {
     name: f.name.value.trim(), kind: f.kind.value, area: f.area.value.trim(),
     address: f.address.value.trim(), registration: f.registration.value.trim(),
     contact: f.contact.value.trim(), phone: f.phone.value.trim(),
-    description: f.description.value.trim(),
+    description: f.description.value.trim(), serves: f.serves.value.trim(),
   };
   if (profile.name.length < 2) { err.textContent = "Add your centre's name."; err.hidden = false; return; }
+  const file = f.cover.files?.[0] || null;
+  if (file && !/^image\/(jpeg|png|webp)$/.test(file.type)) { err.textContent = "Use a JPEG, PNG or WebP picture."; err.hidden = false; return; }
+  if (file && file.size > 5 * 1024 * 1024) { err.textContent = "That picture is over 5 MB. Use a smaller one."; err.hidden = false; return; }
   err.hidden = true;
-  try { await store.saveProfile(profile); }
+  try {
+    await store.saveProfile(profile);
+    if (file) { const url = await store.uploadImage(file); await store.setCover(url); profile.cover = url; }
+    else if (f.dataset.coverCleared) { await store.setCover(""); profile.cover = ""; }
+  }
   catch (ex) { err.textContent = ex?.message || "We couldn't save that. Try again."; err.hidden = false; return; }
   db.centre = { ...db.centre, ...profile, type: KIND[profile.kind] };
   fillHead();
   toast("Saved. Volunteers see this on your role cards.");
+});
+
+$('[data-panel="centre"]').addEventListener("click", (e) => {
+  if (!e.target.closest("[data-cover-clear]")) return;
+  const f = e.target.closest(".cd-profile");
+  f.dataset.coverCleared = "1"; f.cover.value = "";
+  const box = $("[data-cover-preview]", f); box.hidden = true; box.innerHTML = "";
+});
+$('[data-panel="centre"]').addEventListener("change", (e) => {
+  if (e.target.name !== "cover") return;
+  const f = e.target.closest(".cd-profile"), file = e.target.files?.[0];
+  const box = $("[data-cover-preview]", f);
+  if (!file) return;
+  delete f.dataset.coverCleared;
+  box.hidden = false; box.innerHTML = `<img alt="Your centre photo" src="${URL.createObjectURL(file)}" />`;
 });
 
 // ---------------------------------------------------------------------
@@ -709,6 +747,20 @@ function openDesk() {
   show("desk");
   const want = location.hash.slice(1);
   setTab(["roles", "apps", "hours", "centre"].includes(want) ? want : "roles");
+}
+
+// A link from our team looks like centre.html?code=CTR-ABCD2345. Read the code, then take it out of the
+// address bar so it doesn't linger in history or get copied on by accident.
+const LINK_CODE = (() => {
+  const c = new URLSearchParams(location.search).get("code");
+  if (!c) return "";
+  history.replaceState(null, "", location.pathname + location.hash);
+  return c.trim().slice(0, 16);
+})();
+if (LINK_CODE) {
+  $("#cl-code").value = LINK_CODE;
+  const g = $('[data-view="login"] p');
+  if (g) g.textContent = "Your access code is ready. Log in with the email you gave our team, or create an account with it, and the code will be waiting for you.";
 }
 
 async function start() {
