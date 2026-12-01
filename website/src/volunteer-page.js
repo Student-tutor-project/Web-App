@@ -482,7 +482,6 @@ async function showPublicRoles() {
 async function route(user) {
   if (!user && !DEMO) { show("out"); showPublicRoles(); return; }
   show("me");
-  const bp = $(".bar__profile"); if (bp) bp.hidden = user?.user_metadata?.role !== "tutor";
   try { await refresh(); }
   catch (e) { toast(explain(e)); }
 }
