@@ -1,5 +1,5 @@
 // Tutor checks: the Student Tutor team reviews each tutor's report card and approves or rejects them.
-// Only accounts listed in the admins table get past is_admin(); the database enforces it too.
+// Access = password + TOTP code + a row in admins. The database enforces it (is_admin() needs aal2); this page is only the sign-in UI.
 import "./style.css";
 import "./centres.css";
 import { supabase } from "./supabase.js";
@@ -20,15 +20,81 @@ const EMPTY = {
   draft: "Every tutor who signed up has sent their profile.",
 };
 
+// Sign in is its own step here, separate from the public booking login. Two factors: password, then a TOTP code.
+// is_admin() on the server needs the aal2 session this produces, so nothing below works without it.
+const IDLE_MS = 15 * 60 * 1000;
+let idleTimer;
+const armIdle = () => { clearTimeout(idleTimer); idleTimer = setTimeout(signOut, IDLE_MS); };
+async function signOut() { clearTimeout(idleTimer); await supabase?.auth.signOut(); location.reload(); }
+const msg = (form, t) => { $("[data-msg]", form).textContent = t; };
+
 async function start() {
-  if (!supabase) return show("out");
+  if (!supabase) return show("login");
+  $$("[data-signout]").forEach((b) => b.addEventListener("click", signOut));
   const { data: { session } } = await supabase.auth.getSession();
-  if (!session) return show("out");
-  const { data: ok } = await supabase.rpc("is_admin");
-  if (!ok) return show("denied");
+  if (!session) return show("login");
+  await afterPassword();
+}
+
+async function afterPassword() {
+  const { data: onTeam } = await supabase.rpc("is_admin_account");
+  if (!onTeam) return show("denied");
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.currentLevel === "aal2") return enter();
+  const { data: f } = await supabase.auth.mfa.listFactors();
+  const factor = f?.totp?.[0]; // totp holds verified factors only
+  const form = $(".adm-mfa");
+  const enroll = $("[data-enroll]");
+  if (factor) {
+    enroll.hidden = true;
+    form.dataset.factor = factor.id;
+  } else {
+    // first sign in: enrol an authenticator. Clear any half-finished attempt first.
+    const { data: all } = await supabase.auth.mfa.listFactors();
+    for (const x of all?.all || []) if (x.status === "unverified") await supabase.auth.mfa.unenroll({ factorId: x.id });
+    const { data, error } = await supabase.auth.mfa.enroll({ factorType: "totp", friendlyName: "Student Tutor team " + Date.now() });
+    if (error) { msg(form, "Could not start setup. Try again."); }
+    else {
+      form.dataset.factor = data.id;
+      $("[data-qr]").src = data.totp.qr_code;
+      $("[data-secret]").textContent = data.totp.secret;
+      enroll.hidden = false;
+    }
+  }
+  show("mfa");
+}
+
+async function enter() {
   show("admin");
+  $("#adm-out").hidden = false;
+  ["click", "keydown"].forEach((e) => document.addEventListener(e, armIdle, { passive: true }));
+  armIdle();
+  supabase.rpc("admin_log", { p_action: "signin" });
   await load();
 }
+
+$(".adm-login").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  msg(f, "");
+  const { error } = await supabase.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
+  f.password.value = "";
+  if (error) return msg(f, "That did not work. Check your details and try again.");
+  await afterPassword();
+});
+
+$(".adm-mfa").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  msg(f, "");
+  const factorId = f.dataset.factor;
+  const { data: ch, error: ce } = await supabase.auth.mfa.challenge({ factorId });
+  if (ce) return msg(f, "Could not check the code. Try again in a minute.");
+  const { error } = await supabase.auth.mfa.verify({ factorId, challengeId: ch.id, code: f.code.value.trim() });
+  f.code.value = "";
+  if (error) return msg(f, "That code is wrong or expired. Try the next one.");
+  await enter();
+});
 
 async function load() {
   const [{ data, error }, r, c, g] = await Promise.all([

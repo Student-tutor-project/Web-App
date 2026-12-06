@@ -28,7 +28,7 @@ npm run preview    # check the built site over HTTP (never open dist/index.html 
 | `public/img/hero.jpg` | The poster, a render of the room's first frame: shows instantly, and stays if 3D can't run |
 | `inspect.html` | Dev-only model review page (not part of the build) |
 | `book.html`, `src/book-page.js` | Parents browse tutors (signed out too), book and cancel; tutors fill in their profile, grades per subject, open hours and guardian consent |
-| `admin.html`, `src/admin-page.js` | The team's tutor checks (only accounts listed in `admins`) |
+| `admin.html`, `src/admin-page.js` | The team's tutor checks (admins only, password + authenticator code; see `../supabase/ADMIN-AUTH.md`) |
 | `consent.html`, `src/consent-page.js` | The private link a guardian opens to agree for a tutor aged 13 to 17 |
 | `volunteer.html`, `src/volunteer-page.js` | Student volunteers keep a profile, form VIA groups, apply to centre roles, and log the hours the centre then confirms |
 | `centres.html`, `centre.html` | The founding centres pitch, and the centre dashboard: centre login with a single-use access code, roles (with a photo), applications, head counts, VIA hours and the impact summary. Live for centre staff once `20261130120000_centre_dashboard.sql` is run; `?demo` runs it on sample data |
