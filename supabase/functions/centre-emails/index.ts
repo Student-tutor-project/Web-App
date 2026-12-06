@@ -1,7 +1,7 @@
 // Emails a centre's staff when the Student Tutor team says yes or no to it.
 // Called by the notify_centre_decision trigger (supabase/migrations/20261201120000_centre_flow.sql),
-// with a shared secret in the x-webhook-secret header. Sends through the same provider file as booking emails.
-import { sendMail } from "../booking-emails/send.ts";
+// with a shared secret in the x-webhook-secret header. Sends through send.ts (Resend).
+import { sendMail } from "./send.ts";
 
 const SECRET = Deno.env.get("CENTRE_EMAILS_SECRET") ?? "";
 const SITE = (Deno.env.get("SITE_URL") ?? "").replace(/\/$/, "");

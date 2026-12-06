@@ -1,5 +1,6 @@
 // Log in / Sign up panel, backed by Supabase Auth (email and password).
-// Sign-up stores the name and role (parent, tutor, or centre on centre.html) in the user's metadata.
+// Sign-up stores the name and role in the user's metadata. Student volunteers keep the label "tutor"
+// (the original role name, so older accounts still work); centre staff sign up on centre.html as "centre".
 // The role is only a label for messages: centre access comes from org_members, never from metadata.
 import { supabase } from "./supabase.js";
 
@@ -26,7 +27,9 @@ export function initAccount({ lenis } = {}) {
   const err = dlg.querySelector(".error");
   const pass = dlg.querySelector("#acc-pass");
   const loginBtn = document.querySelector(".bar__login");
-  let mode = "login", role = "parent", opener = null, user = null;
+  const roleChips = dlg.querySelectorAll("[data-name=role] .chip");
+  const DEFAULT_ROLE = roleChips[0]?.dataset.value || "tutor";   // only centre.html has role chips
+  let mode = "login", role = DEFAULT_ROLE, opener = null, user = null;
 
   // ---- signed-in state: the bar offers Log out, and the bar buttons skip sign-up ----
   function setUser(u) {
@@ -34,7 +37,7 @@ export function initAccount({ lenis } = {}) {
     loginBtn.textContent = u ? "Log out" : "Log in";
     loginBtn.dataset.account = u ? "logout" : "login";
     document.body.classList.toggle("signed-in", !!u);
-    document.body.classList.toggle("is-tutor", u?.user_metadata?.role === "tutor");
+    document.body.classList.toggle("is-tutor", u?.user_metadata?.role !== "centre" && !!u);   // is-tutor = a student volunteer
   }
   supabase?.auth.getSession().then(({ data }) => setUser(data.session?.user || null));
   supabase?.auth.onAuthStateChange((event, session) => {
@@ -61,7 +64,7 @@ export function initAccount({ lenis } = {}) {
       : 'New to Student Tutor? <button type="button" data-mode="signup">Create an account</button><br><button type="button" data-forgot>Forgot your password?</button>';
     err.hidden = true;
   }
-  // "Forgot your password?": email a reset link that comes back to the booking page
+  // "Forgot your password?": email a reset link that comes back to the site
   async function sendReset(link) {
     const email = form.email.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -72,7 +75,7 @@ export function initAccount({ lenis } = {}) {
     }
     if (!supabase) return;
     link.disabled = true;
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: new URL("./book.html", location.href).href });
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: new URL(document.body.hasAttribute("data-account-stay") ? location.pathname : "./volunteer.html", location.href).href });
     link.disabled = false;
     if (error) { err.textContent = explain(error); err.hidden = false; return; }
     showDone("Check your email", `If there's an account for ${email}, we've sent it a link. Open it to choose a new password.`, null);
@@ -87,7 +90,7 @@ export function initAccount({ lenis } = {}) {
     form.hidden = false;
     done.hidden = true;
     setMode(m);
-    setRole(from?.dataset.role || "parent");  // Book a tutor and the child's chair start as Parent, Teach with us and the tutor's chair as Student tutor
+    setRole(from?.dataset.role || DEFAULT_ROLE);
     lenis?.stop();
     dlg.showModal();
     dlg.querySelector(mode === "signup" ? "#acc-name" : mode === "reset" ? "#acc-pass" : "#acc-email").focus();
@@ -95,39 +98,40 @@ export function initAccount({ lenis } = {}) {
   function close() { dlg.close(); }
   dlg.addEventListener("close", () => { lenis?.start(); opener?.focus?.(); });
 
-  // the booking page: parents book there, student tutors set their hours there
-  // pages with their own signed-in view (the volunteer page) set data-account-stay on <body>
-  const stay = !!document.querySelector('[data-view="parent"]') || document.body.hasAttribute("data-account-stay");
-  const goBook = () => { if (!stay) location.href = "./book.html"; };
+  // after signing in or up, volunteers go on to the volunteer page; pages with their own
+  // signed-in view (volunteer, profile, centre) set data-account-stay on <body>
+  const stay = document.body.hasAttribute("data-account-stay");
+  const goNext = () => { if (!stay) location.href = "./volunteer.html"; };
 
-  function showDone(heading, text, isParent) {
+  function showDone(heading, text, waiting) {
     form.hidden = true;
     done.hidden = false;
     done.querySelector(".account__done-h").textContent = heading;
     done.querySelector(".account__done-text").textContent = text;
     const go = done.querySelector("[data-goto-book]");
-    go.hidden = isParent === null;                             // still waiting on the email link
-    go.textContent = document.body.hasAttribute("data-account-stay") ? "Continue" : isParent ? "Book a lesson" : "Set your teaching hours";
+    go.hidden = waiting === null;                              // still waiting on the email link
+    go.textContent = stay ? "Continue" : "Find a volunteering role";
     done.focus();
   }
 
   document.querySelectorAll("[data-account]").forEach((b) => b.addEventListener("click", async () => {
     const what = b.dataset.account;
     if (what === "logout") { await supabase?.auth.signOut(); return; }
-    if (user && what === "signup") return goBook();             // already signed in: go straight to booking
+    if (user && what === "signup") return goNext();             // already signed in: go straight to the volunteer page
     // a seat in the 3D room: let the camera glide to it before the panel opens
     const glide = b.dataset.choice && document.body.classList.contains("stage-ready") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (glide) setTimeout(() => open(what, b), 800);
-    else open(what, b);
+    const go = b.dataset.href ? () => { location.href = b.dataset.href; } : () => open(what, b);   // the centre's chair opens the centres page
+    if (glide) setTimeout(go, 800);
+    else go();
   }));
 
   dlg.addEventListener("click", (e) => {
     if (e.target === dlg) return close();                       // click on the backdrop
     if (e.target.closest("[data-close]")) return close();
-    if (e.target.closest("[data-goto-book]")) {                  // on to the booking page
+    if (e.target.closest("[data-goto-book]")) {                  // on to the volunteer page
       opener = null;
       close();
-      goBook();
+      goNext();
       return;
     }
     const fg = e.target.closest("[data-forgot]");
@@ -159,8 +163,7 @@ export function initAccount({ lenis } = {}) {
         const { error } = await supabase.auth.updateUser({ password: pw });
         if (error) throw error;
         form.reset();
-        const isParent = user?.user_metadata?.role !== "tutor";
-        showDone("Password changed", "You're logged in with your new password.", isParent);
+        showDone("Password changed", "You're logged in with your new password.", true);
       } else if (mode === "signup") {
         const { data, error } = await supabase.auth.signUp({
           email, password: pw,
@@ -173,9 +176,7 @@ export function initAccount({ lenis } = {}) {
         if (data.session) {
           showDone(`Welcome, ${name}`, role === "centre"
             ? "Your account is ready. Next, type in the access code our team gave your centre."
-            : role === "tutor"
-            ? "Your account is ready. Next, fill in your profile and open the hours you can teach."
-            : "Your account is ready. Book a first lesson whenever you like.", role !== "tutor");
+            : "Your account is ready. Next, add your volunteering details, then apply for a role.", true);
         } else {
           showDone("Check your email", `We sent a link to ${email}. Open it to confirm your account, then log in.`, null);
         }
@@ -187,9 +188,7 @@ export function initAccount({ lenis } = {}) {
         const first = (meta.full_name || "").split(" ")[0];
         showDone(first ? `Welcome back, ${first}` : "You're logged in", meta.role === "centre"
           ? "You're logged in. Your centre dashboard is on this page."
-          : meta.role === "tutor"
-          ? "You're logged in. Your teaching hours and booked lessons are on the booking page."
-          : "You're logged in. Book a first lesson whenever you like.", meta.role !== "tutor");
+          : "You're logged in. Open roles and your applications are on the volunteer page.", true);
       }
     } catch (ex) {
       err.textContent = explain(ex);

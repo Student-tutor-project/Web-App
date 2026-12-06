@@ -12,7 +12,7 @@ const show = (name) => $$("[data-view]").forEach((v) => { v.hidden = v.dataset.v
 const fWhen = new Intl.DateTimeFormat("en-SG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 const REASON = { unsafe: "Feels unsafe", contact: "Asking to talk off the app", rude: "Rude or bullying", spam: "Spam", other: "Something else",
   auto_contact: "Kept trying to share contact details" };
-const TRACK = { lesson: "Lesson chat", via_group: "VIA group chat", via_volunteer: "VIA chat" };
+const TRACK = { lesson: "Old lesson chat", via_group: "VIA group chat", via_volunteer: "VIA chat" };
 const EMPTY = { open: "Nothing waiting. Every report has been reviewed.", actioned: "No reports acted on yet.", dismissed: "No reports dismissed yet." };
 const list = $(".rep-list");
 let filter = "open", rows = [];
@@ -52,7 +52,7 @@ function card(r) {
     </div>
     <div class="review__decide">
       <label class="field__label" for="out-${r.id}">What you did</label>
-      <textarea id="out-${r.id}" rows="3" placeholder="For example: warned the parent, removed the tutor, told the guardian">${esc(r.outcome || "")}</textarea>
+      <textarea id="out-${r.id}" rows="3" placeholder="For example: warned the volunteer, told the centre, told the guardian">${esc(r.outcome || "")}</textarea>
       <div class="review__acts">
         ${r.status === "open"
           ? `<button type="button" class="btn btn--primary btn--small" data-act="actioned">Acted on it</button>

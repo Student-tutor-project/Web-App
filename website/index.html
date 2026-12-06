@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Student Tutor: tuition from students who just sat the same exams</title>
-  <meta name="description" content="Primary and secondary tuition in Singapore from S$20 an hour, taught by older students who sat the same papers not long ago. Every tutor's grades are checked by a person, and there is no agency fee." />
+  <title>Student Tutor: volunteer to teach children who need a hand</title>
+  <meta name="description" content="A free site for Singapore students to volunteer as tutors at community centres. Pick a role, apply alone or with your class, and have the centre confirm your VIA hours." />
   <meta name="theme-color" content="#141C22" />
   <meta property="og:title" content="Student Tutor" />
-  <meta property="og:description" content="Learn it from someone who just did. Student tutors, grades checked by a person, from S$20 an hour." />
+  <meta property="og:description" content="Volunteer to tutor children at a community centre near you. Free, with VIA hours confirmed by the centre." />
   <meta property="og:image" content="./img/hero.jpg" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141C22'/%3E%3Cpath d='M8 21 Q16 7 24 17' fill='none' stroke='%23A8D5F2' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='21' r='3.6' fill='%23A8D5F2'/%3E%3Ccircle cx='24' cy='20' r='3.2' fill='none' stroke='%23A8D5F2' stroke-width='2'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -32,12 +32,10 @@
     <nav class="bar__nav" aria-label="Main">
       <a class="nav-notutor" href="#trust">Safety</a>
       <a class="nav-tutor" href="./guidelines.html">Safety<span class="nav-long"> guidelines</span></a>
-      <a class="nav-in bar__lessons" href="./book.html">Your lessons</a>
       <a class="nav-vol bar__volunteer" href="./volunteer.html">Volunteer</a>
       <a class="nav-tutor bar__profile" href="./profile.html">Profile</a>
-      <button type="button" class="btn btn--primary btn--small nav-out" data-account="signup" data-role="tutor">Teach with us</button>
-      <button type="button" class="btn btn--primary btn--small nav-out" data-account="signup" data-role="parent">Book a tutor</button>
-      <button type="button" class="btn btn--quiet btn--small nav-out" data-account="signup">Sign up</button>
+      <a class="nav-out bar__centres" href="./centres.html">For centres</a>
+      <button type="button" class="btn btn--primary btn--small nav-out" data-account="signup" data-role="tutor">Sign up to volunteer</button>
       <button type="button" class="bar__login" data-account="login">Log in</button>
     </nav>
   </header>
@@ -55,13 +53,6 @@
         <button type="button" role="tab" aria-selected="false" data-mode="signup">Sign up</button>
       </div>
 
-      <div class="field" data-only="signup">
-        <span class="field__label" id="role-l">I am a</span>
-        <div class="chips" role="radiogroup" aria-labelledby="role-l" data-name="role">
-          <button type="button" class="chip" role="radio" aria-checked="true" data-value="parent">Parent</button>
-          <button type="button" class="chip" role="radio" aria-checked="false" data-value="tutor">Student tutor</button>
-        </div>
-      </div>
       <div class="field" data-only="signup">
         <label class="field__label" for="acc-name">Your name</label>
         <input id="acc-name" name="name" autocomplete="name" />
@@ -84,7 +75,7 @@
       <h2 class="account__done-h">You're logged in</h2>
       <p class="account__done-text"></p>
       <div class="account__done-actions">
-        <button type="button" class="btn btn--primary" data-goto-book>Book a first lesson</button>
+        <button type="button" class="btn btn--primary" data-goto-book>Find a volunteering role</button>
         <button type="button" class="btn btn--quiet" data-close>Close</button>
       </div>
     </div>
@@ -93,18 +84,18 @@
   <main id="page">
     <section id="story" aria-label="What Student Tutor is">
       <div class="beat beat--right beat--hero" id="top">
-        <h1>Learn it from someone who <span class="hl">just did.</span></h1>
-        <p>Primary and secondary tuition in Singapore from S$20 an hour, taught by students who sat the same papers not long ago.</p>
+        <h1>Help a child with their homework. <span class="hl">Earn your VIA hours.</span></h1>
+        <p>Student Tutor is a free site for Singapore students to volunteer as tutors at community centres, alone or with your class.</p>
         <p class="beat__hint">Pick a seat in the room to sign up, or tap the laptop to log in.</p>
         <div class="beat__actions">
-          <a class="btn btn--primary" href="./book.html">Book a tutor</a>
+          <a class="btn btn--primary" href="./volunteer.html">See open roles</a>
         </div>
         <div class="seats" role="group" aria-label="Take a seat">
           <button type="button" class="sign" data-choice="tutor" data-account="signup" data-role="tutor">
-            <span class="sign__card"><span class="sign__title">Tutor's chair</span><span class="sign__sub">Join as a student tutor</span></span>
+            <span class="sign__card"><span class="sign__title">Volunteer's chair</span><span class="sign__sub">Sign up as a student</span></span>
           </button>
-          <button type="button" class="sign" data-choice="student" data-account="signup" data-role="parent">
-            <span class="sign__card"><span class="sign__title">Your child's chair</span><span class="sign__sub">Sign up as a parent</span></span>
+          <button type="button" class="sign" data-choice="student" data-account="link" data-href="./centres.html">
+            <span class="sign__card"><span class="sign__title">Centre's chair</span><span class="sign__sub">For community centres</span></span>
           </button>
           <button type="button" class="sign" data-choice="laptop" data-account="login">
             <span class="sign__card"><span class="sign__title">Laptop</span><span class="sign__sub">Log in</span></span>
@@ -112,100 +103,100 @@
         </div>
       </div>
       <div class="beat beat--right">
-        <h2>Someone on our team checks every tutor.</h2>
-        <p>We read each tutor's report card against the grades on their profile. Tutors under 18 also need a parent's signed consent before they can teach.</p>
+        <h2>Centres post the roles. You pick one.</h2>
+        <p>Homework clubs, reading buddies and exam-prep sessions, run by community centres across Singapore. Filter by subject, level and where you can travel.</p>
       </div>
       <div class="beat beat--right">
-        <h2>They sat these papers a year or two ago.</h2>
-        <p>So they still remember which PSLE or O-Level topics catch people out, and what finally made it click.</p>
+        <h2>Go alone, or bring your class.</h2>
+        <p>Start a group for your CCA or form class and the others join with a code. The centre sees one application and answers all of you together.</p>
       </div>
       <div class="beat beat--right">
-        <h2>You see the rate before you book.</h2>
-        <p>Each tutor sets their own hourly rate and shows it on their profile. We don't add an agency fee.</p>
+        <h2>The centre confirms your hours.</h2>
+        <p>Log the hours you worked. The centre confirms them, so they count towards VIA. Nobody pays anyone, and nobody pays us.</p>
       </div>
       <div class="beat beat--right">
-        <h2>Pick a subject, a tutor and a time.</h2>
-        <p>That's the whole booking. You can cancel later from Your lessons.</p>
+        <h2>Free for everyone.</h2>
+        <p>No fees for students, centres or families. Student Tutor only connects volunteers with centres that already know which children need help.</p>
         <div class="beat__actions">
-          <a class="btn btn--primary" href="./book.html">Book a tutor</a>
+          <a class="btn btn--primary" href="./volunteer.html">See open roles</a>
         </div>
       </div>
     </section>
 
     <section class="impact" aria-labelledby="impact-h">
-      <h2 id="impact-h">What a lesson costs</h2>
+      <h2 id="impact-h">What it costs</h2>
       <dl class="impact__rates">
-        <div><dt>Primary school</dt><dd><span class="impact__num">S$20</span> an hour and up</dd></div>
-        <div><dt>Secondary school</dt><dd><span class="impact__num">S$30</span> an hour and up</dd></div>
-        <div><dt>Agency fee</dt><dd><span class="impact__num">S$0</span> on every lesson, always</dd></div>
+        <div><dt>Students</dt><dd><span class="impact__num">S$0</span> to sign up and apply</dd></div>
+        <div><dt>Community centres</dt><dd><span class="impact__num">S$0</span> to post roles</dd></div>
+        <div><dt>Families</dt><dd><span class="impact__num">S$0</span> for every session</dd></div>
       </dl>
-      <p class="impact__note">These are starting rates. Each tutor sets their own, and you'll see it before you book.</p>
+      <p class="impact__note">Student Tutor isn't a tuition agency. Nobody is paid and there are no lesson bookings.</p>
     </section>
 
     <section id="trust" class="trust" aria-labelledby="trust-h">
-      <h2 id="trust-h">How we keep lessons safe</h2>
+      <h2 id="trust-h">How we keep volunteering safe</h2>
       <ul class="trust__list">
-        <li><h3>Grades checked by a person</h3><p>Someone on our team reads each tutor's report card before their profile goes live.</p></li>
-        <li><h3>Consent for tutors under 18</h3><p>If a tutor is under 18, one of their parents signs off before the first lesson.</p></li>
-        <li><h3>First names only for under-18s</h3><p>Parents see only the first name of a tutor under 18, never their full name or contact details.</p></li>
-        <li><h3>Every booking on record</h3><p>You book and cancel lessons on Student Tutor, so there's a record of who taught your child and when.</p></li>
-        <li><h3>Online, on a link you can see</h3><p>Lessons run on the tutor's Google Meet or Zoom link, which shows on your booking once it's confirmed.</p></li>
-        <li><h3>A report button on every lesson</h3><p>If something feels wrong, tap Report on the lesson and it comes straight to us.</p></li>
+        <li><h3>Centres are checked by our team</h3><p>A centre gets a one-use access code from us after we've spoken to it. Students see its roles only after we say yes.</p></li>
+        <li><h3>Consent for under-18s</h3><p>A centre can't accept a student under 18 until it confirms it holds a consent form signed by a parent.</p></li>
+        <li><h3>Centres see first names only</h3><p>Centres see your first name, level and subjects. Never your email, school or surname.</p></li>
+        <li><h3>Sessions happen at the centre</h3><p>In its rooms, with its staff around. Student Tutor doesn't store any child's name or family details.</p></li>
+        <li><h3>Chats always include centre staff</h3><p>When a centre accepts you, a chat opens with all of its staff in it. No phone numbers, links or private messages.</p></li>
+        <li><h3>A report button on every chat</h3><p>If something feels wrong, tap Report this chat and it comes straight to our team.</p></li>
       </ul>
     </section>
 
     <section id="tutors" class="tutors-for" aria-labelledby="tutors-h">
       <div class="tutors-for__head">
         <h2 id="tutors-h">Teach what you <span class="hl">just learned.</span></h2>
-        <p>For upper-secondary, JC and university students with strong grades in the subjects they teach.</p>
-        <a class="btn btn--primary" href="mailto:hello@studenttutor.example?subject=Tutor%20application">Apply to teach</a>
+        <p>For secondary, JC, polytechnic, ITE and university students aged 13 and up. Some roles set a higher minimum age.</p>
+        <button type="button" class="btn btn--primary" data-account="signup" data-role="tutor">Sign up to volunteer</button>
       </div>
       <ul class="tutors-for__list">
-        <li><strong>You keep all of your rate.</strong> No agency cut from your first month, no fee to apply, no free trial lesson you have to give. You choose your hours, your subjects and your rate.</li>
-        <li><strong>A profile that shows your grades.</strong> Parents see your checked results before they book.</li>
-        <li><strong>VIA hours on the free track.</strong> Teach families who can't afford tuition and count the hours for school.</li>
+        <li><strong>Make a profile once.</strong> Your first name, level and subjects. Centres see only that, plus whether you're under 18.</li>
+        <li><strong>Apply in one tap.</strong> Pick a role, add a short note if you like, and track every application in one place.</li>
+        <li><strong>VIA hours that count.</strong> The centre confirms each session you log, so you have a record to show your school.</li>
       </ul>
     </section>
 
     <section id="free" class="free" aria-labelledby="free-h">
       <img class="free__img" src="./img/free.jpg" alt="" loading="lazy" />
       <div class="free__copy">
-        <h2 id="free-h"><span class="hl hl--leaf">Free lessons</span> for families who need them.</h2>
-        <p>If paying for tuition is hard right now, ask us for free lessons. Student tutors teach them as part of their VIA hours.</p>
-        <a class="btn btn--quiet" href="mailto:hello@studenttutor.example?subject=Free%20lessons%20request">Ask for free lessons</a>
+        <h2 id="free-h"><span class="hl hl--leaf">Run a community centre?</span> Post a role.</h2>
+        <p>Tell students what you need, see who applies, accept the ones you want and confirm their hours. We onboard centres by hand, so start with a conversation.</p>
+        <a class="btn btn--quiet" href="./centres.html">Student Tutor for centres</a>
       </div>
     </section>
 
     <section id="faq" class="faq" aria-labelledby="faq-h">
-      <h2 id="faq-h">Questions parents ask</h2>
+      <h2 id="faq-h">Questions students ask</h2>
       <div class="faq__list">
-        <details><summary>How do you check a tutor's grades?</summary><p>Every paid tutor needs an A2 or better at O-Level, or the same standard in another exam, in each subject they teach. O and A-Level grades can be proven with SEAB's digital results. Otherwise a person on our team checks the report card, with an AI checker pointing out signs of editing. Profiles go live only after that check, and we delete the report card within 30 days at most.</p></details>
-        <details><summary>Can a tutor be under 18?</summary><p>Yes. Tutors under 18 need written consent from a parent, which we confirm before their first lesson.</p></details>
-        <details><summary>Where do lessons happen?</summary><p>Online, by video call. Once you book, the tutor's Google Meet or Zoom link appears on the lesson. We don't arrange in-person lessons yet.</p></details>
-        <details><summary>How much does it cost?</summary><p>Each tutor sets an hourly rate, starting from S$20 for primary and S$30 for secondary. You see the rate before you book, and there is no agency fee.</p></details>
-        <details><summary>What if something goes wrong in a lesson?</summary><p>Every lesson has a Report button that comes straight to our team, and we'll get back to you. Lessons are booked and cancelled on Student Tutor, so there's always a record.</p></details>
-        <details><summary>How does Student Tutor make money?</summary><p>It doesn't take any money from lessons. Parents pay the tutor's rate and the tutor keeps all of it. Running costs are covered by grants we're applying for, and later by optional study tools. <a href="./money.html">Read how it works</a>.</p></details>
+        <details><summary>Do I get paid?</summary><p>No. Volunteering is unpaid, and Student Tutor is free to use. What you get is experience, and VIA hours that the centre confirms.</p></details>
+        <details><summary>How old do I need to be?</summary><p>13 or older. Each role sets its own minimum age. If you're under 18, the centre must hold a consent form signed by a parent before it accepts you.</p></details>
+        <details><summary>Can I volunteer with my friends?</summary><p>Yes. One of you starts a group and the others join with its code. The centre accepts or declines the whole group together.</p></details>
+        <details><summary>Where do sessions happen?</summary><p>At the community centre, with its staff around. Each role says where and when.</p></details>
+        <details><summary>What if something goes wrong?</summary><p>Every chat has a Report button that comes straight to our team. If a child may be in danger, call 999 first.</p></details>
+        <details><summary>How does Student Tutor pay for itself?</summary><p>It doesn't take money from anyone. Running costs are covered by grants we're applying for.</p></details>
       </div>
     </section>
 
     <section class="cta" aria-labelledby="cta-h">
-      <h2 id="cta-h">Find a tutor for <span class="hl">this week.</span></h2>
-      <p>Choose a tutor and see the hours they're free.</p>
-      <a class="btn btn--primary" href="./book.html">Book a tutor</a>
+      <h2 id="cta-h">Find a role for <span class="hl">this term.</span></h2>
+      <p>See which centres need volunteers right now.</p>
+      <a class="btn btn--primary" href="./volunteer.html">See open roles</a>
     </section>
 
     <footer class="footer stage-cover">
       <div class="footer__brand">
         <svg class="brand__mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M7 20 Q20 2 33 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="7" cy="20" r="4.5" fill="currentColor"/><circle cx="33" cy="19" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
         <p class="footer__name">Student Tutor</p>
-        <p>Learn it from someone who just did.</p>
+        <p>Volunteer tutoring at community centres.</p>
       </div>
       <address class="footer__contact">
         <a href="mailto:hello@studenttutor.example">hello@studenttutor.example</a>
         <a href="https://www.instagram.com/studenttutor">Instagram @studenttutor</a>
         <span>Singapore</span>
       </address>
-      <p class="footer__legal">© 2026 Student Tutor. <a href="./safety.html">Safety, privacy and terms</a> · <a href="./guidelines.html">Safety<span class="nav-long"> guidelines</span></a> · <a href="./money.html">How we make money</a> · <a href="./volunteer.html">Volunteer at a centre</a></p>
+      <p class="footer__legal">© 2026 Student Tutor. <a href="./safety.html">Safety, privacy and terms</a> · <a href="./guidelines.html">Safety<span class="nav-long"> guidelines</span></a> · <a href="./centres.html">For centres</a></p>
     </footer>
   </main>
 
