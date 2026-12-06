@@ -4,7 +4,7 @@
 .im-fig dt { font-size: 15px; color: var(--text-2); }
 .im-fig dd { margin: 0; font-size: 44px; line-height: 1; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .im-fig p { margin: 0; font-size: 14px; color: var(--muted); }
-.im-fig--lead { background: rgba(169,224,192,.12); }
+.im-fig--lead { background: var(--marker); --text: var(--navy); --text-2: var(--navy); --muted: var(--navy); }
 .im-fig--lead dd { font-size: 64px; color: var(--leaf); }
 
 .im-table-wrap { overflow-x: auto; }
