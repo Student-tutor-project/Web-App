@@ -18,23 +18,43 @@
       <span>Student Tutor</span>
     </a>
     <nav class="bar__nav" aria-label="Main">
-      <a href="./book.html">Booking page</a>
+      <button type="button" class="chip" data-signout hidden id="adm-out">Sign out</button>
     </nav>
   </header>
 
   <main class="app__main">
     <section class="view" data-view="loading"><p class="view__wait">Loading…</p></section>
 
-    <section class="view view--gate" data-view="out" hidden>
-      <h1>Tutor checks</h1>
-      <p>This page is for the Student Tutor team. Log in on the booking page with a team account, then come back.</p>
-      <div class="view__actions"><a class="btn btn--primary" href="./book.html">Go to log in</a></div>
+    <section class="view view--gate" data-view="login" hidden>
+      <h1>Team sign in</h1>
+      <p>Team accounts only. You will need your password and the 6-digit code from your authenticator app.</p>
+      <form class="adm-login" novalidate>
+        <div class="field"><label class="field__label" for="al-email">Email</label><input id="al-email" name="email" type="email" autocomplete="username" required /></div>
+        <div class="field"><label class="field__label" for="al-pass">Password</label><input id="al-pass" name="password" type="password" autocomplete="current-password" required /></div>
+        <p class="field__hint" data-msg role="alert"></p>
+        <div class="view__actions"><button class="btn btn--primary" type="submit">Continue</button></div>
+      </form>
+    </section>
+
+    <section class="view view--gate" data-view="mfa" hidden>
+      <h1>Enter your code</h1>
+      <p data-mfa-intro>Open your authenticator app and type the 6-digit code for Student Tutor.</p>
+      <div data-enroll hidden>
+        <p>First time: scan this with an authenticator app (Google Authenticator, 1Password, Authy), then type the code it shows.</p>
+        <img data-qr alt="QR code for your authenticator app" width="180" height="180" />
+        <p class="field__hint">Can't scan? Type this key instead: <code data-secret></code></p>
+      </div>
+      <form class="adm-mfa" novalidate>
+        <div class="field"><label class="field__label" for="am-code">6-digit code</label><input id="am-code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required /></div>
+        <p class="field__hint" data-msg role="alert"></p>
+        <div class="view__actions"><button class="btn btn--primary" type="submit">Verify</button> <button class="btn" type="button" data-signout>Cancel</button></div>
+      </form>
     </section>
 
     <section class="view view--gate" data-view="denied" hidden>
-      <h1>Tutor checks</h1>
-      <p>Your account isn't on the Student Tutor team, so you can't review tutors.</p>
-      <div class="view__actions"><a class="btn btn--primary" href="./book.html">Back to the booking page</a></div>
+      <h1>Not allowed</h1>
+      <p>This account is not on the Student Tutor team.</p>
+      <div class="view__actions"><button class="btn" type="button" data-signout>Sign out</button></div>
     </section>
 
     <section class="view" data-view="admin" hidden aria-labelledby="admin-h">
