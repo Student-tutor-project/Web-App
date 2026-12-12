@@ -3,13 +3,17 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Student Tutor: volunteer to teach children who need a hand</title>
-  <meta name="description" content="A free site for Singapore students to volunteer as tutors at community centres. Pick a role, apply alone or with your class, and have the centre confirm your VIA hours." />
-  <meta name="theme-color" content="#141C22" />
-  <meta property="og:title" content="Student Tutor" />
-  <meta property="og:description" content="Volunteer to tutor children at a community centre near you. Free, with VIA hours confirmed by the centre." />
+  <title>Volunteer tutoring in Singapore | VIA hours | Student Tutor</title>
+  <meta name="description" content="Find tuition volunteer roles at Singapore community centres. Apply alone or with your class, help kids with their homework, and get your VIA hours confirmed." />
+  <meta name="theme-color" content="#13204A" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Student Tutor" />
+  <meta property="og:locale" content="en_SG" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta property="og:title" content="Volunteer tutoring in Singapore | Student Tutor" />
+  <meta property="og:description" content="Homework clubs, reading buddies and exam prep at community centres across Singapore. Free to join, with VIA hours confirmed by the centre." />
   <meta property="og:image" content="./img/hero.jpg" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23141C22'/%3E%3Cpath d='M8 21 Q16 7 24 17' fill='none' stroke='%23A8D5F2' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='21' r='3.6' fill='%23A8D5F2'/%3E%3Ccircle cx='24' cy='20' r='3.2' fill='none' stroke='%23A8D5F2' stroke-width='2'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2313204A'/%3E%3Cpath d='M8 21 Q16 7 24 17' fill='none' stroke='%23FFE14D' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='21' r='3.6' fill='%23FFE14D'/%3E%3Ccircle cx='24' cy='20' r='3.2' fill='none' stroke='%23FFE14D' stroke-width='2'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -17,6 +21,9 @@
   <!-- the room's models start downloading with the page, not after the scripts run -->
   <link rel="preload" as="fetch" href="./model/chair.glb" crossorigin="anonymous" />
   <link rel="preload" as="fetch" href="./model/room.glb" crossorigin="anonymous" />
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Organization","name":"Student Tutor","description":"A free Singapore site that connects student volunteers with community centres that need tuition help, and confirms VIA hours.","areaServed":"SG","sameAs":["https://www.instagram.com/studenttutor"]}
+  </script>
 </head>
 <body>
   <img class="stage-poster" src="./img/hero.jpg" alt="" aria-hidden="true" fetchpriority="high" />
@@ -85,7 +92,7 @@
     <section id="story" aria-label="What Student Tutor is">
       <div class="beat beat--right beat--hero" id="top">
         <h1>Help a child with their homework. <span class="hl">Earn your VIA hours.</span></h1>
-        <p>Student Tutor is a free site for Singapore students to volunteer as tutors at community centres, alone or with your class.</p>
+        <p>Student Tutor is where Singapore students find tuition volunteering. Homework clubs and reading buddies at community centres near you, free to join.</p>
         <p class="beat__hint">Pick a seat in the room to sign up, or tap the laptop to log in.</p>
         <div class="beat__actions">
           <a class="btn btn--primary" href="./volunteer.html">See open roles</a>
@@ -103,20 +110,20 @@
         </div>
       </div>
       <div class="beat beat--right">
-        <h2>Centres post the roles. You pick one.</h2>
-        <p>Homework clubs, reading buddies and exam-prep sessions, run by community centres across Singapore. Filter by subject, level and where you can travel.</p>
+        <h2>Pick a role that fits your week.</h2>
+        <p>Community centres across Singapore post homework clubs, reading buddy sessions and exam prep. Filter by subject, level and how far you can travel.</p>
       </div>
       <div class="beat beat--right">
-        <h2>Go alone, or bring your class.</h2>
-        <p>Start a group for your CCA or form class and the others join with a code. The centre sees one application and answers all of you together.</p>
+        <h2>Sign up with your CCA or class.</h2>
+        <p>One of you starts a group and shares the code. The centre gets a single application and replies to everyone at once.</p>
       </div>
       <div class="beat beat--right">
-        <h2>The centre confirms your hours.</h2>
-        <p>Log the hours you worked. The centre confirms them, so they count towards VIA. Nobody pays anyone, and nobody pays us.</p>
+        <h2>The centre signs off your hours.</h2>
+        <p>After each session you log your time and the centre confirms it, so you have a record for VIA. Nobody gets paid here, and we don't charge anyone either.</p>
       </div>
       <div class="beat beat--right">
-        <h2>Free for everyone.</h2>
-        <p>No fees for students, centres or families. Student Tutor only connects volunteers with centres that already know which children need help.</p>
+        <h2>Free for students, centres and families.</h2>
+        <p>The centres already know which children need a hand. We just help them find volunteers.</p>
         <div class="beat__actions">
           <a class="btn btn--primary" href="./volunteer.html">See open roles</a>
         </div>
@@ -124,37 +131,37 @@
     </section>
 
     <section class="impact" aria-labelledby="impact-h">
-      <h2 id="impact-h">What it costs</h2>
+      <h2 id="impact-h">What it costs: nothing</h2>
       <dl class="impact__rates">
         <div><dt>Students</dt><dd><span class="impact__num">S$0</span> to sign up and apply</dd></div>
         <div><dt>Community centres</dt><dd><span class="impact__num">S$0</span> to post roles</dd></div>
         <div><dt>Families</dt><dd><span class="impact__num">S$0</span> for every session</dd></div>
       </dl>
-      <p class="impact__note">Student Tutor isn't a tuition agency. Nobody is paid and there are no lesson bookings.</p>
+      <p class="impact__note">This is volunteering, so nobody is paid and there are no lessons to book.</p>
     </section>
 
     <section id="trust" class="trust" aria-labelledby="trust-h">
       <h2 id="trust-h">How we keep volunteering safe</h2>
       <ul class="trust__list">
-        <li><h3>Centres are checked by our team</h3><p>A centre gets a one-use access code from us after we've spoken to it. Students see its roles only after we say yes.</p></li>
-        <li><h3>Consent for under-18s</h3><p>A centre can't accept a student under 18 until it confirms it holds a consent form signed by a parent.</p></li>
-        <li><h3>Centres see first names only</h3><p>Centres see your first name, level and subjects. Never your email, school or surname.</p></li>
-        <li><h3>Sessions happen at the centre</h3><p>In its rooms, with its staff around. Student Tutor doesn't store any child's name or family details.</p></li>
-        <li><h3>Chats always include centre staff</h3><p>When a centre accepts you, a chat opens with all of its staff in it. No phone numbers, links or private messages.</p></li>
-        <li><h3>A report button on every chat</h3><p>If something feels wrong, tap Report this chat and it comes straight to our team.</p></li>
+        <li><h3>Centres are checked by our team</h3><p>We speak to every centre first, then give it a one-time access code. Students only see its roles once we've said yes.</p></li>
+        <li><h3>Consent for under-18s</h3><p>Before a centre accepts anyone under 18, it has to confirm it holds a consent form signed by a parent.</p></li>
+        <li><h3>Centres see first names only</h3><p>Centres see your first name, level and subjects. Your email, school and surname stay private.</p></li>
+        <li><h3>Sessions happen at the centre</h3><p>You teach in the centre's own rooms with staff nearby. We don't keep any child's name or family details.</p></li>
+        <li><h3>Chats always include centre staff</h3><p>Once a centre accepts you, a chat opens with all its staff in it. There are no private messages, and phone numbers and links are blocked.</p></li>
+        <li><h3>A report button on every chat</h3><p>If something feels off, tap Report this chat and it goes straight to our team.</p></li>
       </ul>
     </section>
 
     <section id="tutors" class="tutors-for" aria-labelledby="tutors-h">
       <div class="tutors-for__head">
         <h2 id="tutors-h">Teach what you <span class="hl">just learned.</span></h2>
-        <p>For secondary, JC, polytechnic, ITE and university students aged 13 and up. Some roles set a higher minimum age.</p>
+        <p>Open to secondary, JC, poly, ITE and university students aged 13 and above. Some roles ask for an older minimum age.</p>
         <button type="button" class="btn btn--primary" data-account="signup" data-role="tutor">Sign up to volunteer</button>
       </div>
       <ul class="tutors-for__list">
-        <li><strong>Make a profile once.</strong> Your first name, level and subjects. Centres see only that, plus whether you're under 18.</li>
-        <li><strong>Apply in one tap.</strong> Pick a role, add a short note if you like, and track every application in one place.</li>
-        <li><strong>VIA hours that count.</strong> The centre confirms each session you log, so you have a record to show your school.</li>
+        <li><strong>Fill in your profile once.</strong> Your first name, level and subjects. That's all a centre sees, plus whether you're under 18.</li>
+        <li><strong>Apply in one tap.</strong> Pick a role, add a short note if you want, and follow every application from one page.</li>
+        <li><strong>VIA hours with proof.</strong> The centre confirms each session you log, so you have something to show your school.</li>
       </ul>
     </section>
 
@@ -168,20 +175,21 @@
     </section>
 
     <section id="faq" class="faq" aria-labelledby="faq-h">
-      <h2 id="faq-h">Questions students ask</h2>
+      <h2 id="faq-h">Questions about tuition volunteering</h2>
       <div class="faq__list">
-        <details><summary>Do I get paid?</summary><p>No. Volunteering is unpaid, and Student Tutor is free to use. What you get is experience, and VIA hours that the centre confirms.</p></details>
-        <details><summary>How old do I need to be?</summary><p>13 or older. Each role sets its own minimum age. If you're under 18, the centre must hold a consent form signed by a parent before it accepts you.</p></details>
-        <details><summary>Can I volunteer with my friends?</summary><p>Yes. One of you starts a group and the others join with its code. The centre accepts or declines the whole group together.</p></details>
-        <details><summary>Where do sessions happen?</summary><p>At the community centre, with its staff around. Each role says where and when.</p></details>
-        <details><summary>What if something goes wrong?</summary><p>Every chat has a Report button that comes straight to our team. If a child may be in danger, call 999 first.</p></details>
-        <details><summary>How does Student Tutor pay for itself?</summary><p>It doesn't take money from anyone. Running costs are covered by grants we're applying for.</p></details>
+        <details><summary>Can I volunteer to give free tuition in Singapore?</summary><p>Yes. Pick an open role on Student Tutor and apply. You won't be paid and it costs you nothing. You get teaching experience and VIA hours confirmed by the centre.</p></details>
+        <details><summary>How old do I need to be to volunteer?</summary><p>13 or older, and each role sets its own minimum age. If you're under 18, the centre needs a consent form signed by a parent before it accepts you.</p></details>
+        <details><summary>Can I volunteer with my friends or CCA?</summary><p>Yes. One of you starts a group and the rest join with its code. The centre accepts or declines the whole group together.</p></details>
+        <details><summary>Where do the sessions happen?</summary><p>At the community centre, with its staff around. Every role lists the place and the time.</p></details>
+        <details><summary>What if something goes wrong?</summary><p>Every chat has a Report button that goes straight to our team. If a child may be in danger, call 999 first.</p></details>
+        <details><summary>How do VIA hours work?</summary><p>You log the time after each session and the centre confirms it. Ask your school's VIA teacher how many hours they count and what proof they want.</p></details>
+        <details><summary>Who pays for Student Tutor?</summary><p>Nobody pays. We're applying for grants to cover the running costs.</p></details>
       </div>
     </section>
 
     <section class="cta" aria-labelledby="cta-h">
       <h2 id="cta-h">Find a role for <span class="hl">this term.</span></h2>
-      <p>See which centres need volunteers right now.</p>
+      <p>See which centres need volunteers right now, and apply in one tap.</p>
       <a class="btn btn--primary" href="./volunteer.html">See open roles</a>
     </section>
 
