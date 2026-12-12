@@ -193,7 +193,8 @@ function render() {
   renderHours();
   // no profile yet: the rest of the page waits for it
   const ready = !!mine.profile;
-  $$('[data-sec="groups"], [data-sec="roles"], .vol .lessons').forEach((s) => s.classList.toggle("is-waiting", !ready));
+  $$('[data-sec="groups"], .vol .lessons').forEach((s) => s.classList.toggle("is-waiting", !ready));
+  $('[data-sec="profile"]').classList.toggle("is-needed", !ready);
 }
 
 function renderProfile() {
@@ -406,7 +407,11 @@ $("[data-roles]").addEventListener("click", (e) => {
   const b = e.target.closest("button");
   if (!b) return;
   if (b.dataset.apply) {
-    if (!mine.profile) { toast("Add your volunteer details on your profile first."); return; }
+    if (!mine.profile) {
+      toast("Before you apply, add your volunteer details on your profile. The button at the top takes you there.");
+      $('[data-sec="profile"]').scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     applying = b.dataset.apply; renderRoles();
     $(".vol__apply [role=radio]")?.focus();
   } else if (b.hasAttribute("data-cancel-apply")) { applying = null; renderRoles(); }
