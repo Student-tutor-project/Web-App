@@ -1,5 +1,5 @@
 // Messages: the in-app chat for both tracks. People can only open chats the database created for
-// them (a booked lesson, or a community centre accepting them as a volunteer), and every message
+// them (a community centre accepting them as a volunteer), and every message
 // goes through chat_send, which blocks contact details. ?demo runs on sample data with no account.
 import "../style.css";
 import "./chat.css";
@@ -18,15 +18,15 @@ const when = (iso) => {
   const d = new Date(iso), today = new Date();
   return d.toDateString() === today.toDateString() ? fTime.format(d) : fDay.format(d);
 };
-const TRACK = { lesson: "Lesson chat", via_group: "VIA group", via_volunteer: "VIA" };
-const ROLE = { parent: "parent", tutor: "tutor", staff: "centre staff", volunteer: "volunteer" };
+const TRACK = { via_group: "VIA group", via_volunteer: "VIA" };
+const ROLE = { tutor: "volunteer", staff: "centre staff", volunteer: "volunteer" };
 const SEND_ERRORS = {
   frozen: "Our team has paused this chat while they look into a report.",
   closed: "This chat is read-only now.",
   not_member: "You're no longer in this chat.",
   slow_down: "You're sending messages very fast. Wait a minute, then try again.",
   too_long: "That message is too long. Keep it under 2,000 characters.",
-  signed_out: "You've been logged out. Log in again on the booking page.",
+  signed_out: "You've been logged out. Log in again on the volunteer page.",
 };
 const POLL_MS = 20000;
 
@@ -117,12 +117,12 @@ async function loadList() {
   catch (e) {
     // before the chat database change is run, the functions don't exist yet (PostgREST PGRST202)
     list.innerHTML = e?.code === "PGRST202"
-      ? `<li class="chat__empty">Chat isn't switched on yet. Until then, use the Report a problem link on your booking if you need us.</li>`
+      ? `<li class="chat__empty">Chat isn't switched on yet. Until then, use the Report a problem link below if you need us.</li>`
       : `<li class="chat__empty">We couldn't load your chats: ${esc(e.message)}. Refresh to try again.</li>`;
     return;
   }
   if (!chats.length) {
-    list.innerHTML = `<li class="chat__empty">No chats yet. Book a lesson on the <a href="./book.html">booking page</a> and a chat with your tutor opens here. Volunteers get a chat when a centre accepts them.</li>`;
+    list.innerHTML = `<li class="chat__empty">No chats yet. When a community centre accepts you as a volunteer, a chat with its staff opens here.</li>`;
     return;
   }
   list.innerHTML = chats.map((c) => `<li><button type="button" class="chat__row${c.id === open ? " is-open" : ""}" data-open="${c.id}">
@@ -169,8 +169,7 @@ async function refresh() {
 
 function safetyLine(c) {
   const parts = ["Chats stay on Student Tutor. Phone numbers, links and other apps are blocked."];
-  if (c.track === "lesson" && c.has_minor) parts.push(c.my_role === "tutor" ? "Your guardian can read this chat." : "The tutor is under 18, so their guardian can read this chat.");
-  if (c.track !== "lesson") parts.push("Every staff member at the centre can read this chat.");
+  parts.push("Every staff member at the centre can read this chat.");
   parts.push("Our team reads any chat that's reported.");
   return esc(parts.join(" "));
 }
@@ -181,14 +180,13 @@ function setOpen(c) {
   const note = $(".thread__closed");
   note.hidden = !closed;
   if (closed) note.textContent = c.frozen ? SEND_ERRORS.frozen
-    : c.track === "lesson" ? `This chat became read-only${c.closes_at ? ` on ${fLong.format(new Date(c.closes_at))}` : ""}, two weeks after your last lesson. Book another lesson to reopen it.`
     : "This volunteering role has ended, so the chat is read-only.";
   else if (c.closes_at) note.textContent = "";
 }
 
 function render(jump = false) {
   const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
-  if (!msgs.length) { box.innerHTML = '<li class="thread__wait">No messages yet. Say hello and check the lesson details.</li>'; return; }
+  if (!msgs.length) { box.innerHTML = '<li class="thread__wait">No messages yet. Say hello and check the session details.</li>'; return; }
   let lastDay = "";
   box.innerHTML = msgs.map((m) => {
     const who = members.get(m.sender_id), mine = m.sender_id === me;

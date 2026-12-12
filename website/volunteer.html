@@ -20,12 +20,9 @@
     <nav class="bar__nav" aria-label="Main">
       <a class="nav-notutor" href="./safety.html">Safety</a>
       <a class="nav-tutor" href="./guidelines.html">Safety<span class="nav-long"> guidelines</span></a>
-      <a class="nav-in bar__lessons" href="./book.html">Your lessons</a>
       <a class="nav-vol bar__volunteer" href="./volunteer.html">Volunteer</a>
       <a class="nav-tutor bar__profile" href="./profile.html">Profile</a>
-      <button type="button" class="btn btn--primary btn--small nav-out" data-account="signup" data-role="tutor">Teach with us</button>
-      <button type="button" class="btn btn--primary btn--small nav-out" data-account="signup" data-role="parent">Book a tutor</button>
-      <button type="button" class="btn btn--quiet btn--small nav-out" data-account="signup">Sign up</button>
+      <button type="button" class="btn btn--primary btn--small nav-out" data-account="signup" data-role="tutor">Sign up to volunteer</button>
       <button type="button" class="bar__login" data-account="login">Log in</button>
     </nav>
   </header>
@@ -41,13 +38,6 @@
       <div class="account__tabs" role="tablist" aria-label="Account">
         <button type="button" role="tab" aria-selected="true" data-mode="login">Log in</button>
         <button type="button" role="tab" aria-selected="false" data-mode="signup">Sign up</button>
-      </div>
-      <div class="field" data-only="signup">
-        <span class="field__label" id="role-l">I am a</span>
-        <div class="chips" role="radiogroup" aria-labelledby="role-l" data-name="role">
-          <button type="button" class="chip" role="radio" aria-checked="false" data-value="parent">Parent</button>
-          <button type="button" class="chip" role="radio" aria-checked="true" data-value="tutor">Student</button>
-        </div>
       </div>
       <div class="field" data-only="signup">
         <label class="field__label" for="acc-name">Your name</label>
@@ -88,7 +78,7 @@
         <button type="button" class="btn btn--primary" data-account="signup" data-role="tutor">Create an account</button>
         <button type="button" class="btn btn--quiet" data-account="login">Log in</button>
       </div>
-      <p class="vol__fine">No parent account needed for centre volunteering. If you're under 18, the centre asks a parent to sign its own consent form before you start.</p>
+      <p class="vol__fine">If you're under 18, the centre asks a parent to sign its own consent form before you start.</p>
       <div class="vol__public" data-public hidden>
         <h2 id="v-pub-h">Open roles right now</h2>
         <p class="vol__muted">Have a look first. You need an account to apply.</p>

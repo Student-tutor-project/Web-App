@@ -5,7 +5,6 @@ export type Mail = {
   subject: string;
   html: string;
   text: string;
-  ics?: { filename: string; content: string };
 };
 
 const API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
@@ -22,13 +21,6 @@ export async function sendMail(m: Mail): Promise<void> {
     text: m.text,
   };
   if (REPLY_TO) body.reply_to = REPLY_TO;
-  if (m.ics) {
-    body.attachments = [{
-      filename: m.ics.filename,
-      content: btoa(unescape(encodeURIComponent(m.ics.content))),
-      content_type: "text/calendar; charset=utf-8; method=PUBLISH",
-    }];
-  }
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${API_KEY}`, "Content-Type": "application/json" },
