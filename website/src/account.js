@@ -29,7 +29,7 @@ export function initAccount({ lenis } = {}) {
   const loginBtn = document.querySelector(".bar__login");
   const roleChips = dlg.querySelectorAll("[data-name=role] .chip");
   const DEFAULT_ROLE = roleChips[0]?.dataset.value || "tutor";   // only centre.html has role chips
-  let mode = "login", role = DEFAULT_ROLE, opener = null, user = null;
+  let mode = "login", role = DEFAULT_ROLE, opener = null, user = null, pendingEmail = "";
 
   // ---- signed-in state: the bar offers Log out, and the bar buttons skip sign-up ----
   function setUser(u) {
@@ -59,7 +59,7 @@ export function initAccount({ lenis } = {}) {
     tabs.hidden = reset;
     dlg.querySelectorAll("[role=tab]").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.mode === m)));
     sw.innerHTML = signup
-      ? 'Already have an account? <button type="button" data-mode="login">Log in</button>'
+      ? 'Already have an account? <button type="button" data-mode="login">Log in</button><br><span class="account__hint">Running a centre? <a href="./centres.html">Start here</a>: centre staff don\'t sign up as volunteers.</span>'
       : reset ? ""
       : 'New to Student Tutor? <button type="button" data-mode="signup">Create an account</button><br><button type="button" data-forgot>Forgot your password?</button>';
     err.hidden = true;
@@ -79,6 +79,15 @@ export function initAccount({ lenis } = {}) {
     link.disabled = false;
     if (error) { err.textContent = explain(error); err.hidden = false; return; }
     showDone("Check your email", `If there's an account for ${email}, we've sent it a link. Open it to choose a new password.`, null);
+  }
+  async function resendConfirm(btn) {
+    if (!supabase || !pendingEmail) return;
+    btn.disabled = true;
+    const { error } = await supabase.auth.resend({ type: "signup", email: pendingEmail, options: { emailRedirectTo: location.origin + location.pathname } });
+    btn.disabled = false;
+    done.querySelector(".account__done-text").textContent = error
+      ? explain(error)
+      : `Sent again to ${pendingEmail}. Check your spam or junk folder too; it can take a minute.`;
   }
   function setRole(r) {
     role = r;
@@ -110,6 +119,12 @@ export function initAccount({ lenis } = {}) {
     done.querySelector(".account__done-text").textContent = text;
     const go = done.querySelector("[data-goto-book]");
     go.hidden = waiting === null;                              // still waiting on the email link
+    done.querySelector("[data-resend]")?.remove();
+    if (waiting === null && pendingEmail) {                    // "didn't get it?": send the confirmation again
+      const r = document.createElement("button");
+      r.type = "button"; r.className = "btn btn--quiet"; r.dataset.resend = ""; r.textContent = "Send the email again";
+      done.querySelector(".account__done-actions").prepend(r);
+    }
     go.textContent = stay ? "Continue" : "Find a volunteering role";
     done.focus();
   }
@@ -134,6 +149,8 @@ export function initAccount({ lenis } = {}) {
       goNext();
       return;
     }
+    const rs = e.target.closest("[data-resend]");
+    if (rs) return resendConfirm(rs);
     const fg = e.target.closest("[data-forgot]");
     if (fg) return sendReset(fg);
     const m = e.target.closest("[data-mode]");
@@ -178,7 +195,8 @@ export function initAccount({ lenis } = {}) {
             ? "Your account is ready. Next, type in the access code our team gave your centre."
             : "Your account is ready. Next, add your volunteering details, then apply for a role.", true);
         } else {
-          showDone("Check your email", `We sent a link to ${email}. Open it to confirm your account, then log in.`, null);
+          pendingEmail = email;
+          showDone("Check your email", `We sent a link to ${email}. Open it to confirm your account, then log in. Nothing after a minute? Look in spam or junk.`, null);
         }
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password: pw });
@@ -191,6 +209,7 @@ export function initAccount({ lenis } = {}) {
           : "You're logged in. Open roles and your applications are on the volunteer page.", true);
       }
     } catch (ex) {
+      if (/email not confirmed/i.test(ex?.message || "")) { pendingEmail = email; showDone("Confirm your email first", `Open the link we sent to ${email}, then log in. Can't find it? Check spam or junk, or send it again.`, null); return; }
       err.textContent = explain(ex);
       err.hidden = false;
     } finally {

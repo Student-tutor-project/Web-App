@@ -664,3 +664,13 @@ body.signed-in:not(.is-tutor) .nav-vol { display: none !important; }
 .grade__mark { color: var(--navy); }
 .pick__rate { color: var(--navy); }
 .tt__day.is-today strong { background: var(--marker); padding: 0 4px; border-radius: 2px; }
+
+/* usability fixes from the 100-user test: tap targets and the centre hint */
+.account__hint { display: inline-block; margin-top: 8px; font-size: 13px; }
+.account__hint a { color: var(--key); font-weight: 700; padding: 10px 2px; }
+@media (pointer: coarse) {
+  .bar__login, .account__tabs [role=tab], .chip { min-height: 44px; }
+  .account__switch button { min-height: 44px; padding: 12px 8px; }
+  .bar__nav a:not(.btn) { padding-block: 12px; }
+  .account__close { min-width: 44px; min-height: 44px; }
+}
