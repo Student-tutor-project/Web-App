@@ -7,6 +7,7 @@ import "./chat.css";
 import { supabase } from "../supabase.js";
 import { contactProblem } from "./contact-filter.js";
 import { demoChats } from "./chat-demo.js";
+import { savePendingJoin, pendingJoin, clearPendingJoin } from "./pending-join.js";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -141,12 +142,13 @@ function demoStore() {
 // ---- start ----
 async function start() {
   if (demo) { me = store.me; $(".bar__who").hidden = false; $(".bar__who").textContent = "Sample chats"; return enter(); }
-  if (!supabase) return show("out");
-  const { data: { session } } = await supabase.auth.getSession();
+  const { data: { session } } = supabase ? await supabase.auth.getSession() : { data: {} };
   if (!session) {
-    if (joinCode) {   // keep the invite until they're logged in and come back
-      sessionStorage.setItem("chat-join", joinCode);
-      $(".gate__text").textContent = "You've been invited to a group chat. Log in on the volunteer page, then open this link again to join.";
+    if (joinCode || pendingJoin()) {   // keep the invite through sign-up, email confirmation and volunteer details
+      if (joinCode) savePendingJoin(joinCode);
+      $(".gate h1, [data-view=out] h1").textContent = "You're invited to a group chat";
+      $(".gate__text").textContent = "Sign up or log in, add your volunteer details, and you'll go straight into the group.";
+      $(".gate__go").textContent = "Sign up or log in";
     }
     return show("out");
   }
@@ -161,15 +163,23 @@ async function enter() {
   show("chat");
   $(".chat__new").hidden = false;
   await loadList();
-  const code = joinCode || sessionStorage.getItem("chat-join");
+  const code = joinCode || (demo ? null : pendingJoin());
   if (code) {
-    sessionStorage.removeItem("chat-join");
     history.replaceState(null, "", location.pathname + (demo ? "?demo" : ""));
     try {
       const id = await store.join(code);
+      clearPendingJoin();
       if (id) { await loadList(); return openChat(id); }
       alertList("That invite code doesn't work. It may be wrong, expired or turned off. Ask the group for a new one.");
-    } catch (e) { alertList(e.message); }
+    } catch (e) {
+      if (/volunteer profile/i.test(e.message)) {   // new account: details first, then back here to join
+        savePendingJoin(code);
+        location.href = "./profile.html";
+        return;
+      }
+      clearPendingJoin();
+      alertList(e.message);
+    }
   }
   const want = new URLSearchParams(location.search).get("c");
   if (want && chats.some((c) => c.id === want)) openChat(want);

@@ -4,6 +4,7 @@
 // save_volunteer_profile, create_via_group, join_via_group, leave_via_group, remove_via_group_member,
 // new_via_group_code, open_via_roles, apply_via_role, withdraw_via_application).
 // ?demo runs the same page on sample data in memory. Every call goes through `store`.
+import { pendingJoin } from "./chat/pending-join.js";
 import "./style.css";
 import "./centres.css";
 import "./profile.css";
@@ -193,6 +194,7 @@ function render() {
   renderHours();
   // no profile yet: the rest of the page waits for it
   const ready = !!mine.profile;
+  if (ready && !DEMO && pendingJoin()) { location.href = "./messages.html"; return; }   // invited to a group chat: go and join it
   $$('[data-sec="groups"], .vol .lessons').forEach((s) => s.classList.toggle("is-waiting", !ready));
   $('[data-sec="profile"]').classList.toggle("is-needed", !ready);
 }
