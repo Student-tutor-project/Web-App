@@ -34,8 +34,10 @@ const SEND_ERRORS = {
 const POLL_MS = 20000;
 
 const demo = new URLSearchParams(location.search).has("demo");
+const joinCode = new URLSearchParams(location.search).get("join");
 let me = null, chats = [], open = null, members = new Map(), msgs = [], channel = null, pollTimer = null, reportTarget = null;
 
+const alertList = (t) => list.insertAdjacentHTML("afterbegin", `<li class="chat__empty error" role="alert">${esc(t)}</li>`);
 const list = $(".chat__list"), thread = $(".thread"), box = $(".thread__msgs"), form = $(".compose"), text = $("#compose-text"), warn = $(".compose__warn");
 
 // ---- data: one small store so demo and database share the page code ----
@@ -69,6 +71,9 @@ const store = demo ? demoStore() : {
   createGroup: (name, members, org) => rpc("chat_create_group", { p_name: name, p_members: members, p_org: org || null }),
   groupAdd: (conv, members) => rpc("chat_group_add", { p_conv: conv, p_members: members }),
   leave: (conv) => rpc("chat_group_leave", { p_conv: conv }),
+  invite: (conv, fresh = false) => rpc("chat_group_invite", { p_conv: conv, p_new: fresh }),
+  inviteOff: (conv) => rpc("chat_group_invite_off", { p_conv: conv }),
+  join: (code) => rpc("chat_join_group", { p_code: code }),
   listen(id, onNew) {
     return supabase.channel(`chat-${id}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages", filter: `conversation_id=eq.${id}` }, (p) => onNew(p.new))
@@ -117,6 +122,9 @@ function demoStore() {
     },
     groupAdd: async () => {},
     async leave(id) { data.chats = data.chats.filter((c) => c.id !== id); },
+    invite: async (id, fresh) => ({ code: fresh ? "MPQR-7XKD" : "HB4T-9WNE" }),
+    inviteOff: async () => {},
+    join: async () => demoNew("group", "Sec 3 Maths volunteers", "Arjun, Sofia, Daniel", true),
     listen: () => null,
     stop: () => {},
     me: data.me,
@@ -135,7 +143,13 @@ async function start() {
   if (demo) { me = store.me; $(".bar__who").hidden = false; $(".bar__who").textContent = "Sample chats"; return enter(); }
   if (!supabase) return show("out");
   const { data: { session } } = await supabase.auth.getSession();
-  if (!session) return show("out");
+  if (!session) {
+    if (joinCode) {   // keep the invite until they're logged in and come back
+      sessionStorage.setItem("chat-join", joinCode);
+      $(".gate__text").textContent = "You've been invited to a group chat. Log in on the volunteer page, then open this link again to join.";
+    }
+    return show("out");
+  }
   me = session.user.id;
   const first = (session.user.user_metadata?.full_name || "").split(" ")[0];
   if (first) { $(".bar__who").hidden = false; $(".bar__who").textContent = first; }
@@ -147,6 +161,16 @@ async function enter() {
   show("chat");
   $(".chat__new").hidden = false;
   await loadList();
+  const code = joinCode || sessionStorage.getItem("chat-join");
+  if (code) {
+    sessionStorage.removeItem("chat-join");
+    history.replaceState(null, "", location.pathname + (demo ? "?demo" : ""));
+    try {
+      const id = await store.join(code);
+      if (id) { await loadList(); return openChat(id); }
+      alertList("That invite code doesn't work. It may be wrong, expired or turned off. Ask the group for a new one.");
+    } catch (e) { alertList(e.message); }
+  }
   const want = new URLSearchParams(location.search).get("c");
   if (want && chats.some((c) => c.id === want)) openChat(want);
   else if (matchMedia("(min-width: 900px)").matches && chats[0]) openChat(chats[0].id);
@@ -186,6 +210,7 @@ async function openChat(id) {
   $(".thread__title").textContent = titleOf(c);
   const inGroup = c.track === "group" && c.my_role === "volunteer";
   $(".thread__add").hidden = !(inGroup && c.is_open);
+  $(".thread__invite").hidden = !(inGroup && c.is_open);
   $(".thread__leave").hidden = !inGroup;
   $(".thread__people").textContent = c.people ? `With ${c.people}` : "";
   box.innerHTML = '<li class="thread__wait">Loading…</li>';
@@ -290,7 +315,7 @@ $(".thread__back").addEventListener("click", () => {
 // ---- reporting ----
 const dlg = $("#report"), rForm = $(".report__form");
 box.addEventListener("click", (e) => { const b = e.target.closest("[data-report]"); if (b) openReport(Number(b.dataset.report)); });
-$(".thread__report-all").addEventListener("click", () => openReport(null));
+$(".lesson__report").addEventListener("click", () => openReport(null));
 
 function openReport(messageId) {
   reportTarget = messageId;
@@ -347,6 +372,7 @@ async function openNew(addTo = null) {
   $(".newchat__go", nDlg).textContent = addTo ? "Add" : "Start group";
   $("#group-name").closest(".field").hidden = !!addTo;
   $("#group-centre").closest(".field").hidden = !!addTo;
+  $(".newchat__join", nDlg).hidden = !!addTo;
   nDlg.showModal();
   try { contacts = await store.contacts(); } catch (e) { return nFail(e); }
   if (!contacts.ready) {
@@ -418,6 +444,49 @@ nForm.addEventListener("submit", (e) => {
   startAndOpen(() => store.createGroup(name, ids, $("#group-centre").value));
 });
 
+$(".newchat__joinbtn", nDlg).addEventListener("click", () => {
+  const code = $("#join-code").value.trim();
+  if (!code) return nFail(new Error("Type the invite code."));
+  startAndOpen(async () => {
+    const id = await store.join(code);
+    if (!id) throw new Error("That code doesn't work. It may be wrong, expired or turned off. Ask the group for a new one.");
+    return id;
+  });
+});
+
+// ---- invites: a code and link any volunteer in a group can share ----
+const iDlg = $("#invite"), iErr = $(".error", iDlg);
+let inviteUrl = "";
+async function showInvite(fresh = false) {
+  iErr.hidden = true;
+  try {
+    const r = await store.invite(open, fresh);
+    inviteUrl = `${location.origin}${location.pathname}?join=${encodeURIComponent(r.code)}`;
+    $(".invite__code", iDlg).textContent = r.code;
+    $(".invite__link", iDlg).textContent = inviteUrl;
+    $$(".invite__copy, .invite__new, .invite__off", iDlg).forEach((b) => { b.hidden = false; });
+  } catch (e) { iErr.textContent = e.message; iErr.hidden = false; }
+}
+$(".thread__invite").addEventListener("click", () => {
+  $(".invite__code", iDlg).textContent = "…"; $(".invite__link", iDlg).textContent = "";
+  iDlg.showModal(); showInvite();
+});
+$(".invite__new", iDlg).addEventListener("click", () => showInvite(true));
+$(".invite__off", iDlg).addEventListener("click", async () => {
+  try {
+    await store.inviteOff(open);
+    $(".invite__code", iDlg).textContent = "Invite turned off";
+    $(".invite__link", iDlg).textContent = "The old link and code no longer work. Press New code to invite people again.";
+    $(".invite__copy", iDlg).hidden = true; $(".invite__off", iDlg).hidden = true;
+    inviteUrl = "";
+  } catch (e) { iErr.textContent = e.message; iErr.hidden = false; }
+});
+$(".invite__copy", iDlg).addEventListener("click", async (e) => {
+  if (!inviteUrl) return;
+  try { await navigator.clipboard.writeText(inviteUrl); e.target.textContent = "Copied"; setTimeout(() => { e.target.textContent = "Copy link"; }, 2000); }
+  catch { iErr.textContent = "Couldn't copy. Select the link above and copy it."; iErr.hidden = false; }
+});
+
 $(".thread__leave").addEventListener("click", async () => {
   if (!open) return;
   const st = $(".thread__status");
@@ -427,7 +496,7 @@ $(".thread__leave").addEventListener("click", async () => {
     st.hidden = false;
     await loadList();
     const c = chats.find((x) => x.id === open);
-    if (c) { setOpen(c); $(".thread__add").hidden = true; $(".thread__leave").hidden = true; }
+    if (c) { setOpen(c); $(".thread__add").hidden = true; $(".thread__leave").hidden = true; $(".thread__invite").hidden = true; }
     else $(".thread__back").click();
   } catch (e) { st.textContent = e.message; st.hidden = false; }
 });

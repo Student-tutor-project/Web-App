@@ -15,6 +15,7 @@
 --   group   started by a volunteer: a name, at least 3 people, volunteers the starter already
 --           knows, and optionally one centre (which adds that centre's whole staff team;
 --           single staff members can't be added on their own).
+--           Members can also share an invite code or link (see "Group invites" below).
 --
 -- The safeguard, enforced here and not only in the page:
 --   * "Under 18" means born in a year that could still make you 17 this year (age this year
@@ -485,6 +486,107 @@ revoke all on function public.chat_my_conversations() from public, anon;
 grant execute on function public.chat_my_conversations() to authenticated;
 
 -- ---------------------------------------------------------------------------------------------
+-- Group invites: any volunteer in a group can make an invite code (shown as a link too) and
+-- send it outside the app, for example to a class. Someone with the code joins after logging in.
+--   * Codes last 7 days, can be replaced (old one stops working) or turned off.
+--   * Staff can't join by code: a centre only ever joins a group as its whole staff team.
+--   * The under-18 rule: you can only join by code if everyone in the group is in your age band
+--     (all under 18, or all adults), or the group includes a centre's staff team. Otherwise a
+--     member who already knows you has to add you. So a stranger adult can't use a code to get
+--     into a group of under-18s.
+--   * 10 wrong codes in an hour and you have to wait, so codes can't be guessed.
+-- ---------------------------------------------------------------------------------------------
+alter table public.chat_conversations add column if not exists invite_code text;
+alter table public.chat_conversations add column if not exists invite_expires_at timestamptz;
+create unique index if not exists chat_conversations_invite on public.chat_conversations (invite_code) where invite_code is not null;
+
+create table if not exists public.chat_join_attempts (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  at      timestamptz not null default now()
+);
+create index if not exists chat_join_attempts_user on public.chat_join_attempts (user_id, at);
+alter table public.chat_join_attempts enable row level security;   -- no policies: functions only
+revoke all on public.chat_join_attempts from anon, authenticated;
+
+create or replace function public.chat_group_invite(p_conv uuid, p_new boolean default false)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare v_conv chat_conversations; v_code text; c text; i int;
+  chars text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+begin
+  select * into v_conv from chat_conversations where id = p_conv;
+  if v_conv.track is distinct from 'group' or v_conv.status <> 'open' or not exists (
+       select 1 from chat_members where conversation_id = p_conv and user_id = auth.uid() and left_at is null and role = 'volunteer') then
+    raise exception 'Only volunteers in this group can invite people.';
+  end if;
+  if not p_new and v_conv.invite_code is not null and v_conv.invite_expires_at > now() then
+    return jsonb_build_object('code', v_conv.invite_code, 'expires_at', v_conv.invite_expires_at);
+  end if;
+  loop
+    c := '';
+    for i in 1..8 loop c := c || substr(chars, 1 + floor(random() * length(chars))::int, 1); end loop;
+    v_code := substr(c, 1, 4) || '-' || substr(c, 5, 4);
+    exit when not exists (select 1 from chat_conversations where invite_code = v_code);
+  end loop;
+  update chat_conversations set invite_code = v_code, invite_expires_at = now() + interval '7 days' where id = p_conv;
+  return jsonb_build_object('code', v_code, 'expires_at', now() + interval '7 days');
+end $$;
+
+create or replace function public.chat_group_invite_off(p_conv uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if not exists (select 1 from chat_members where conversation_id = p_conv and user_id = auth.uid() and left_at is null and role = 'volunteer') then
+    raise exception 'Only volunteers in this group can change its invite.';
+  end if;
+  update chat_conversations set invite_code = null, invite_expires_at = null where id = p_conv and track = 'group';
+end $$;
+
+create or replace function public.chat_join_group(p_code text)
+returns uuid language plpgsql security definer set search_path = public as $$
+declare
+  v_code  text := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g'));
+  v_conv  chat_conversations;
+  v_minor boolean;
+begin
+  if auth.uid() is null then raise exception 'Log in first'; end if;
+  if chat_is_staff(auth.uid()) then raise exception 'Centre staff join groups as a whole team, when a volunteer adds the centre.'; end if;
+  v_minor := chat_minor(auth.uid());
+  if v_minor is null then raise exception 'Fill in your volunteer profile first.'; end if;
+  if (select count(*) from chat_join_attempts where user_id = auth.uid() and at > now() - interval '1 hour') >= 10 then
+    raise exception 'Too many wrong codes. Wait an hour, then try again.';
+  end if;
+  if length(v_code) = 8 then v_code := substr(v_code, 1, 4) || '-' || substr(v_code, 5, 4); end if;
+
+  select * into v_conv from chat_conversations
+   where invite_code = v_code and track = 'group' and status = 'open' and invite_expires_at > now();
+  if v_conv.id is null then
+    -- returns null instead of raising, so the failed attempt is kept (a raise would undo it)
+    insert into chat_join_attempts (user_id) values (auth.uid());
+    return null;
+  end if;
+
+  if exists (select 1 from chat_members where conversation_id = v_conv.id and user_id = auth.uid() and left_at is null) then
+    return v_conv.id;   -- already in
+  end if;
+  if (select count(*) from chat_members where conversation_id = v_conv.id and left_at is null and role = 'volunteer') >= 30 then
+    raise exception 'This group is full (30 volunteers).';
+  end if;
+  -- the under-18 rule: a code only works where everyone is in your age band, or a centre team is in the group
+  if not exists (select 1 from chat_members where conversation_id = v_conv.id and left_at is null and role = 'staff')
+     and exists (select 1 from chat_members m where m.conversation_id = v_conv.id and m.left_at is null
+                  and coalesce(chat_minor(m.user_id), false) <> v_minor) then
+    raise exception 'This code can''t put adults and under-18s together in a group without a centre''s staff. Ask a member you volunteer with to add you.';
+  end if;
+
+  insert into chat_members (conversation_id, user_id, role, display_name, is_minor)
+  values (v_conv.id, auth.uid(), 'volunteer', chat_name(auth.uid()), v_minor)
+  on conflict (conversation_id, user_id) do update set left_at = null, is_minor = excluded.is_minor, joined_at = now();
+  return v_conv.id;
+end $$;
+
+revoke all on function public.chat_group_invite(uuid, boolean), public.chat_group_invite_off(uuid), public.chat_join_group(text) from public, anon;
+grant execute on function public.chat_group_invite(uuid, boolean), public.chat_group_invite_off(uuid), public.chat_join_group(text) to authenticated;
+
+-- ---------------------------------------------------------------------------------------------
 -- Clean-up: the new kinds of chat never "close", so delete them after 12 months with no message
 -- (unless a report is still open or recently reviewed). Older rules unchanged.
 -- ---------------------------------------------------------------------------------------------
@@ -498,6 +600,7 @@ begin
               and coalesce((select max(x.created_at) from chat_messages x where x.conversation_id = c.id), c.created_at)
                   < now() - interval '12 months'))
      and not exists (select 1 from chat_reports r where r.conversation_id = c.id and (r.status = 'open' or r.reviewed_at > now() - interval '24 months'));
+  delete from chat_join_attempts where at < now() - interval '1 day';
   if to_regclass('public.chat_guardian_views') is not null then   -- gone once parent tutoring is removed
     execute 'delete from public.chat_guardian_views where viewed_at < now() - interval ''12 months''';
   end if;

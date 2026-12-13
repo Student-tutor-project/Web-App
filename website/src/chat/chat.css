@@ -116,3 +116,8 @@ label.newchat__item input { width: 20px; height: 20px; flex: none; }
 .newchat__empty { padding: 14px 0; color: var(--muted); font-size: 15px; }
 .newchat [hidden] { display: none !important; }
 .thread__acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 16px; }
+.thread__invite[hidden], .newchat__join[hidden], .invite [hidden] { display: none !important; }
+.newchat__joinrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; }
+.newchat__joinrow input { text-transform: uppercase; letter-spacing: .08em; }
+.invite__code { margin: 0; font: 800 34px/1.1 var(--font); letter-spacing: .08em; color: var(--text); }
+.invite__link { margin: 0; font-size: 14px; color: var(--text-2); overflow-wrap: anywhere; user-select: all; }
