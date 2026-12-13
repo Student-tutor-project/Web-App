@@ -1,6 +1,7 @@
 // Student volunteer profile: first name, level, birth year and subjects.
 // Live: my_via() and save_volunteer_profile() (via_groups).
 // ?demo runs the same page on sample data in memory.
+import { pendingJoin } from "./chat/pending-join.js";
 import "./style.css";
 import "./centres.css";
 import "./profile.css";
@@ -84,7 +85,11 @@ volForm.addEventListener("submit", async (e) => {
   if (!v.birth_year) return fail(f, "Choose the year you were born.");
   if (!v.subjects.length) return fail(f, "Choose at least one subject.");
   busy = true;
-  try { await store.saveVolunteer(v); done(f, "Saved. You can now apply for roles on the volunteer page."); }
+  try {
+    await store.saveVolunteer(v);
+    if (!DEMO && pendingJoin()) { location.href = "./messages.html"; return; }   // invited to a group chat: join it now
+    done(f, "Saved. You can now apply for roles on the volunteer page.");
+  }
   catch (ex) { fail(f, explain(ex)); }
   busy = false;
 });
