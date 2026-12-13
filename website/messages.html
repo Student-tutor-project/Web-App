@@ -36,7 +36,8 @@
       <div class="chat__side">
         <div class="chat__head">
           <h1 id="chat-h">Messages</h1>
-          <p>A chat opens when a community centre accepts you as a volunteer. You can't message anyone else.</p>
+          <p>Message a community centre, someone you volunteer with, or start a group. Centre chats always include the centre's whole staff team.</p>
+          <div><button type="button" class="btn btn--primary btn--small chat__new" hidden>New chat</button></div>
         </div>
         <ul class="chat__list" aria-label="Your chats"></ul>
       </div>
@@ -48,7 +49,11 @@
             <h2 class="thread__title"></h2>
             <p class="thread__people"></p>
           </div>
+          <div class="thread__acts">
+          <button type="button" class="thread__report-all thread__add" hidden>Add people</button>
+          <button type="button" class="thread__report-all thread__leave" hidden>Leave group</button>
           <button type="button" class="thread__report-all lesson__report">Report this chat</button>
+          </div>
         </div>
         <p class="thread__safe"></p>
         <ol class="thread__msgs"></ol>
@@ -88,6 +93,48 @@
       <div class="view__actions">
         <button class="btn btn--primary" type="submit" value="send">Send report</button>
         <button class="btn btn--quiet" type="submit" value="cancel" formnovalidate>Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="report newchat" id="newchat" aria-labelledby="newchat-h">
+    <form class="report__form" method="dialog" novalidate>
+      <h2 id="newchat-h">New chat</h2>
+      <div class="chips newchat__tabs" role="radiogroup" aria-label="Kind of chat">
+        <button type="button" class="chip" role="radio" aria-checked="true" data-tab="centre">A centre</button>
+        <button type="button" class="chip" role="radio" aria-checked="false" data-tab="direct">One person</button>
+        <button type="button" class="chip" role="radio" aria-checked="false" data-tab="group">Group</button>
+      </div>
+
+      <div class="newchat__pane" data-pane="centre">
+        <p class="field__hint newchat__centre-hint">You'll chat with the centre's whole staff team, not one person.</p>
+        <ul class="newchat__list" data-list="centres"></ul>
+      </div>
+
+      <div class="newchat__pane" data-pane="direct" hidden>
+        <p class="field__hint">People you volunteer with or already chat with. Adults and under-18s can't have one-to-one chats; use a group or the centre chat instead.</p>
+        <ul class="newchat__list" data-list="people"></ul>
+      </div>
+
+      <div class="newchat__pane" data-pane="group" hidden>
+        <div class="field">
+          <label class="field__label" for="group-name">Group name</label>
+          <input id="group-name" type="text" maxlength="60" placeholder="e.g. Saturday reading team" />
+        </div>
+        <div class="field">
+          <span class="field__label">Who's in it <span class="field__opt">(at least 2 others)</span></span>
+          <ul class="newchat__list" data-list="pick"></ul>
+        </div>
+        <div class="field">
+          <label class="field__label" for="group-centre">Add a centre's staff team <span class="field__opt">(optional)</span></label>
+          <select id="group-centre"><option value="">No centre</option></select>
+        </div>
+      </div>
+
+      <p class="error" role="alert" hidden></p>
+      <div class="view__actions">
+        <button class="btn btn--primary newchat__go" type="submit" value="go" hidden>Start group</button>
+        <button class="btn btn--quiet" type="submit" value="cancel" formnovalidate>Close</button>
       </div>
     </form>
   </dialog>
