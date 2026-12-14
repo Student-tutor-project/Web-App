@@ -46,6 +46,14 @@ const fit = () => {
     if (o.hidden) o.querySelector('input').checked = false;
   });
 };
+/* Long term or short term: show only the roles that match */
+const term = () => {
+  const t = form.querySelector('[name=term]:checked')?.value;
+  form.querySelectorAll('.pick[data-term]').forEach((p) => {
+    p.hidden = !!t && p.dataset.term !== t;
+    if (p.hidden) p.querySelector('input').checked = false;
+  });
+};
 const open = (i) => [...steps[i].querySelectorAll('.q')].filter((q) => !q.hidden);
 const firstBad = (i) => open(i).filter((q) => { const m = fault(q); mark(q, m); return m; })[0];
 
@@ -80,7 +88,7 @@ function show(i, focus = true) {
 }
 
 form.addEventListener('input', (e) => {
-  depend(); fit();
+  depend(); fit(); term();
   const q = e.target.closest('.q');
   if (q?.querySelector('.q__err')) mark(q, fault(q));
 });
@@ -145,5 +153,5 @@ try {
     if (open(0).every((q) => !fault(q))) begin = 1;
   }
 } catch { /* nothing carried over: start from the first question */ }
-depend(); fit();
+depend(); fit(); term();
 show(begin, false);

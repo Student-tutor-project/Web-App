@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=27" />
+  <link rel="stylesheet" href="./demo.css?v=28" />
 </head>
 <body>
   <header class="bar">
@@ -49,19 +49,38 @@
       <section class="step" hidden>
         <h2 tabindex="-1">Open roles right now</h2>
         <p class="step__lead">Have a look and pick one. Posted by community centres we've checked.</p>
-        <fieldset class="q picks" data-name="Role" data-need="Choose a role."><legend class="sr">Open roles</legend><label class="pick"><input type="radio" name="role" value="Homework club helpers" data-at="Kampong Ubi Community Club, Ubi" />
+        <fieldset class="q" data-name="How long" data-need="Choose long term or short term."><legend>How long can you help?</legend><div class="chips terms"><label class="opt"><input type="radio" name="term" value="Long term" /><span>Long term<small>A term or a semester, same time each week</small></span></label><label class="opt"><input type="radio" name="term" value="Short term" /><span>Short term<small>One tutoring session, no weekly slot</small></span></label></div></fieldset>
+        <fieldset class="q picks" data-name="Role" data-need="Choose a role."><legend class="sr">Open roles</legend><label class="pick" data-term="Long term"><input type="radio" name="role" value="Homework club helpers" data-at="Kampong Ubi Community Club, Ubi" />
           <span class="pick__top"><span>Kampong Ubi Community Club, Ubi</span><span class="pick__left">4 places left</span></span>
+          <span class="pick__term">Long term, one term</span>
           <span class="pick__t">Homework club helpers</span>
           <span class="pick__w">Sit with Primary 3 to 6 children while they do their school homework. Explain what they're stuck on; don't do it for them.</span>
           <span class="pick__for"><b>Looking for:</b> English, Maths, for Primary 3 to 6</span>
           <span class="pick__dl"><span><small>When</small>Wednesdays, 3 to 5 pm</span><span><small>Starts</small>14 Jan</span></span>
           <span class="pick__age">For volunteers aged 13 and up</span>
-        </label><label class="pick"><input type="radio" name="role" value="Reading buddies" data-at="Kampong Ubi Community Club, Ubi" />
+        </label><label class="pick" data-term="Long term"><input type="radio" name="role" value="Reading buddies" data-at="Kampong Ubi Community Club, Ubi" />
           <span class="pick__top"><span>Kampong Ubi Community Club, Ubi</span><span class="pick__left">5 places left</span></span>
+          <span class="pick__term">Long term, one semester</span>
           <span class="pick__t">Reading buddies</span>
           <span class="pick__w">Read picture books and short chapters one to one with Primary 1 and 2 children, then talk about the story.</span>
           <span class="pick__for"><b>Looking for:</b> English, for Primary 1 and 2</span>
           <span class="pick__dl"><span><small>When</small>Saturdays, 10 to 11.30 am</span><span><small>Starts</small>10 Jan</span></span>
+          <span class="pick__age">For volunteers aged 13 and up</span>
+        </label><label class="pick" data-term="Short term"><input type="radio" name="role" value="Exam help, one session" data-at="Taman Jurong Community Club, Jurong West" />
+          <span class="pick__top"><span>Taman Jurong Community Club, Jurong West</span><span class="pick__left">3 places left</span></span>
+          <span class="pick__term">Short term, one session</span>
+          <span class="pick__t">Exam help, one session</span>
+          <span class="pick__w">Go through a past-year paper with Primary 5 and 6 children the week before their exams. Come once.</span>
+          <span class="pick__for"><b>Looking for:</b> Maths, Science, for Primary 5 and 6</span>
+          <span class="pick__dl"><span><small>When</small>Saturday 7 Feb, 2 to 4 pm</span><span><small>Length</small>One session</span></span>
+          <span class="pick__age">For volunteers aged 13 and up</span>
+        </label><label class="pick" data-term="Short term"><input type="radio" name="role" value="Spelling practice, one session" data-at="Kampong Ubi Community Club, Ubi" />
+          <span class="pick__top"><span>Kampong Ubi Community Club, Ubi</span><span class="pick__left">2 places left</span></span>
+          <span class="pick__term">Short term, one session</span>
+          <span class="pick__t">Spelling practice, one session</span>
+          <span class="pick__w">Help Primary 1 and 2 children practise this week's spelling list in small groups.</span>
+          <span class="pick__for"><b>Looking for:</b> English, for Primary 1 and 2</span>
+          <span class="pick__dl"><span><small>When</small>Sunday 18 Jan, 10 am to 12 pm</span><span><small>Length</small>One session</span></span>
           <span class="pick__age">For volunteers aged 13 and up</span>
         </label></fieldset>
         <fieldset class="q" data-name="Volunteering" data-need="Choose one."><legend>Are you applying alone or with a group?<small>One person starts the group and shares its code. Everyone else joins with the code from their own account.</small></legend><div class="chips"><label class="opt"><input type="radio" name="group" value="On my own" /><span>On my own</span></label><label class="opt"><input type="radio" name="group" value="Start a group" /><span>Start a group</span></label><label class="opt"><input type="radio" name="group" value="Join a group with a code" /><span>Join a group with a code</span></label></div></fieldset>
@@ -99,6 +118,6 @@
       <div class="step__nav"><a class="btn btn--primary" href="./index.html">Back to the room</a></div>
     </div>
   </main>
-  <script type="module" src="./join.js?v=27"></script>
+  <script type="module" src="./join.js?v=28"></script>
 </body>
 </html>

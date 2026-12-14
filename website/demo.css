@@ -538,3 +538,10 @@ html{color-scheme:dark;scrollbar-color:#2c4255 #0c141d}
 .pick__age{font-size:15px;color:var(--text-2)}
 .join .pick{display:flex!important;flex-direction:column;align-items:stretch;gap:12px;grid-template-columns:none!important}.join .pick>span{display:block;width:auto;min-width:0}.join .pick>.pick__top,.join .pick>.pick__dl{display:flex}
 .tag{padding:5px 12px;background:var(--navy-2);color:var(--warm);font-weight:700;border-radius:var(--end)}
+/* Long term / short term */
+.opt span:has(small){flex-direction:column;align-items:flex-start;justify-content:center;padding-top:10px;padding-bottom:10px}
+.opt span small{margin-top:2px;font-size:14px;font-weight:400;color:var(--text-2)}
+.opt input:checked+span small{color:var(--ink)}
+.pick__term{justify-self:start;align-self:flex-start;padding:4px 12px;font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--ink);background:var(--sun);border-radius:var(--end)}
+.pick[data-term="Short term"] .pick__term{background:var(--warm)}
+.join .pick[hidden]{display:none!important}
