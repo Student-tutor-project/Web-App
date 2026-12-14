@@ -3,47 +3,41 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Volunteer tutoring in Singapore | VIA hours | Student Tutor</title>
-  <meta name="description" content="Find tuition volunteer roles at Singapore community centres. Apply alone or with your class, help kids with their homework, and get your VIA hours confirmed." />
-  <meta name="theme-color" content="#13204A" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Student Tutor" />
-  <meta property="og:locale" content="en_SG" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta property="og:title" content="Volunteer tutoring in Singapore | Student Tutor" />
-  <meta property="og:description" content="Homework clubs, reading buddies and exam prep at community centres across Singapore. Free to join, with VIA hours confirmed by the centre." />
-  <meta property="og:image" content="./img/hero.jpg" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2313204A'/%3E%3Cpath d='M8 21 Q16 7 24 17' fill='none' stroke='%23FFE14D' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='21' r='3.6' fill='%23FFE14D'/%3E%3Ccircle cx='24' cy='20' r='3.2' fill='none' stroke='%23FFE14D' stroke-width='2'/%3E%3C/svg%3E" />
+  <title>Volunteer tutoring in Singapore | VIA hours | Rung</title>
+  <meta name="description" content="Rung is where Singapore students find tuition volunteering. Homework clubs and reading buddies at community centres near you, free to join." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0C141D" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='20 20 200 200'%3E%3Crect x='20' y='20' width='200' height='200' rx='48' fill='%232B2D6E'/%3E%3Cpath d='M139 145H65a13 13 0 0 0 0 26H139a3 3 0 0 0 0-6H67a7 7 0 0 1 0-14H139a3 3 0 0 0 0-6z' fill='%23FFFFFF' fill-opacity='0.5'/%3E%3Cpath d='M68 154H136v8H68a4 4 0 0 1 0-8z' fill='%23FFFFFF' fill-opacity='0.26'/%3E%3Cpath d='M165 107H91a13 13 0 0 0 0 26H165a3 3 0 0 0 0-6H93a7 7 0 0 1 0-14H165a3 3 0 0 0 0-6z' fill='%23FFFFFF' fill-opacity='0.82'/%3E%3Cpath d='M94 116H162v8H94a4 4 0 0 1 0-8z' fill='%23FFFFFF' fill-opacity='0.42'/%3E%3Cpath d='M191 69H117a13 13 0 0 0 0 26H191a3 3 0 0 0 0-6H119a7 7 0 0 1 0-14H191a3 3 0 0 0 0-6z' fill='%23FFB020'/%3E%3Cpath d='M120 78H188v8H120a4 4 0 0 1 0-8z' fill='%23FFE3AE'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="preload" as="image" href="./img/hero.jpg" fetchpriority="high" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="./img/room.webp?v=27" fetchpriority="high" />
   <!-- the room's models start downloading with the page, not after the scripts run -->
-  <link rel="preload" as="fetch" href="./model/chair.glb" crossorigin="anonymous" />
-  <link rel="preload" as="fetch" href="./model/room.glb" crossorigin="anonymous" />
-  <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"Organization","name":"Student Tutor","description":"A free Singapore site that connects student volunteers with community centres that need tuition help, and confirms VIA hours.","areaServed":"SG","sameAs":["https://www.instagram.com/studenttutor"]}
-  </script>
+  <link rel="preload" as="fetch" href="./model/chair.glb?v=27" crossorigin="anonymous" />
+  <link rel="preload" as="fetch" href="./model/room.glb?v=27" crossorigin="anonymous" />
+  <script type="module" crossorigin src="./assets/main-B9XiFTEs.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
+  <link rel="modulepreload" crossorigin href="./assets/supabase-Cg1X4SW1.js">
+  <link rel="modulepreload" crossorigin href="./assets/account-YYCh8IjZ.js">
+  <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
+  <link rel="stylesheet" href="./demo.css?v=27" />
 </head>
 <body>
-  <img class="stage-poster" src="./img/hero.jpg" alt="" aria-hidden="true" fetchpriority="high" />
+  <a class="skip" href="#tutors">Skip to how to apply</a>
+  <img class="stage-poster" src="./img/room.webp?v=27" alt="" aria-hidden="true" fetchpriority="high" />
   <canvas id="stage" aria-hidden="true"></canvas>
   <div class="stage-dim" aria-hidden="true"></div>
+  <div class="blade" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="stage-load" aria-hidden="true"></div>
 
   <header class="bar">
-    <a class="brand" href="#top" aria-label="Student Tutor, back to top">
-      <svg class="brand__mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M7 20 Q20 2 33 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="7" cy="20" r="4.5" fill="currentColor"/><circle cx="33" cy="19" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
-      <span>Student Tutor</span>
-    </a>
+    <a class="brand" href="#top" aria-label="Rung, back to top"><svg class="brand__mark" viewBox="20 20 200 200" aria-hidden="true"><rect x="20" y="20" width="200" height="200" rx="48" fill="#2B2D6E"/><path d="M139 145H65a13 13 0 0 0 0 26H139a3 3 0 0 0 0-6H67a7 7 0 0 1 0-14H139a3 3 0 0 0 0-6z" fill="#FFFFFF" fill-opacity="0.5"/><path d="M68 154H136v8H68a4 4 0 0 1 0-8z" fill="#FFFFFF" fill-opacity="0.26"/><path d="M165 107H91a13 13 0 0 0 0 26H165a3 3 0 0 0 0-6H93a7 7 0 0 1 0-14H165a3 3 0 0 0 0-6z" fill="#FFFFFF" fill-opacity="0.82"/><path d="M94 116H162v8H94a4 4 0 0 1 0-8z" fill="#FFFFFF" fill-opacity="0.42"/><path d="M191 69H117a13 13 0 0 0 0 26H191a3 3 0 0 0 0-6H119a7 7 0 0 1 0-14H191a3 3 0 0 0 0-6z" fill="#FFB020"/><path d="M120 78H188v8H120a4 4 0 0 1 0-8z" fill="#FFE3AE"/></svg><span>rung</span></a>
     <nav class="bar__nav" aria-label="Main">
-      <a class="nav-notutor" href="#trust">Safety</a>
-      <a class="nav-tutor" href="./guidelines.html">Safety<span class="nav-long"> guidelines</span></a>
-      <a class="nav-vol bar__volunteer" href="./volunteer.html">Volunteer</a>
-      <a class="nav-tutor bar__profile" href="./profile.html">Profile</a>
-      <a class="nav-out bar__centres" href="./centres.html">For centres</a>
-      <button type="button" class="btn btn--primary btn--small nav-out" data-account="signup" data-role="tutor">Sign up to volunteer</button>
+      <a href="#trust">Safety</a>
+      <a href="#tutors">Volunteer</a>
+      <a href="#ways">For centres</a>
       <button type="button" class="bar__login" data-account="login">Log in</button>
+      <a class="btn btn--primary btn--small" href="./volunteer.html" data-seat="teach">Sign up to volunteer</a>
     </nav>
   </header>
 
@@ -60,6 +54,13 @@
         <button type="button" role="tab" aria-selected="false" data-mode="signup">Sign up</button>
       </div>
 
+      <div class="field" data-only="signup">
+        <span class="field__label" id="role-l">I am a</span>
+        <div class="chips" role="radiogroup" aria-labelledby="role-l" data-name="role">
+          <button type="button" class="chip" role="radio" aria-checked="true" data-value="parent">Centre</button>
+          <button type="button" class="chip" role="radio" aria-checked="false" data-value="tutor">Student volunteer</button>
+        </div>
+      </div>
       <div class="field" data-only="signup">
         <label class="field__label" for="acc-name">Your name</label>
         <input id="acc-name" name="name" autocomplete="name" />
@@ -82,91 +83,117 @@
       <h2 class="account__done-h">You're logged in</h2>
       <p class="account__done-text"></p>
       <div class="account__done-actions">
-        <button type="button" class="btn btn--primary" data-goto-book>Find a volunteering role</button>
+        <button type="button" class="btn btn--primary" data-goto-book>Continue</button>
         <button type="button" class="btn btn--quiet" data-close>Close</button>
       </div>
     </div>
+    <p class="demo-note">Accounts are switched off in this demo. Please don't type a real password.</p>
   </dialog>
 
+  <nav class="rail" aria-label="Story"><a href="#top" aria-label="Help a child with their homework. Earn your VIA hours."></a><a href="#story-2" aria-label="Pick a role that fits your week."></a><a href="#story-3" aria-label="Sign up with your CCA or class."></a><a href="#story-4" aria-label="The centre signs off your hours."></a><a href="#story-5" aria-label="Help a child who needs it."></a></nav>
+  <div class="leave" aria-hidden="true"></div>
+
   <main id="page">
-    <section id="story" aria-label="What Student Tutor is">
+    <section id="story" aria-label="What Rung is">
       <div class="beat beat--right beat--hero" id="top">
-        <h1>Help a child with their homework. <span class="hl">Earn your VIA hours.</span></h1>
-        <p>Student Tutor is where Singapore students find tuition volunteering. Homework clubs and reading buddies at community centres near you, free to join.</p>
-        <p class="beat__hint">Pick a seat in the room to sign up, or tap the laptop to log in.</p>
-        <div class="beat__actions">
-          <a class="btn btn--primary" href="./volunteer.html">See open roles</a>
-        </div>
+        <h1><span class="ln" style="--n:0">Help a child</span> <span class="ln" style="--n:1">with their homework.</span> <span class="ln" style="--n:2">Earn your VIA hours.</span></h1>
+        <form class="seat" novalidate>
+          <div class="seat__who" role="radiogroup" aria-label="Who you are">
+            <label><input type="radio" name="mode" value="teach" checked /><span>I'm a student</span></label>
+            <label><input type="radio" name="mode" value="centre" /><span>I run a centre</span></label>
+          </div>
+          <p class="say" data-mode="centre" hidden><span class="say__w">We run a community centre and need help with</span> <select name="subject" aria-label="Which subject" data-need="Choose a subject first."><option value="">which subject</option><option value="English">English</option><option value="Maths">Maths</option><option value="Science">Science</option><option value="Chinese">Chinese</option><option value="Malay">Malay</option><option value="Tamil">Tamil</option></select> <select name="day" aria-label="Which day" data-need="Choose a day."><option value="">which day</option><option value="Mondays">on Mondays</option><option value="Tuesdays">on Tuesdays</option><option value="Wednesdays">on Wednesdays</option><option value="Thursdays">on Thursdays</option><option value="Fridays">on Fridays</option><option value="Saturdays">on Saturdays</option><option value="Sundays">on Sundays</option></select></p>
+          <p class="say" data-mode="teach"><span class="say__w">I'd like to teach, and I'm</span> <select name="age" aria-label="Your age" data-need="Choose your age first."><option value="">your age</option><option value="18 or over">18 or over</option><option value="Under 18">under 18</option></select></p>
+          <div class="seat__go">
+            <button type="submit" class="btn btn--primary">Sign up to volunteer</button>
+            <p class="seat__note" aria-live="polite"></p>
+          </div>
+        </form>
         <div class="seats" role="group" aria-label="Take a seat">
-          <button type="button" class="sign" data-choice="tutor" data-account="signup" data-role="tutor">
-            <span class="sign__card"><span class="sign__title">Volunteer's chair</span><span class="sign__sub">Sign up as a student</span></span>
-          </button>
-          <button type="button" class="sign" data-choice="student" data-account="link" data-href="./centres.html">
-            <span class="sign__card"><span class="sign__title">Centre's chair</span><span class="sign__sub">For community centres</span></span>
-          </button>
-          <button type="button" class="sign" data-choice="laptop" data-account="login">
-            <span class="sign__card"><span class="sign__title">Laptop</span><span class="sign__sub">Log in</span></span>
-          </button>
+          <button type="button" class="sign" data-choice="tutor"><span class="sign__card"><span class="sign__title">Volunteer's chair</span><span class="sign__sub">Sign up as a student</span></span></button>
+          <button type="button" class="sign" data-choice="student"><span class="sign__card"><span class="sign__title">Centre's chair</span><span class="sign__sub">For community centres</span></span></button>
+          <button type="button" class="sign" data-choice="laptop" data-account="login"><span class="sign__card"><span class="sign__title">Laptop</span><span class="sign__sub">Log in</span></span></button>
         </div>
       </div>
-      <div class="beat beat--right">
+      <div class="beat beat--right" id="story-2">
         <h2>Pick a role that fits your week.</h2>
         <p>Community centres across Singapore post homework clubs, reading buddy sessions and exam prep. Filter by subject, level and how far you can travel.</p>
+        <p class="fact"><strong>13+</strong><span>open to students aged 13 and up</span></p>
       </div>
-      <div class="beat beat--right">
+      <div class="beat beat--right" id="story-3">
         <h2>Sign up with your CCA or class.</h2>
         <p>One of you starts a group and shares the code. The centre gets a single application and replies to everyone at once.</p>
+        <p class="fact"><strong>1</strong><span>code for your whole group</span></p>
       </div>
-      <div class="beat beat--right">
+      <div class="beat beat--right" id="story-4">
         <h2>The centre signs off your hours.</h2>
         <p>After each session you log your time and the centre confirms it, so you have a record for VIA.</p>
+        <p class="fact"><strong>1</strong><span>tap for the centre to confirm a session</span></p>
       </div>
-      <div class="beat beat--right">
+      <div class="beat beat--right" id="story-5">
         <h2>Help a child who needs it.</h2>
         <p>Centres know which children need a hand. You bring the time.</p>
-        <div class="beat__actions">
-          <a class="btn btn--primary" href="./volunteer.html">See open roles</a>
-        </div>
+        <p class="fact"><strong>S$0</strong><span>to join, for you and the children</span></p>
+      </div>
+    </section>
+
+    <div class="below stage-cover">
+    <section class="sec ways" id="ways" aria-labelledby="ways-h">
+      <h2 id="ways-h">Run a community centre? Post a role.</h2>
+      <div class="duo">
+        <article>
+          <h3>Post what you need</h3>
+          <dl>
+            <div><dt>You post</dt><dd>The subject, the level, the day and time, and how many students. It takes about two minutes</dd></div>
+            <div><dt>Students apply</dt><dd>Alone or as a group. You see each student's first name, level and subjects</dd></div>
+            <div><dt>You confirm</dt><dd>Their hours, with one tap, so the hours they show their school are real</dd></div>
+          </dl>
+          <a class="btn btn--primary" href="./centre.html" data-seat="centre">Post a role</a>
+        </article>
+        <article>
+          <h3>Founding centres get in first</h3>
+          <dl>
+            <div><dt>Set up by hand</dt><dd>We're starting with ten centres. After a short call, we send your staff a private link</dd></div>
+            <div><dt>You get</dt><dd>Private roles for a partner school, a report every term, and one named contact</dd></div>
+            <div><dt>We never ask for</dt><dd>Household income, children's names, or NRIC numbers</dd></div>
+          </dl>
+          <a class="btn btn--primary" href="./centre.html" data-seat="centre">Apply to be a founding centre</a>
+        </article>
       </div>
     </section>
 
 
-    <section id="trust" class="trust" aria-labelledby="trust-h">
-      <h2 id="trust-h">How we keep volunteering safe</h2>
-      <ul class="trust__list">
+    <section class="sec cut teach" id="tutors" aria-labelledby="tutors-h">
+      <div class="teach__head">
+        <h2 id="tutors-h">How to apply, in three steps.</h2>
+        <p>Open to students aged 13 and up.</p>
+        <a class="btn btn--primary" href="./volunteer.html" data-seat="teach">Sign up to volunteer</a>
+      </div>
+      <div class="deal">
+        <div><h3>Three steps</h3><ul>
+        <li><strong>Sign up.</strong> Add your first name, level and subjects.</li>
+        <li><strong>Pick a role.</strong> Filter by subject, level and place, then apply in one tap, alone or with your CCA.</li>
+        <li><strong>Teach and log hours.</strong> The centre confirms each session for your VIA record.</li></ul></div>
+        <div><h3>With your CCA or class</h3><ul>
+        <li><strong>One of you starts a group.</strong> Give it a name, and you get a code to share.</li>
+        <li><strong>The rest join with the code.</strong> Everyone needs their own account first.</li>
+        <li><strong>The centre answers once.</strong> It accepts or declines the whole group together.</li></ul></div>
+      </div>
+    </section>
+
+    <section class="sec safe" id="trust" aria-labelledby="trust-h">
+      <h2 id="trust-h"><span>How we keep</span> <span>volunteering safe</span></h2>
+      <ul class="rules">
         <li><h3>Checked centres</h3><p>We vet every centre before it can post a role.</p></li>
         <li><h3>Parent consent</h3><p>Under-18s need a signed consent form before a centre accepts them.</p></li>
         <li><h3>Private by default</h3><p>Centres see your first name, level and subjects. Nothing else.</p></li>
-        <li><h3>Staff in every chat</h3><p>No adult alone with an under-18, no phone numbers, and a Report button on every chat.</p></li>
-      </ul>
+        <li><h3>Staff in every chat</h3><p>No adult alone with an under-18, no phone numbers, and a Report button on every chat.</p></li></ul>
     </section>
 
-    <section id="tutors" class="tutors-for" aria-labelledby="tutors-h">
-      <div class="tutors-for__head">
-        <h2 id="tutors-h">How to apply, in <span class="hl">three steps.</span></h2>
-        <p>Open to students aged 13 and up.</p>
-        <button type="button" class="btn btn--primary" data-account="signup" data-role="tutor">Sign up to volunteer</button>
-      </div>
-      <ol class="tutors-for__list">
-        <li><strong>1. Sign up.</strong> Add your first name, level and subjects.</li>
-        <li><strong>2. Pick a role.</strong> Filter by subject, level and place, then apply in one tap, alone or with your CCA.</li>
-        <li><strong>3. Teach and log hours.</strong> The centre confirms each session for your VIA record.</li>
-      </ol>
-    </section>
-
-    <section id="free" class="free" aria-labelledby="free-h">
-      <img class="free__img" src="./img/free.jpg" alt="" loading="lazy" />
-      <div class="free__copy">
-        <h2 id="free-h"><span class="hl hl--leaf">Run a community centre?</span> Post a role.</h2>
-        <p>Post what you need, accept the volunteers you want and confirm their hours.</p>
-        <a class="btn btn--quiet" href="./centres.html">Student Tutor for centres</a>
-      </div>
-    </section>
-
-    <section id="faq" class="faq" aria-labelledby="faq-h">
-      <h2 id="faq-h">FAQ</h2>
-      <div class="faq__list">
-        <details><summary>Can I volunteer to give free tuition in Singapore?</summary><p>Yes. Pick an open role on Student Tutor and apply. You won't be paid and it costs you nothing. You get teaching experience and VIA hours confirmed by the centre.</p></details>
+    <section class="sec ask" id="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h">Questions</h2>
+      <div>
+        <details><summary>Can I volunteer to give free tuition in Singapore?</summary><p>Yes. Pick an open role on Rung and apply. You won't be paid and it costs you nothing. You get teaching experience and VIA hours confirmed by the centre.</p></details>
         <details><summary>How old do I need to be to volunteer?</summary><p>13 or older, and each role sets its own minimum age. If you're under 18, the centre needs a consent form signed by a parent before it accepts you.</p></details>
         <details><summary>Can I volunteer with my friends or CCA?</summary><p>Yes. One of you starts a group and the rest join with its code. The centre accepts or declines the whole group together.</p></details>
         <details><summary>Where do the sessions happen?</summary><p>At the community centre, with its staff around. Every role lists the place and the time.</p></details>
@@ -175,27 +202,28 @@
       </div>
     </section>
 
-    <section class="cta" aria-labelledby="cta-h">
-      <h2 id="cta-h">Find a role for <span class="hl">this term.</span></h2>
-      <p>See which centres need volunteers now.</p>
-      <a class="btn btn--primary" href="./volunteer.html">See open roles</a>
+    <section class="sec cut last" aria-labelledby="cta-h">
+      <h2 id="cta-h">Find a role for this term.</h2>
+      <div class="last__go">
+        <a class="btn btn--primary" href="./volunteer.html" data-seat="teach">See open roles</a>
+        <a class="btn btn--quiet" href="./centre.html" data-seat="centre">For centres</a>
+      </div>
     </section>
 
-    <footer class="footer stage-cover">
-      <div class="footer__brand">
-        <svg class="brand__mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M7 20 Q20 2 33 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="7" cy="20" r="4.5" fill="currentColor"/><circle cx="33" cy="19" r="4" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
-        <p class="footer__name">Student Tutor</p>
+    <footer class="footer">
+      <div class="footer__brand"><svg class="brand__mark" viewBox="20 20 200 200" aria-hidden="true"><rect x="20" y="20" width="200" height="200" rx="48" fill="#2B2D6E"/><path d="M139 145H65a13 13 0 0 0 0 26H139a3 3 0 0 0 0-6H67a7 7 0 0 1 0-14H139a3 3 0 0 0 0-6z" fill="#FFFFFF" fill-opacity="0.5"/><path d="M68 154H136v8H68a4 4 0 0 1 0-8z" fill="#FFFFFF" fill-opacity="0.26"/><path d="M165 107H91a13 13 0 0 0 0 26H165a3 3 0 0 0 0-6H93a7 7 0 0 1 0-14H165a3 3 0 0 0 0-6z" fill="#FFFFFF" fill-opacity="0.82"/><path d="M94 116H162v8H94a4 4 0 0 1 0-8z" fill="#FFFFFF" fill-opacity="0.42"/><path d="M191 69H117a13 13 0 0 0 0 26H191a3 3 0 0 0 0-6H119a7 7 0 0 1 0-14H191a3 3 0 0 0 0-6z" fill="#FFB020"/><path d="M120 78H188v8H120a4 4 0 0 1 0-8z" fill="#FFE3AE"/></svg>
+        <p class="footer__name">rung</p>
         <p>Volunteer tutoring at community centres.</p>
       </div>
-      <address class="footer__contact">
-        <a href="mailto:hello@studenttutor.example">hello@studenttutor.example</a>
-        <a href="https://www.instagram.com/studenttutor">Instagram @studenttutor</a>
-        <span>Singapore</span>
-      </address>
-      <p class="footer__legal">© 2026 Student Tutor. <a href="./safety.html">Safety, privacy and terms</a> · <a href="./guidelines.html">Safety<span class="nav-long"> guidelines</span></a> · <a href="./centres.html">For centres</a></p>
+      <nav class="footer__links" aria-label="Footer">
+        <a href="./volunteer.html">Volunteer</a>
+        <a href="./centre.html">For centres</a>
+        <a href="./index.html#trust">Safety</a>
+      </nav>
+      <p class="footer__legal">© 2026 Rung, Singapore. A student-run volunteer project. This is a demo, so nothing you type is sent or saved.</p>
     </footer>
+    </div>
   </main>
-
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="./demo.js?v=27"></script>
 </body>
 </html>
