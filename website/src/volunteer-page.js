@@ -31,6 +31,9 @@ const levelsLine = (ls) => {
   const [a, b] = [l[0], l[l.length - 1]];
   return a.split(" ")[0] === b.split(" ")[0] ? `${a} to ${b.split(" ")[1]}` : `${a} to ${b}`;
 };
+// Long term (a term or a semester) or short term (one session). Blank if the column isn't there yet.
+const termLine = (r) => r.commitment === "short" ? "Short term, one session"
+  : r.commitment === "long" ? `Long term, one ${r.commitment_length === "semester" ? "semester" : "term"}` : "";
 const fmtCode = (c) => String(c || "").replace(/^(...)(...)$/, "$1-$2");
 const STATUS = {
   waiting: ["ui-tag--wait", "Waiting for the centre"],
@@ -261,6 +264,7 @@ function renderRoles() {
       ${r.photo || r.centre_cover ? `<img class="ui-role__photo" src="${esc(r.photo || r.centre_cover)}" alt="" loading="lazy" />` : ""}
       <div class="ui-role__top"><span class="ui-role__where">${esc(r.centre)}${r.area ? `, ${esc(r.area)}` : ""}</span>
         <span class="ui-tag ${left ? "ui-tag--open" : "ui-tag--wait"}">${left ? `${plural(left, "place")} left` : "Full"}</span></div>
+      ${termLine(r) ? `<p class="vol__muted"><strong>${termLine(r)}</strong></p>` : ""}
       <h3 class="ui-role__title">${esc(r.title)}</h3>
       <p class="ui-role__what">${esc(r.what)}</p>
       ${r.serves ? `<p class="vol__serves">${esc(r.serves)}</p>` : ""}
