@@ -11,20 +11,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="preload" as="image" href="./img/room.webp?v=27" fetchpriority="high" />
+  <link rel="preload" as="image" href="./img/room.webp?v=28" fetchpriority="high" />
   <!-- the room's models start downloading with the page, not after the scripts run -->
-  <link rel="preload" as="fetch" href="./model/chair.glb?v=27" crossorigin="anonymous" />
-  <link rel="preload" as="fetch" href="./model/room.glb?v=27" crossorigin="anonymous" />
+  <link rel="preload" as="fetch" href="./model/chair.glb?v=28" crossorigin="anonymous" />
+  <link rel="preload" as="fetch" href="./model/room.glb?v=28" crossorigin="anonymous" />
   <script type="module" crossorigin src="./assets/main-B9XiFTEs.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
   <link rel="modulepreload" crossorigin href="./assets/supabase-Cg1X4SW1.js">
   <link rel="modulepreload" crossorigin href="./assets/account-YYCh8IjZ.js">
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=27" />
+  <link rel="stylesheet" href="./demo.css?v=28" />
 </head>
 <body>
   <a class="skip" href="#tutors">Skip to how to apply</a>
-  <img class="stage-poster" src="./img/room.webp?v=27" alt="" aria-hidden="true" fetchpriority="high" />
+  <img class="stage-poster" src="./img/room.webp?v=28" alt="" aria-hidden="true" fetchpriority="high" />
   <canvas id="stage" aria-hidden="true"></canvas>
   <div class="stage-dim" aria-hidden="true"></div>
   <div class="blade" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -90,13 +90,13 @@
     <p class="demo-note">Accounts are switched off in this demo. Please don't type a real password.</p>
   </dialog>
 
-  <nav class="rail" aria-label="Story"><a href="#top" aria-label="Help a child with their homework. Earn your VIA hours."></a><a href="#story-2" aria-label="Pick a role that fits your week."></a><a href="#story-3" aria-label="Sign up with your CCA or class."></a><a href="#story-4" aria-label="The centre signs off your hours."></a><a href="#story-5" aria-label="Help a child who needs it."></a></nav>
+  <nav class="rail" aria-label="Story"><a href="#top" aria-label="Help a child with their homework. Earn your VIA hours."></a><a href="#story-2" aria-label="Pick a role that fits your week."></a><a href="#story-3" aria-label="Bring your CCA or class."></a><a href="#story-4" aria-label="The centre signs off your hours."></a><a href="#story-5" aria-label="Help a child who needs it."></a></nav>
   <div class="leave" aria-hidden="true"></div>
 
   <main id="page">
     <section id="story" aria-label="What Rung is">
       <div class="beat beat--right beat--hero" id="top">
-        <h1><span class="ln" style="--n:0">Help a child</span> <span class="ln" style="--n:1">with their homework.</span> <span class="ln" style="--n:2">Earn your VIA hours.</span></h1>
+        <h1><span class="ln" style="--n:0">Help a child</span> <span class="ln" style="--n:1">with their homework.</span> <span class="ln hl" style="--n:2">Earn your VIA hours.</span></h1>
         <form class="seat" novalidate>
           <div class="seat__who" role="radiogroup" aria-label="Who you are">
             <label><input type="radio" name="mode" value="teach" checked /><span>I'm a student</span></label>
@@ -117,47 +117,38 @@
       </div>
       <div class="beat beat--right" id="story-2">
         <h2>Pick a role that fits your week.</h2>
-        <p>Community centres across Singapore post homework clubs, reading buddy sessions and exam prep. Filter by subject, level and how far you can travel.</p>
-        <p class="fact"><strong>13+</strong><span>open to students aged 13 and up</span></p>
+        <p>Homework clubs, reading buddies and exam prep, posted by community centres.</p>
+        <p class="fact"><strong>13+</strong><span>and up can join</span></p>
       </div>
       <div class="beat beat--right" id="story-3">
-        <h2>Sign up with your CCA or class.</h2>
-        <p>One of you starts a group and shares the code. The centre gets a single application and replies to everyone at once.</p>
+        <h2>Bring your CCA or class.</h2>
+        <p>One of you starts a group and shares the code. The centre answers everyone at once.</p>
         <p class="fact"><strong>1</strong><span>code for your whole group</span></p>
       </div>
       <div class="beat beat--right" id="story-4">
         <h2>The centre signs off your hours.</h2>
-        <p>After each session you log your time and the centre confirms it, so you have a record for VIA.</p>
-        <p class="fact"><strong>1</strong><span>tap for the centre to confirm a session</span></p>
+        <p>Log each session. The centre confirms it for your VIA record.</p>
+        <p class="fact"><strong>1</strong><span>tap to confirm each session</span></p>
       </div>
       <div class="beat beat--right" id="story-5">
         <h2>Help a child who needs it.</h2>
-        <p>Centres know which children need a hand. You bring the time.</p>
-        <p class="fact"><strong>S$0</strong><span>to join, for you and the children</span></p>
+        <p>Centres pick the children. You bring the time.</p>
+        <p class="fact"><strong>S$0</strong><span>for you and the children</span></p>
       </div>
     </section>
 
     <div class="below stage-cover">
     <section class="sec ways" id="ways" aria-labelledby="ways-h">
       <h2 id="ways-h">Run a community centre? Post a role.</h2>
-      <div class="duo">
+      <div class="duo duo--one">
         <article>
-          <h3>Post what you need</h3>
           <dl>
-            <div><dt>You post</dt><dd>The subject, the level, the day and time, and how many students. It takes about two minutes</dd></div>
-            <div><dt>Students apply</dt><dd>Alone or as a group. You see each student's first name, level and subjects</dd></div>
-            <div><dt>You confirm</dt><dd>Their hours, with one tap, so the hours they show their school are real</dd></div>
+            <div><dt>You post</dt><dd>Subject, level, day and time. About two minutes</dd></div>
+            <div><dt>Students apply</dt><dd>Alone or as a group</dd></div>
+            <div><dt>You confirm</dt><dd>Their hours, with one tap</dd></div>
           </dl>
+          <p class="never">We never ask for household income, children's names or NRIC numbers.</p>
           <a class="btn btn--primary" href="./centre.html" data-seat="centre">Post a role</a>
-        </article>
-        <article>
-          <h3>Founding centres get in first</h3>
-          <dl>
-            <div><dt>Set up by hand</dt><dd>We're starting with ten centres. After a short call, we send your staff a private link</dd></div>
-            <div><dt>You get</dt><dd>Private roles for a partner school, a report every term, and one named contact</dd></div>
-            <div><dt>We never ask for</dt><dd>Household income, children's names, or NRIC numbers</dd></div>
-          </dl>
-          <a class="btn btn--primary" href="./centre.html" data-seat="centre">Apply to be a founding centre</a>
         </article>
       </div>
     </section>
@@ -165,40 +156,32 @@
 
     <section class="sec cut teach" id="tutors" aria-labelledby="tutors-h">
       <div class="teach__head">
-        <h2 id="tutors-h">How to apply, in three steps.</h2>
+        <h2 id="tutors-h">Three steps to start.</h2>
         <p>Open to students aged 13 and up.</p>
         <a class="btn btn--primary" href="./volunteer.html" data-seat="teach">Sign up to volunteer</a>
       </div>
-      <div class="deal">
-        <div><h3>Three steps</h3><ul>
-        <li><strong>Sign up.</strong> Add your first name, level and subjects.</li>
-        <li><strong>Pick a role.</strong> Filter by subject, level and place, then apply in one tap, alone or with your CCA.</li>
-        <li><strong>Teach and log hours.</strong> The centre confirms each session for your VIA record.</li></ul></div>
-        <div><h3>With your CCA or class</h3><ul>
-        <li><strong>One of you starts a group.</strong> Give it a name, and you get a code to share.</li>
-        <li><strong>The rest join with the code.</strong> Everyone needs their own account first.</li>
-        <li><strong>The centre answers once.</strong> It accepts or declines the whole group together.</li></ul></div>
-      </div>
+      <ol class="steps3">
+        <li><strong>Sign up.</strong> Your first name, level and subjects.</li>
+        <li><strong>Pick a role.</strong> Apply alone or with your CCA.</li>
+        <li><strong>Teach and log hours.</strong> The centre confirms each one.</li></ol>
     </section>
 
     <section class="sec safe" id="trust" aria-labelledby="trust-h">
       <h2 id="trust-h"><span>How we keep</span> <span>volunteering safe</span></h2>
       <ul class="rules">
-        <li><h3>Checked centres</h3><p>We vet every centre before it can post a role.</p></li>
-        <li><h3>Parent consent</h3><p>Under-18s need a signed consent form before a centre accepts them.</p></li>
-        <li><h3>Private by default</h3><p>Centres see your first name, level and subjects. Nothing else.</p></li>
-        <li><h3>Staff in every chat</h3><p>No adult alone with an under-18, no phone numbers, and a Report button on every chat.</p></li></ul>
+        <li><h3>Checked centres</h3><p>Every centre is vetted before it posts.</p></li>
+        <li><h3>Parent consent</h3><p>Under-18s need a parent's signed form.</p></li>
+        <li><h3>Private by default</h3><p>Centres see your first name, level and subjects. That's all.</p></li>
+        <li><h3>Staff in every chat</h3><p>No adult alone with an under-18. A Report button on every chat.</p></li></ul>
     </section>
 
     <section class="sec ask" id="faq" aria-labelledby="faq-h">
       <h2 id="faq-h">Questions</h2>
       <div>
-        <details><summary>Can I volunteer to give free tuition in Singapore?</summary><p>Yes. Pick an open role on Rung and apply. You won't be paid and it costs you nothing. You get teaching experience and VIA hours confirmed by the centre.</p></details>
-        <details><summary>How old do I need to be to volunteer?</summary><p>13 or older, and each role sets its own minimum age. If you're under 18, the centre needs a consent form signed by a parent before it accepts you.</p></details>
-        <details><summary>Can I volunteer with my friends or CCA?</summary><p>Yes. One of you starts a group and the rest join with its code. The centre accepts or declines the whole group together.</p></details>
-        <details><summary>Where do the sessions happen?</summary><p>At the community centre, with its staff around. Every role lists the place and the time.</p></details>
-        <details><summary>What if something goes wrong?</summary><p>Every chat has a Report button that goes straight to our team. If a child may be in danger, call 999 first.</p></details>
-        <details><summary>How do VIA hours work?</summary><p>You log the time after each session and the centre confirms it. Ask your school's VIA teacher how many hours they count and what proof they want.</p></details>
+        <details><summary>How old do I need to be to volunteer?</summary><p>13 or older. Under 18? A parent signs a consent form first.</p></details>
+        <details><summary>Where do the sessions happen?</summary><p>At the community centre, with staff around.</p></details>
+        <details><summary>What if something goes wrong?</summary><p>Press Report in the chat. If a child may be in danger, call 999 first.</p></details>
+        <details><summary>How do VIA hours work?</summary><p>You log each session and the centre confirms it. Ask your VIA teacher what proof your school wants.</p></details>
       </div>
     </section>
 
@@ -224,6 +207,6 @@
     </footer>
     </div>
   </main>
-  <script type="module" src="./demo.js?v=27"></script>
+  <script type="module" src="./demo.js?v=28"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 {
   "framework": null,
   "installCommand": "",
-  "buildCommand": "mkdir -p dist && cp -r index.html volunteer.html centre.html demo.css demo.js join.js img model assets dist/",
+  "buildCommand": "mkdir -p dist && cp -r index.html volunteer.html centre.html roles.html demo.css demo.js join.js roles.js img model assets dist/",
   "outputDirectory": "dist"
 }

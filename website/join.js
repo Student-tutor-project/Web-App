@@ -105,13 +105,13 @@ form.addEventListener('submit', (e) => {
   done.querySelectorAll('[data-show]').forEach((p) => { p.hidden = p.dataset.show !== way; });
   const code = done.querySelector('[data-code]');
   if (code) code.textContent = Array.from({ length: 6 }, (_, i) => (i < 3 ? 'ABCDEFGHJKLMNPQRSTUVWXYZ' : '23456789')[Math.floor(Math.random() * (i < 3 ? 24 : 8))]).join('');
-  const role = form.querySelector('[name=role]:checked');
-  if (role) {
-    done.querySelector('[data-applied]').textContent = role.value;
-    done.querySelector('[data-applied-at]').textContent = role.dataset.at;
-    const pick = done.querySelector('.log [name=role]');
-    pick.replaceChildren(new Option(role.value));
-  }
+  const pick = (n) => [...form.querySelectorAll(`[name=${n}]:checked`)].map((x) => x.value).join(', ');
+  const me = { name: form.elements.name.value.trim().split(/\s+/)[0], level: pick('mylevel'), kids: pick('level'), subjects: pick('subjects'), age: pick('age') };
+  try { sessionStorage.setItem('profile', JSON.stringify(me)); } catch { /* demo only */ }
+  const prof = done.querySelector('[data-profile]');
+  if (prof) prof.replaceChildren(...[['Name', me.name], ['Your level', me.level], ['Children', me.kids], ['Subjects', me.subjects], ['Age', me.age]].map(([k, v]) => {
+    const d = document.createElement('div'); d.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v })); return d;
+  }));
   done.querySelector('h2').focus();
 });
 
