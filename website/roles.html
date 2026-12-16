@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Volunteer | Rung</title>
-  <meta name="description" content="Tutor kids at a community centre. Weekly or just once." />
+  <title>Volunteer with us | Rung</title>
+  <meta name="description" content="Tutor kids at an organisation. Weekly or just once." />
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#16408F" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='20 20 200 200'%3E%3Crect x='20' y='20' width='200' height='200' rx='48' fill='%232B2D6E'/%3E%3Cpath d='M139 145H65a13 13 0 0 0 0 26H139a3 3 0 0 0 0-6H67a7 7 0 0 1 0-14H139a3 3 0 0 0 0-6z' fill='%23FFFFFF' fill-opacity='0.5'/%3E%3Cpath d='M68 154H136v8H68a4 4 0 0 1 0-8z' fill='%23FFFFFF' fill-opacity='0.26'/%3E%3Cpath d='M165 107H91a13 13 0 0 0 0 26H165a3 3 0 0 0 0-6H93a7 7 0 0 1 0-14H165a3 3 0 0 0 0-6z' fill='%23FFFFFF' fill-opacity='0.82'/%3E%3Cpath d='M94 116H162v8H94a4 4 0 0 1 0-8z' fill='%23FFFFFF' fill-opacity='0.42'/%3E%3Cpath d='M191 69H117a13 13 0 0 0 0 26H191a3 3 0 0 0 0-6H119a7 7 0 0 1 0-14H191a3 3 0 0 0 0-6z' fill='%23FFB020'/%3E%3Cpath d='M120 78H188v8H120a4 4 0 0 1 0-8z' fill='%23FFE3AE'/%3E%3C/svg%3E" />
@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=29" />
+  <link rel="stylesheet" href="./demo.css?v=30" />
 </head>
 <body>
   <header class="bar">
@@ -21,21 +21,26 @@
   </header>
   <main class="vol">
     <div class="vol__head">
-      <h1>Volunteer</h1>
-      <p>Find a slot that fits your week. We check every centre before it posts.</p>
+      <h1>Volunteer <span class="hl">with us</span></h1>
+      <p>Find a slot that fits your week. We check every organisation before it posts.</p>
+      <form class="invite" action="./chat.html" method="get" novalidate>
+        <label for="join">Got an invite code from an organisation?<small>It takes you straight to their chat. No application needed.</small></label>
+        <div class="invite__row"><input id="join" name="join" maxlength="6" autocomplete="off" placeholder="e.g. LLH314" /><button type="submit" class="btn btn--primary btn--small">Use code</button></div>
+        <p class="invite__err" role="alert" hidden>Codes are 6 letters and numbers, like LLH314.</p>
+      </form>
       <p class="vol__first" data-first hidden><a href="./volunteer.html">Make a profile</a> to apply. Takes two minutes.</p>
     </div>
     <div class="vcols">
         <section class="vcol" aria-labelledby="st-h">
           <h2 id="st-h">Short term</h2><p class="vcol__sub">Done in a day, or over the holidays</p>
-          <article class="vcard" data-role="PSLE revision morning" data-at="Kampong Ubi Community Club, Ubi">
-            <p class="vcard__top"><span>Kampong Ubi Community Club, Ubi</span><span class="vcard__left">6 places left</span></p>
+          <article class="vcard" data-role="PSLE revision morning" data-at="Little Lighthouse Learning, at Kampong Ubi CC">
+            <p class="vcard__top"><span>Little Lighthouse Learning, at Kampong Ubi CC</span><span class="vcard__left">6 places left</span></p>
             <h3>PSLE revision morning</h3>
             <p class="vcard__w">Go through past-year questions with P6 kids before prelims.</p>
             <dl class="vcard__dl"><div><dt>When</dt><dd>Saturday 7 Feb, 9 am to 12 pm</dd></div><div><dt>How long</dt><dd>One session</dd></div><div><dt>Kids</dt><dd>Primary 6</dd></div><div><dt>Subjects</dt><dd>Maths, Science</dd></div></dl>
             <div class="vcard__go"><button type="button" class="btn btn--primary btn--small" data-apply>Apply</button><span class="vcard__age">Ages 15+</span></div>
-          </article><article class="vcard" data-role="Holiday reading week" data-at="Kampong Ubi Community Club, Ubi">
-            <p class="vcard__top"><span>Kampong Ubi Community Club, Ubi</span><span class="vcard__left">4 places left</span></p>
+          </article><article class="vcard" data-role="Holiday reading week" data-at="Little Lighthouse Learning, at Kampong Ubi CC">
+            <p class="vcard__top"><span>Little Lighthouse Learning, at Kampong Ubi CC</span><span class="vcard__left">4 places left</span></p>
             <h3>Holiday reading week</h3>
             <p class="vcard__w">Run reading circles in the March holidays. Come any day.</p>
             <dl class="vcard__dl"><div><dt>When</dt><dd>16 to 20 Mar, 10 am to 12 pm</dd></div><div><dt>How long</dt><dd>Up to five days</dd></div><div><dt>Kids</dt><dd>Primary 1 to 3</dd></div><div><dt>Subjects</dt><dd>English</dd></div></dl>
@@ -43,23 +48,23 @@
           </article>
         </section>
         <section class="vcol" aria-labelledby="lt-h">
-          <h2 id="lt-h">Long term</h2><p class="vcol__sub">Same slot every week, for 1 term or more</p>
+          <h2 id="lt-h">Long term</h2><p class="vcol__sub">One term or more, same slot every week</p>
           <fieldset class="vterms"><legend>How many terms can you give?</legend><div class="chips"><label class="opt"><input type="radio" name="terms" value="0" checked /><span>Any</span></label><label class="opt"><input type="radio" name="terms" value="1" /><span>1 term</span></label><label class="opt"><input type="radio" name="terms" value="2" /><span>2 terms</span></label><label class="opt"><input type="radio" name="terms" value="3" /><span>3 terms</span></label><label class="opt"><input type="radio" name="terms" value="4" /><span>Full year</span></label></div></fieldset>
-          <article class="vcard" data-terms="1" data-role="Homework club helpers" data-at="Kampong Ubi Community Club, Ubi">
-            <p class="vcard__top"><span>Kampong Ubi Community Club, Ubi</span><span class="vcard__left">4 places left</span></p>
+          <article class="vcard" data-terms="1" data-role="Homework club helpers" data-at="Little Lighthouse Learning, at Kampong Ubi CC">
+            <p class="vcard__top"><span>Little Lighthouse Learning, at Kampong Ubi CC</span><span class="vcard__left">4 places left</span></p>
             <h3>Homework club helpers</h3>
             <p class="vcard__w">Help P3 to P6 kids get through their homework. Explain, don't do it for them.</p>
             <dl class="vcard__dl"><div><dt>When</dt><dd>Wednesdays, 3 to 5 pm</dd></div><div><dt>How long</dt><dd>1 term, from 14 Jan</dd></div><div><dt>Kids</dt><dd>Primary 3 to 6</dd></div><div><dt>Subjects</dt><dd>English, Maths</dd></div></dl>
             <div class="vcard__go"><button type="button" class="btn btn--primary btn--small" data-apply>Apply</button><span class="vcard__age">Ages 13+</span></div>
-          </article><article class="vcard" data-terms="2" data-role="Reading buddies" data-at="Kampong Ubi Community Club, Ubi">
-            <p class="vcard__top"><span>Kampong Ubi Community Club, Ubi</span><span class="vcard__left">5 places left</span></p>
+          </article><article class="vcard" data-terms="2" data-role="Reading buddies" data-at="Little Lighthouse Learning, at Kampong Ubi CC">
+            <p class="vcard__top"><span>Little Lighthouse Learning, at Kampong Ubi CC</span><span class="vcard__left">5 places left</span></p>
             <h3>Reading buddies</h3>
             <p class="vcard__w">Read storybooks one to one with P1 and P2 kids, then chat about the story.</p>
             <dl class="vcard__dl"><div><dt>When</dt><dd>Saturdays, 10 to 11.30 am</dd></div><div><dt>How long</dt><dd>2 terms, from 10 Jan</dd></div><div><dt>Kids</dt><dd>Primary 1 and 2</dd></div><div><dt>Subjects</dt><dd>English</dd></div></dl>
             <div class="vcard__go"><button type="button" class="btn btn--primary btn--small" data-apply>Apply</button><span class="vcard__age">Ages 13+</span></div>
           </article>
-        <article class="vcard" data-terms="4" data-role="Maths catch-up" data-at="Taman Jurong Community Club, Jurong West">
-            <p class="vcard__top"><span>Taman Jurong Community Club, Jurong West</span><span class="vcard__left">3 places left</span></p>
+        <article class="vcard" data-terms="4" data-role="Maths catch-up" data-at="Second Wind Mentors, at Taman Jurong CC">
+            <p class="vcard__top"><span>Second Wind Mentors, at Taman Jurong CC</span><span class="vcard__left">3 places left</span></p>
             <h3>Maths catch-up</h3>
             <p class="vcard__w">Coach Sec 1 and 2 students who've fallen behind in Maths. Same group all year.</p>
             <dl class="vcard__dl"><div><dt>When</dt><dd>Thursdays, 4 to 6 pm</dd></div><div><dt>How long</dt><dd>Full year, from 8 Jan</dd></div><div><dt>Kids</dt><dd>Secondary 1 and 2</dd></div><div><dt>Subjects</dt><dd>Maths</dd></div></dl>
@@ -70,7 +75,7 @@
     </div>
     <section class="vhours" aria-labelledby="hours-h">
       <h2 id="hours-h">Your hours</h2>
-      <p class="board__lead">Log each session after. Once the centre confirms it, it counts for VIA.</p>
+      <p class="board__lead">Log each session after. Once the organisation confirms it, it counts for VIA.</p>
       <p class="vhours__none" data-none>Your hours show here once you start a role.</p>
       <form class="log" novalidate hidden>
         <label>Role<select name="role"></select></label>
@@ -92,6 +97,6 @@
       <div class="step__nav"><button type="submit" class="btn btn--primary" value="apply">Apply</button><button type="button" class="btn btn--quiet" data-cancel>Cancel</button></div>
     </form>
   </dialog>
-  <script type="module" src="./roles.js?v=29"></script>
+  <script type="module" src="./roles.js?v=30"></script>
 </body>
 </html>

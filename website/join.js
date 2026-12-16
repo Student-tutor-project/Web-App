@@ -125,7 +125,7 @@ form.addEventListener('submit', (e) => {
 
 /* After sign-up: apply for a role, and log hours for the centre to confirm (demo only) */
 document.querySelectorAll('[data-apply]').forEach((b) => b.addEventListener('click', () => {
-  b.textContent = 'Waiting for the centre'; b.disabled = true;
+  b.textContent = 'Waiting for the organisation'; b.disabled = true;
 }));
 const log = document.querySelector('.log');
 log?.addEventListener('submit', (e) => {
@@ -137,7 +137,7 @@ log?.addEventListener('submit', (e) => {
   const li = document.createElement('li');
   li.append(Object.assign(document.createElement('span'), { textContent: `${log.elements.role.value}, ${day}, ${hours.value} h` }), Object.assign(document.createElement('em'), { textContent: 'Not confirmed' }));
   document.querySelector('.log__list').prepend(li);
-  li.title = 'Logged. The centre confirms it, then it counts towards your VIA hours.';
+  li.title = 'Logged. The organisation confirms it, then it counts towards your VIA hours.';
   log.reset();
 });
 

@@ -681,3 +681,25 @@ body:has(.join) .bar:before,body:has(.vol) .bar:before{display:none}
 .opt span small{display:block;margin:0;font-size:13px;font-weight:400;color:var(--text-2)}
 .opt input:checked+span small{color:inherit;opacity:.85}
 .join__form .tick{color:var(--text)}
+/* Volunteer page: a blue header band that runs on from the bar, coloured column labels */
+.vol{--pad:clamp(20px,5vw,72px);padding-top:0;background:#eef4ff}
+.vol__head{max-width:none;margin:0 calc(-1 * var(--pad)) 48px;padding:calc(var(--bar-h,72px) + 48px) var(--pad) 52px;background:var(--navy);color:#fff}
+.vol__head>*{max-width:640px}
+.vol .vol__head h1{color:#fff}
+.vol__head h1 .hl{color:var(--warm)}
+.vol__head>p:not(.vol__first){color:#d5e1f8!important}
+.vol__first{background:#fff;border-left-color:var(--warm)}
+.invite{margin:28px 0 0;display:grid;gap:10px}
+.invite label{font-weight:600;font-size:17px;color:#fff;display:grid;gap:2px}
+.invite label small{font-weight:400;font-size:15px;color:#d5e1f8}
+.invite__row{display:flex;gap:10px;flex-wrap:wrap}
+.invite input{min-height:44px;width:12em;padding:0 14px;font:600 17px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;border:0;border-radius:4px;background:#fff;color:var(--text)}
+.invite input::placeholder{letter-spacing:0;text-transform:none;font-weight:400;color:#7d8bab}
+.invite input:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.vol .invite .btn--primary,.vol .invite .btn--primary::before{background:var(--warm)!important;color:var(--ink)!important}
+@media (hover:hover){.vol .invite .btn--primary:hover,.vol .invite .btn--primary:hover::before{background:#ffe27a!important}}
+.invite__err{margin:0;color:#ffd0c4;font-weight:600}
+.vcol h2{border:0;padding:6px 14px;background:var(--warm);color:var(--ink)!important;border-radius:4px}
+.vcol #lt-h{background:var(--sky)}
+.vcard{box-shadow:0 1px 0 #dce4f2,0 6px 18px -10px rgba(22,64,143,.35)}
+.vol__head h1 .hl{background:none;box-shadow:none;text-decoration:none;border:0;padding:0}
