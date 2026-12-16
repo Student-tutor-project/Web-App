@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=28" />
+  <link rel="stylesheet" href="./demo.css?v=29" />
 </head>
 <body>
   <header class="bar">
@@ -24,45 +24,52 @@
       <div class="join__words">
         <h1>Free tuition, held at your centre.</h1>
         <p>Post the volunteering roles you need. Checked secondary, JC and poly students apply, teach the children your families bring, and you confirm their VIA hours.</p>
-        <ul class="join__next"><li>Nobody turns up unless you accept them</li><li>We never ask for household income or children's names</li><li>Founding centres get one named contact for the pilot</li></ul>
+        <ul class="join__next"><li>Nobody turns up unless you accept them</li><li>We never ask for household income or children's names</li><li>Apply once. After we approve you, post as many roles as you need</li></ul>
       </div>
     </div>
     <form class="join__form" novalidate>
-      <div class="bars" aria-hidden="true"><i></i><i></i><i></i></div>
-      <p class="where" aria-live="polite">Step 1 of 3</p>
-      <div class="kept" hidden><p></p><button type="button" class="link-btn" data-back>Change</button></div>
+      <div class="bars" aria-hidden="true"><i></i><i></i></div>
+      <p class="where" aria-live="polite">Step 1 of 2</p>
+      <div class="kept" data-off hidden><p></p><button type="button" class="link-btn" data-back>Change</button></div>
       <section class="step">
-        <h2 tabindex="-1">Write a role</h2>
-        <div class="q" data-name="Role" data-need="Give the role a name."><label class="q__l" for="title">What the role is called<small>For example, Primary 5 Maths homework club</small></label><input id="title" name="title" type="text" autocomplete="off" maxlength="120" /></div>
-        <fieldset class="q" data-name="Subject" data-need="Choose a subject."><legend>Subject</legend><div class="chips"><label class="opt"><input type="radio" name="subject" value="English" /><span>English</span></label><label class="opt"><input type="radio" name="subject" value="Maths" /><span>Maths</span></label><label class="opt"><input type="radio" name="subject" value="Science" /><span>Science</span></label><label class="opt"><input type="radio" name="subject" value="Chinese" /><span>Chinese</span></label><label class="opt"><input type="radio" name="subject" value="Malay" /><span>Malay</span></label><label class="opt"><input type="radio" name="subject" value="Tamil" /><span>Tamil</span></label></div></fieldset>
-        <fieldset class="q" data-name="Children" data-need="Choose a level."><legend>Children</legend><div class="chips"><label class="opt"><input type="radio" name="clevel" value="Primary 1 and 2" /><span>Primary 1 and 2</span></label><label class="opt"><input type="radio" name="clevel" value="Primary 3 to 6" /><span>Primary 3 to 6</span></label><label class="opt"><input type="radio" name="clevel" value="Secondary 1 and 2" /><span>Secondary 1 and 2</span></label><label class="opt"><input type="radio" name="clevel" value="Secondary 3 and 4" /><span>Secondary 3 and 4</span></label></div></fieldset>
-        <fieldset class="q" data-name="Day" data-need="Choose a day."><legend>Day</legend><div class="chips"><label class="opt"><input type="radio" name="day" value="Mondays" /><span>Mondays</span></label><label class="opt"><input type="radio" name="day" value="Tuesdays" /><span>Tuesdays</span></label><label class="opt"><input type="radio" name="day" value="Wednesdays" /><span>Wednesdays</span></label><label class="opt"><input type="radio" name="day" value="Thursdays" /><span>Thursdays</span></label><label class="opt"><input type="radio" name="day" value="Fridays" /><span>Fridays</span></label><label class="opt"><input type="radio" name="day" value="Saturdays" /><span>Saturdays</span></label><label class="opt"><input type="radio" name="day" value="Sundays" /><span>Sundays</span></label></div></fieldset>
-        <fieldset class="q" data-name="Time" data-need="Choose a time."><legend>Time</legend><div class="chips"><label class="opt"><input type="radio" name="time" value="10 am to 12 pm" /><span>10 am to 12 pm</span></label><label class="opt"><input type="radio" name="time" value="2 to 4 pm" /><span>2 to 4 pm</span></label><label class="opt"><input type="radio" name="time" value="4 to 6 pm" /><span>4 to 6 pm</span></label><label class="opt"><input type="radio" name="time" value="7 to 9 pm" /><span>7 to 9 pm</span></label></div></fieldset>
-        <fieldset class="q" data-name="Students" data-need="Choose how many."><legend>Students you need</legend><div class="chips"><label class="opt"><input type="radio" name="need" value="2" /><span>2</span></label><label class="opt"><input type="radio" name="need" value="4" /><span>4</span></label><label class="opt"><input type="radio" name="need" value="6" /><span>6</span></label><label class="opt"><input type="radio" name="need" value="8" /><span>8</span></label></div></fieldset>
-        <div class="step__nav"><button type="submit" class="btn btn--primary" data-next>Continue</button></div>
-      </section>
-      <section class="step" hidden>
-        <h2 tabindex="-1">Your centre</h2>
-        <div class="q" data-name="Centre" data-need="Enter your centre's name."><label class="q__l" for="centre">Centre's name</label><input id="centre" name="centre" type="text" autocomplete="organization" maxlength="120" /></div>
+        <h2 tabindex="-1">Apply as an organisation</h2>
+        <div class="q" data-name="Organisation" data-need="Enter your organisation's name."><label class="q__l" for="centre">Organisation's name</label><input id="centre" name="centre" type="text" autocomplete="organization" maxlength="120" /></div>
         <div class="q" data-name="Your name" data-need="Enter your name."><label class="q__l" for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" maxlength="120" /></div>
-        <div class="q" data-name="Email" data-need="Enter your email address."><label class="q__l" for="email">Work email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" /></div>
+        <div class="q" data-name="Email" data-need="Enter your email address."><label class="q__l" for="email">Work email<small>We reply here once we've checked your organisation</small></label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" /></div>
         <div class="q" data-name="Phone" data-need=""><label class="q__l" for="phone">Phone number (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="120" /></div>
-        <div class="step__nav"><button type="submit" class="btn btn--primary" data-next>Continue</button><button type="button" class="btn btn--quiet" data-back>Back</button></div>
+        <div class="step__nav"><button type="submit" class="btn btn--primary" data-next>Continue</button></div>
       </section>
       <section class="step" hidden>
         <h2 tabindex="-1">Check your answers</h2>
         <dl class="sum"></dl>
         <p class="demo-note">This is a demo. The button shows the next screen, but nothing is sent or saved.</p>
-        <div class="step__nav"><button type="submit" class="btn btn--primary">Apply to be a founding centre</button><button type="button" class="btn btn--quiet" data-back>Back</button></div>
+        <div class="step__nav"><button type="submit" class="btn btn--primary">Apply</button><button type="button" class="btn btn--quiet" data-back>Back</button></div>
       </section>
     </form>
     <div class="join__form join__done" hidden>
-      <h2 tabindex="-1">Thanks. We'll give you a call</h2>
-      <p>After a short call, we send your staff a private link that opens your centre's account, already checked. Only the staff you add can post for your centre.</p>
-      <p class="demo-note">This was a demo, so nobody has received your answers.</p>
-      <div class="step__nav"><a class="btn btn--primary" href="./index.html">Back to the room</a></div>
+      <h2 tabindex="-1">Thanks. We're checking your organisation</h2>
+      <p>We look you up and email you once you're approved. Then you can post as many roles as you need, each with its own dates.</p>
+      <p class="demo-note">This is a demo, so nobody has received your answers. Skip the wait to see what approved organisations get.</p>
+      <div class="step__nav"><button type="button" class="btn btn--primary" data-approve>See it once approved</button></div>
+    </div>
+    <div class="join__form post" hidden>
+      <p class="tag" data-org></p>
+      <h2 tabindex="-1">Post a role</h2>
+      <ul class="post__mine" aria-live="polite" hidden></ul>
+      <p class="post__done" data-done hidden>Posted. <a href="./roles.html">See it on the Volunteer page</a>, or post another role below.</p>
+      <form class="step post__form" novalidate>
+        <div class="q" data-name="Role" data-need="Give the role a name."><label class="q__l" for="title">What the role is called<small>For example, Primary 5 Maths homework club</small></label><input id="title" name="title" type="text" autocomplete="off" maxlength="120" /></div>
+        <fieldset class="q" data-name="Subject" data-need="Choose a subject."><legend>Subject</legend><div class="chips"><label class="opt"><input type="radio" name="subject" value="English" /><span>English</span></label><label class="opt"><input type="radio" name="subject" value="Maths" /><span>Maths</span></label><label class="opt"><input type="radio" name="subject" value="Science" /><span>Science</span></label><label class="opt"><input type="radio" name="subject" value="Chinese" /><span>Chinese</span></label><label class="opt"><input type="radio" name="subject" value="Malay" /><span>Malay</span></label><label class="opt"><input type="radio" name="subject" value="Tamil" /><span>Tamil</span></label></div></fieldset>
+        <fieldset class="q" data-name="Children" data-need="Choose a level."><legend>Children</legend><div class="chips"><label class="opt"><input type="radio" name="clevel" value="Primary 1 and 2" /><span>Primary 1 and 2</span></label><label class="opt"><input type="radio" name="clevel" value="Primary 3 to 6" /><span>Primary 3 to 6</span></label><label class="opt"><input type="radio" name="clevel" value="Secondary 1 and 2" /><span>Secondary 1 and 2</span></label><label class="opt"><input type="radio" name="clevel" value="Secondary 3 and 4" /><span>Secondary 3 and 4</span></label></div></fieldset>
+        <fieldset class="q" data-name="Dates" data-need="Pick at least one date."><legend>Dates<small>Tap every day you need volunteers. Tap a day again to take it off.</small></legend><input type="hidden" name="dates" /><div class="datecal" data-cal><div class="datecal__head"><button type="button" class="datecal__nav" data-mprev aria-label="Previous month">‹</button><p class="datecal__month" aria-live="polite"></p><button type="button" class="datecal__nav" data-mnext aria-label="Next month">›</button></div><div class="datecal__grid"></div><div class="datecal__tools"><button type="button" class="link-btn" data-weekly hidden>Repeat weekly for 10 weeks</button><button type="button" class="link-btn" data-clear hidden>Clear all dates</button></div><ul class="datecal__picked" aria-live="polite"></ul></div></fieldset>
+        <fieldset class="q" data-name="Time" data-need="Choose a time."><legend>Time<small>The same on every date</small></legend><div class="chips"><label class="opt"><input type="radio" name="time" value="10 am to 12 pm" /><span>10 am to 12 pm</span></label><label class="opt"><input type="radio" name="time" value="2 to 4 pm" /><span>2 to 4 pm</span></label><label class="opt"><input type="radio" name="time" value="4 to 6 pm" /><span>4 to 6 pm</span></label><label class="opt"><input type="radio" name="time" value="7 to 9 pm" /><span>7 to 9 pm</span></label></div></fieldset>
+        <fieldset class="q" data-name="Students" data-need="Choose how many."><legend>Students you need</legend><div class="chips"><label class="opt"><input type="radio" name="need" value="2" /><span>2</span></label><label class="opt"><input type="radio" name="need" value="4" /><span>4</span></label><label class="opt"><input type="radio" name="need" value="6" /><span>6</span></label><label class="opt"><input type="radio" name="need" value="8" /><span>8</span></label></div></fieldset>
+        <div class="step__nav"><button type="submit" class="btn btn--primary">Post role</button></div>
+        <p class="demo-note">This is a demo. Roles stay in this browser tab, and nothing is sent or saved.</p>
+      </form>
     </div>
   </main>
-  <script type="module" src="./join.js?v=28"></script>
+  <script type="module" src="./join.js?v=29"></script>
+  <script type="module" src="./post.js?v=1"></script>
 </body>
 </html>
