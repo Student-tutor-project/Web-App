@@ -11,7 +11,15 @@ const CODES = { KTR482: { title: '3E Service Learning', members: ['Aisha', 'Ben'
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const rand = () => Array.from({ length: 6 }, (_, i) => (i < 3 ? 'ABCDEFGHJKLMNPQRSTUVWXYZ' : '23456789')[Math.floor(Math.random() * (i < 3 ? 24 : 8))]).join('');
-const time = () => new Date().toLocaleTimeString('en-SG', { hour: 'numeric', minute: '2-digit' });
+const ago = (days, h = 9, m = 0) => { const d = new Date(); d.setDate(d.getDate() - days); d.setHours(h, m, 0, 0); return d; };
+const hhmm = (d) => d.toLocaleTimeString('en-SG', { hour: 'numeric', minute: '2-digit' });
+const dayKey = (d) => d.toDateString();
+const dayLabel = (d) => { const t = new Date(); if (dayKey(d) === dayKey(t)) return 'Today'; const y = new Date(); y.setDate(t.getDate() - 1); return dayKey(d) === dayKey(y) ? 'Yesterday' : d.toLocaleDateString('en-SG', { day: 'numeric', month: 'long' }); };
+const listTime = (d) => { const t = new Date(); if (dayKey(d) === dayKey(t)) return hhmm(d); const y = new Date(); y.setDate(t.getDate() - 1); return dayKey(d) === dayKey(y) ? 'Yesterday' : d.toLocaleDateString('en-SG', { day: 'numeric', month: 'short' }); };
+const initials = (t) => t.replace(/\(.*\)/, '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+const COLOURS = ['#b45309', '#0f766e', '#6d28d9', '#be123c', '#1d4ed8', '#4d7c0f'];
+const colour = (name) => COLOURS[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % COLOURS.length];
+const TICK = (status) => `<svg class="tick tick--${status}" viewBox="0 0 16 11" aria-label="${status}" role="img"><path d="M1 6l3.2 3.2L10 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>${status === 'sent' ? '' : '<path d="M6.5 8.5l.7.7L14 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'}</svg>`;
 
 let band = 'minor', chats = [], open = null, n = 0;
 const chatEl = $('.chat'), list = $('[data-list]'), box = $('[data-box]'), empty = $('[data-empty]'), msgs = $('[data-msgs]');
@@ -22,51 +30,83 @@ function seed() {
   const peers = Object.keys(PEOPLE).filter((p) => PEOPLE[p] === band);
   chats = [
     { id: ++n, kind: 'centre', title: CENTRE, sub: 'Staff: ' + STAFF.map((s) => s[0]).join(', '), members: STAFF.map((s) => s[0]), blocked: 0,
-      msgs: [{ who: 'Mrs Tan', text: 'Hi! Thanks for applying to Homework club helpers. Do you have any questions before Wednesday?', t: '9:12 am' }] },
+      unread: 1, msgs: [{ who: 'me', text: 'Hi, I applied for Homework club helpers.', ts: ago(1, 16, 5), st: 'read' }, { who: 'Mrs Tan', text: 'Hi! Thanks for applying to Homework club helpers. Do you have any questions before Wednesday?', ts: ago(0, 9, 12) }] },
     { id: ++n, kind: 'group', title: 'Homework club helpers', sub: `You, ${peers.join(', ')} and all centre staff`, members: [...peers, ...STAFF.map((s) => s[0])], staff: true, code: rand(), blocked: 0,
-      msgs: [{ who: peers[0], text: 'See you all at 3 pm on Wednesday?', t: '10:40 am' }] },
-    { id: ++n, kind: 'direct', title: peers[1], sub: 'One to one, same age band', members: [peers[1]], blocked: 0, msgs: [{ who: peers[1], text: 'Which subject are you taking?', t: 'Yesterday' }] },
+      unread: 2, msgs: [{ who: 'Ms Devi', text: 'Welcome to the Homework club group, everyone.', ts: ago(2, 11, 30) }, { who: peers[0], text: 'See you all at 3 pm on Wednesday?', ts: ago(0, 10, 40) }] },
+    { id: ++n, kind: 'direct', title: peers[1], sub: 'One to one, same age band', members: [peers[1]], blocked: 0, unread: 0, msgs: [{ who: peers[1], text: 'Which subject are you taking?', ts: ago(1, 18, 2) }, { who: 'me', text: 'Maths and English. You?', ts: ago(1, 18, 20), st: 'read' }] },
     { id: ++n, kind: 'group', title: 'Reading buddies (ended)', sub: 'This role has ended', members: [...peers, ...STAFF.map((s) => s[0])], staff: true, closed: true, blocked: 0,
-      msgs: [{ who: 'Ms Devi', text: 'Thank you all for a great term!', t: '12 Dec' }] },
+      unread: 0, msgs: [{ who: 'Ms Devi', text: 'Thank you all for a great term!', ts: ago(9, 17, 0) }] },
   ];
   open = null;
 }
 
+const lastTs = (c) => c.msgs.filter((m) => m.ts).at(-1)?.ts || new Date(0);
+const preview = (c) => {
+  const m = c.msgs.filter((x) => !x.sys).at(-1);
+  if (!m) return el('small', { textContent: 'No messages yet' });
+  const sm = el('small');
+  if (m.who === 'me') sm.insertAdjacentHTML('beforeend', TICK(m.st || 'sent'));
+  sm.append((m.who === 'me' ? '' : c.kind === 'direct' ? '' : m.who + ': ') + m.text);
+  return sm;
+};
 function renderList() {
-  list.replaceChildren(...chats.map((c) => {
-    const last = c.msgs.at(-1);
-    const b = el('button', { type: 'button' }, el('b', {}, c.title, el('span', { className: 'tag', textContent: c.kind === 'centre' ? 'Centre' : c.kind === 'group' ? 'Group' : 'Direct' })), el('small', { textContent: last ? `${last.who === 'me' ? 'You' : last.who}: ${last.text}` : 'No messages yet' }));
+  const q = $('[data-q]').value.trim().toLowerCase();
+  const rows = chats.filter((c) => !q || c.title.toLowerCase().includes(q) || c.msgs.some((m) => m.text.toLowerCase().includes(q)))
+    .sort((a, b) => lastTs(b) - lastTs(a));
+  list.replaceChildren(...(rows.length ? rows : [el('li', { textContent: 'No chats found', style: 'padding:16px;color:#4b5b69' })]).map((c) => {
+    if (!c.id) return c;
+    const b = el('button', { type: 'button', className: 'row' },
+      el('span', { className: 'avatar', textContent: initials(c.title) }),
+      el('b', { textContent: c.title }),
+      el('time', { textContent: c.msgs.some((m) => m.ts) ? listTime(lastTs(c)) : '' }),
+      preview(c),
+      c.unread ? el('span', { className: 'badge', textContent: c.unread, ariaLabel: `${c.unread} unread` }) : el('span'));
     b.setAttribute('aria-current', String(open === c));
     b.addEventListener('click', () => show(c));
     return el('li', {}, b);
   }));
 }
+$('[data-q]').addEventListener('input', renderList);
 
 function renderMsgs() {
-  msgs.replaceChildren(...open.msgs.map((m) => m.sys
-    ? el('li', { className: 'sys', textContent: m.text })
-    : el('li', { className: m.who === 'me' ? 'me' : '' }, el('cite', { textContent: m.who === 'me' ? 'You' : m.who }), m.text)));
-  msgs.scrollTop = msgs.scrollHeight;
+  const out = [];
+  let day = '';
+  open.msgs.forEach((m) => {
+    if (m.ts && dayKey(m.ts) !== day) { day = dayKey(m.ts); out.push(el('li', { className: 'day', textContent: dayLabel(m.ts) })); }
+    if (m.sys) return out.push(el('li', { className: 'sys', textContent: m.text }));
+    const me = m.who === 'me', group = open.kind !== 'direct' && !me;
+    const meta = el('span', { className: 'meta' }, hhmm(m.ts));
+    if (me) meta.insertAdjacentHTML('beforeend', TICK(m.st || 'sent'));
+    const li = el('li', { className: `bub ${me ? 'bub--me' : 'bub--them'}` });
+    if (group) li.append(Object.assign(el('cite', { textContent: m.who }), { style: `color:${colour(m.who)}` }));
+    li.append(el('p', { textContent: m.text }), meta);
+    out.push(li);
+  });
+  msgs.replaceChildren(...out);
+  const wrap = msgs.parentElement;
+  wrap.scrollTop = wrap.scrollHeight;
 }
 
 function show(c) {
   open = c;
+  c.unread = 0;
   empty.hidden = true; box.hidden = false;
   chatEl.classList.add('in-thread');
   $('[data-title]').textContent = c.title;
-  $('[data-sub]').textContent = c.sub;
+  $('[data-avatar]').textContent = initials(c.title);
+  $('[data-sub]').textContent = c.kind === 'direct' ? 'One to one' : c.kind === 'centre' ? c.sub : `You, ${c.members.filter((m) => !STAFF.some((s) => s[0] === m)).join(', ')}${c.members.some((m) => STAFF.some((s) => s[0] === m)) ? ' + centre staff' : ''}`;
   const safe = $('[data-safe]');
-  safe.hidden = false;
   safe.textContent = c.kind === 'direct'
     ? 'One-to-one chats are only between two under-18s or two adults. Our safety team can check any chat.'
     : c.staff || c.kind === 'centre'
       ? 'Every staff member at the centre is in this chat, and our safety team can check it. No adult is ever alone in a chat with an under-18.'
-      : 'Our safety team can check any chat with an under-18 in it.';
+      : 'Our safety team can check any chat with an under-18 in it. Phone numbers, links and other apps can\'t be shared.';
   $('[data-code]').hidden = !(c.kind === 'group' && c.code);
   $('[data-closed]').hidden = !c.closed;
   form.hidden = !!c.closed;
   err.hidden = true;
   renderMsgs(); renderList();
+  if (!c.closed) $('#m').focus({ preventScroll: true });
 }
 
 form.addEventListener('submit', (e) => {
@@ -81,10 +121,13 @@ form.addEventListener('submit', (e) => {
     return;
   }
   err.hidden = true;
-  open.msgs.push({ who: 'me', text, t: time() });
+  const c = open, mine = { who: 'me', text, ts: new Date(), st: 'sent' };
+  c.msgs.push(mine);
   form.reset(); renderMsgs(); renderList();
-  const c = open;
-  if (c.kind === 'centre') setTimeout(() => { c.msgs.push({ who: c.members[0], text: 'Thanks, noted. A staff member will reply in this chat shortly.', t: time() }); if (open === c) renderMsgs(); renderList(); }, 1200);
+  const set = (st) => { mine.st = st; if (open === c) renderMsgs(); renderList(); };
+  setTimeout(() => set('delivered'), 700);
+  setTimeout(() => set('read'), 2400);
+  if (c.kind === 'centre') setTimeout(() => { c.msgs.push({ who: c.members[0], text: 'Thanks, noted. A staff member will reply in this chat shortly.', ts: new Date() }); if (open === c) renderMsgs(); else c.unread = (c.unread || 0) + 1; renderList(); }, 2800);
 });
 
 function report(auto) {
@@ -94,7 +137,7 @@ function report(auto) {
   renderMsgs();
 }
 $('[data-report]').addEventListener('click', () => report(false));
-$('[data-back]').addEventListener('click', () => { chatEl.classList.remove('in-thread'); });
+$('[data-back]').addEventListener('click', () => { chatEl.classList.remove('in-thread'); open = null; renderList(); });
 
 /* new chat */
 const dlgNew = $('[data-dlg-new]'), fNew = $('[data-form-new]'), nerr = $('[data-nerr]');
@@ -126,7 +169,7 @@ fNew.addEventListener('submit', (e) => {
     if (picked.length < 2) return fail('A group needs at least 3 people, counting you. Pick 2 or more.');
     const bands = new Set([band, ...picked.map((p) => PEOPLE[p])]);
     if (bands.size > 1 && !staff) return fail('Adults and under-18s can only be in a group together if the centre\'s staff team is in it. Tick "Include staff" or change who you pick.');
-    chats.push({ id: ++n, kind: 'group', title: name, sub: `You, ${picked.join(', ')}${staff ? ' and all centre staff' : ''}`, members: [...picked, ...(staff ? STAFF.map((s) => s[0]) : [])], staff, code: rand(), blocked: 0, msgs: [{ sys: true, text: 'Group created. Share the invite code from the top right.' }] });
+    chats.push({ id: ++n, kind: 'group', title: name, sub: `You, ${picked.join(', ')}${staff ? ' and all centre staff' : ''}`, members: [...picked, ...(staff ? STAFF.map((s) => s[0]) : [])], staff, code: rand(), blocked: 0, msgs: [{ sys: true, text: 'Group created. Share the invite code from the top right.' }, { sys: true, text: 'Only people with the code or an invite can join.' }] });
     c = chats.at(-1);
   }
   dlgNew.close(); show(c);

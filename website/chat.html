@@ -19,27 +19,28 @@
   </header>
   <main class="chat">
     <aside class="side" aria-label="Your chats">
-      <div class="side__head"><h1>Messages</h1><button type="button" class="btn" data-new>New chat</button></div>
-      <p class="side__demo">Demo as <label>who<select data-age aria-label="Demo: your age band"><option value="minor">a student under 18</option><option value="adult">a student aged 18 or over</option></select></label></p>
+      <div class="side__head"><h1>Messages</h1><button type="button" class="btn btn--go" data-new>New chat</button></div>
+      <div class="side__search"><label class="sr" for="q">Search chats</label><input id="q" type="search" placeholder="Search chats" autocomplete="off" data-q /></div>
       <ul class="list" data-list></ul>
+      <p class="side__demo"><label>Demo as <select data-age aria-label="Demo: your age band"><option value="minor">a student under 18</option><option value="adult">a student aged 18 or over</option></select></label></p>
     </aside>
-    <section class="thread" data-thread aria-live="polite">
-      <div class="thread__empty" data-empty><h2>Pick a chat</h2><p>Message a community centre, someone you volunteer with, or start a group. Nobody can message a stranger.</p></div>
+    <section class="thread" data-thread>
+      <div class="thread__empty" data-empty><span class="avatar avatar--xl" aria-hidden="true">R</span><h2>Rung Messages</h2><p>Message a community centre, someone you volunteer with, or start a group. Nobody can message a stranger, and there are no photos or files.</p></div>
       <div class="thread__box" data-box hidden>
         <header class="thread__head">
-          <button type="button" class="thread__back" data-back aria-label="Back to chats">Back</button>
-          <div><h2 data-title></h2><p data-sub></p></div>
-          <div class="thread__acts"><button type="button" class="btn btn--ghost" data-code hidden>Invite code</button><button type="button" class="btn btn--ghost" data-report>Report this chat</button></div>
+          <button type="button" class="thread__back" data-back aria-label="Back to chats"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <span class="avatar" data-avatar aria-hidden="true"></span>
+          <div class="thread__who"><h2 data-title></h2><p data-sub></p></div>
+          <div class="thread__acts"><button type="button" class="chip" data-code hidden>Invite code</button><button type="button" class="chip chip--warn" data-report>Report</button></div>
         </header>
-        <p class="safe" data-safe hidden></p>
-        <ol class="msgs" data-msgs></ol>
+        <div class="msgs-wrap"><p class="notice" data-safe></p><ol class="msgs" data-msgs aria-live="polite"></ol></div>
+        <p class="closed" data-closed hidden>This role has ended, so the chat is read-only. It is deleted 12 months after it closes.</p>
         <form class="send" data-send novalidate>
+          <p class="send__err" data-err role="alert" hidden></p>
           <label class="sr" for="m">Message</label>
           <input id="m" name="m" autocomplete="off" maxlength="500" placeholder="Write a message" />
-          <button type="submit" class="btn btn--go">Send</button>
-          <p class="send__err" data-err role="alert" hidden></p>
+          <button type="submit" class="send__btn" aria-label="Send"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 20l18-8L3 4v6l11 2-11 2z" fill="currentColor"/></svg></button>
         </form>
-        <p class="closed" data-closed hidden>This role has ended, so the chat is read-only. It is deleted 12 months after it closes.</p>
       </div>
     </section>
   </main>
