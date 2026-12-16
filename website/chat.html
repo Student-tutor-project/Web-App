@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Messages | Rung</title>
+  <meta name="description" content="Message your community centre and the people you volunteer with." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#16408F" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./chat.css?v=1" />
+</head>
+<body>
+  <header class="top">
+    <a class="top__brand" href="./index.html" aria-label="Rung, home">rung</a>
+    <nav aria-label="Main"><a href="./roles.html">Volunteer</a><a href="./chat.html" aria-current="page">Messages</a><a href="./index.html">Back to the room</a></nav>
+  </header>
+  <main class="chat">
+    <aside class="side" aria-label="Your chats">
+      <div class="side__head"><h1>Messages</h1><button type="button" class="btn" data-new>New chat</button></div>
+      <p class="side__demo">Demo as <label>who<select data-age aria-label="Demo: your age band"><option value="minor">a student under 18</option><option value="adult">a student aged 18 or over</option></select></label></p>
+      <ul class="list" data-list></ul>
+    </aside>
+    <section class="thread" data-thread aria-live="polite">
+      <div class="thread__empty" data-empty><h2>Pick a chat</h2><p>Message a community centre, someone you volunteer with, or start a group. Nobody can message a stranger.</p></div>
+      <div class="thread__box" data-box hidden>
+        <header class="thread__head">
+          <button type="button" class="thread__back" data-back aria-label="Back to chats">Back</button>
+          <div><h2 data-title></h2><p data-sub></p></div>
+          <div class="thread__acts"><button type="button" class="btn btn--ghost" data-code hidden>Invite code</button><button type="button" class="btn btn--ghost" data-report>Report this chat</button></div>
+        </header>
+        <p class="safe" data-safe hidden></p>
+        <ol class="msgs" data-msgs></ol>
+        <form class="send" data-send novalidate>
+          <label class="sr" for="m">Message</label>
+          <input id="m" name="m" autocomplete="off" maxlength="500" placeholder="Write a message" />
+          <button type="submit" class="btn btn--go">Send</button>
+          <p class="send__err" data-err role="alert" hidden></p>
+        </form>
+        <p class="closed" data-closed hidden>This role has ended, so the chat is read-only. It is deleted 12 months after it closes.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="dlg" data-dlg-new aria-labelledby="n-h">
+    <form method="dialog" data-form-new novalidate>
+      <h2 id="n-h">New chat</h2>
+      <fieldset><legend>Who is it with?</legend>
+        <label class="opt"><input type="radio" name="kind" value="centre" checked /><span>A community centre<small>Always includes every staff member there.</small></span></label>
+        <label class="opt"><input type="radio" name="kind" value="direct" /><span>One person<small>Only people you volunteer with, and only your own age band.</small></span></label>
+        <label class="opt"><input type="radio" name="kind" value="group" /><span>A group<small>At least 3 people. You can share an invite code.</small></span></label>
+      </fieldset>
+      <div data-opt="direct" hidden><label>Person<select name="who" data-who></select></label></div>
+      <div data-opt="group" hidden>
+        <label>Group name<input name="gname" maxlength="60" autocomplete="off" /></label>
+        <fieldset><legend>Add people (pick at least 2)</legend><div data-people></div></fieldset>
+        <label class="opt"><input type="checkbox" name="staff" /><span>Include Kampong Ubi Community Club staff<small>Needed if the group mixes adults and under-18s.</small></span></label>
+      </div>
+      <p class="send__err" data-nerr role="alert" hidden></p>
+      <div class="dlg__go"><button type="submit" class="btn btn--go" value="ok">Start chat</button><button type="button" class="btn btn--ghost" data-close>Cancel</button></div>
+      <p class="dlg__join">Have an invite code? <input name="code" placeholder="e.g. KTR482" maxlength="6" aria-label="Invite code" /> <button type="button" class="btn btn--ghost" data-join>Join group</button></p>
+    </form>
+  </dialog>
+  <dialog class="dlg" data-dlg-code aria-labelledby="c-h">
+    <h2 id="c-h">Invite code</h2>
+    <p>Share this code with people you volunteer with. It works for 7 days. Adults and under-18s can't join the same group by code unless centre staff are in it.</p>
+    <p class="bigcode" data-bigcode></p>
+    <div class="dlg__go"><button type="button" class="btn btn--ghost" data-close>Close</button></div>
+  </dialog>
+  <p class="demo-note">This is a demo. Messages stay in this tab and nothing is sent or saved.</p>
+  <script type="module" src="./chat.js?v=1"></script>
+</body>
+</html>
