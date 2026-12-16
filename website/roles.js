@@ -66,3 +66,12 @@ log.addEventListener('submit', (e) => {
   document.querySelector('.log__list').prepend(li);
   log.reset();
 });
+
+/* Long term: show the roles that fit the number of terms you can give */
+const terms = document.querySelector('.vterms');
+terms?.addEventListener('change', () => {
+  const n = Number(terms.querySelector('input:checked').value);
+  const cards = [...document.querySelectorAll('.vcard[data-terms]')];
+  cards.forEach((c) => { c.hidden = n > 0 && Number(c.dataset.terms) > n; });
+  document.querySelector('.vterms__none').hidden = cards.some((c) => !c.hidden);
+});
