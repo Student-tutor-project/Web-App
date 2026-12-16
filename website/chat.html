@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
   <link rel="stylesheet" href="./demo.css?v=28" />
-  <link rel="stylesheet" href="./chat.css?v=4" />
+  <link rel="stylesheet" href="./chat.css?v=8" />
 </head>
 <body>
   <header class="bar">
@@ -21,7 +21,7 @@
   </header>
   <main class="chat">
     <aside class="side" aria-label="Your chats">
-      <div class="side__head"><h1>Messages</h1><button type="button" class="btn btn--primary btn--small" data-new>New chat</button></div>
+      <div class="side__head"><h1>Messages</h1><button type="button" class="cbtn" data-new>New chat</button></div>
       <div class="side__search"><label class="sr" for="q">Search chats</label><input id="q" type="search" placeholder="Search chats" autocomplete="off" data-q /></div>
       <ul class="list" data-list></ul>
       <p class="side__demo"><label>Demo as <select data-age aria-label="Demo: your age band"><option value="minor">a student under 18</option><option value="adult">a student aged 18 or over</option></select></label></p>
@@ -41,7 +41,7 @@
           <p class="send__err" data-err role="alert" hidden></p>
           <label class="sr" for="m">Message</label>
           <input id="m" name="m" autocomplete="off" maxlength="500" placeholder="Write a message" />
-          <button type="submit" class="btn btn--primary btn--small">Send</button>
+          <button type="submit" class="cbtn">Send</button>
         </form>
       </div>
     </section>
@@ -50,29 +50,29 @@
   <dialog class="dlg" data-dlg-new aria-labelledby="n-h">
     <form method="dialog" data-form-new novalidate>
       <h2 id="n-h">New chat</h2>
-      <fieldset><legend>Who is it with?</legend>
-        <label class="opt"><input type="radio" name="kind" value="centre" checked /><span>A community centre<small>Always includes every staff member there.</small></span></label>
-        <label class="opt"><input type="radio" name="kind" value="direct" /><span>One person<small>Only people you volunteer with, and only your own age band.</small></span></label>
-        <label class="opt"><input type="radio" name="kind" value="group" /><span>A group<small>At least 3 people. You can share an invite code.</small></span></label>
+      <fieldset class="cpicks"><legend>Who is it with?</legend>
+        <label class="cpick"><input type="radio" name="kind" value="centre" checked /><span class="cpick__t">A community centre</span><span class="cpick__d">Always includes every staff member there.</span></label>
+        <label class="cpick"><input type="radio" name="kind" value="direct" /><span class="cpick__t">One person</span><span class="cpick__d">Only people you volunteer with, and only your own age band.</span></label>
+        <label class="cpick"><input type="radio" name="kind" value="group" /><span class="cpick__t">A group</span><span class="cpick__d">At least 3 people. You can share an invite code.</span></label>
       </fieldset>
-      <div data-opt="direct" hidden><label>Person<select name="who" data-who></select></label></div>
+      <div class="cfield" data-opt="direct" hidden><label for="who">Person</label><select id="who" name="who" data-who></select></div>
       <div data-opt="group" hidden>
-        <label>Group name<input name="gname" maxlength="60" autocomplete="off" /></label>
-        <fieldset><legend>Add people (pick at least 2)</legend><div data-people></div></fieldset>
-        <label class="opt"><input type="checkbox" name="staff" /><span>Include Kampong Ubi Community Club staff<small>Needed if the group mixes adults and under-18s.</small></span></label>
+        <div class="cfield"><label for="gname">Group name</label><input id="gname" name="gname" maxlength="60" autocomplete="off" /></div>
+        <fieldset class="cpicks"><legend>Add people (pick at least 2)</legend><div data-people></div></fieldset>
+        <label class="cpick"><input type="checkbox" name="staff" /><span class="cpick__t">Include Kampong Ubi Community Club staff</span><span class="cpick__d">Needed if the group mixes adults and under-18s.</span></label>
       </div>
       <p class="send__err" data-nerr role="alert" hidden></p>
-      <div class="dlg__go"><button type="submit" class="btn btn--primary btn--small" value="ok">Start chat</button><button type="button" class="btn btn--quiet btn--small" data-close>Cancel</button></div>
-      <p class="dlg__join">Have an invite code? <input name="code" placeholder="e.g. KTR482" maxlength="6" aria-label="Invite code" /> <button type="button" class="btn btn--quiet btn--small" data-join>Join group</button></p>
+      <div class="dlg__go"><button type="submit" class="cbtn" value="ok">Start chat</button><button type="button" class="cbtn cbtn--line" data-close>Cancel</button></div>
+      <div class="dlg__join"><label for="jc">Have an invite code?</label><input id="jc" name="code" placeholder="KTR482" maxlength="6" autocomplete="off" /><button type="button" class="cbtn cbtn--line" data-join>Join group</button></div>
     </form>
   </dialog>
   <dialog class="dlg" data-dlg-code aria-labelledby="c-h">
     <h2 id="c-h">Invite code</h2>
     <p>Share this code with people you volunteer with. It works for 7 days. Adults and under-18s can't join the same group by code unless centre staff are in it.</p>
     <p class="bigcode" data-bigcode></p>
-    <div class="dlg__go"><button type="button" class="btn btn--quiet btn--small" data-close>Close</button></div>
+    <div class="dlg__go"><button type="button" class="cbtn cbtn--line" data-close>Close</button></div>
   </dialog>
   <p class="demo-note">This is a demo. Messages stay in this tab and nothing is sent or saved.</p>
-  <script type="module" src="./chat.js?v=3"></script>
+  <script type="module" src="./chat.js?v=5"></script>
 </body>
 </html>

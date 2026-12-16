@@ -19,7 +19,7 @@ const listTime = (d) => { const t = new Date(); if (dayKey(d) === dayKey(t)) ret
 const initials = (t) => t.replace(/\(.*\)/, '').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 const COLOURS = ['#b45309', '#0f766e', '#6d28d9', '#be123c', '#1d4ed8', '#4d7c0f'];
 const colour = (name) => COLOURS[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % COLOURS.length];
-const TICK = (status) => `<svg class="tick tick--${status}" viewBox="0 0 16 11" aria-label="${status}" role="img"><path d="M1 6l3.2 3.2L10 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>${status === 'sent' ? '' : '<path d="M6.5 8.5l.7.7L14 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'}</svg>`;
+const TICK = (status) => `<svg class="ctick ctick--${status}" viewBox="0 0 16 11" aria-label="${status}" role="img"><path d="M1 6l3.2 3.2L10 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>${status === 'sent' ? '' : '<path d="M6.5 8.5l.7.7L14 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'}</svg>`;
 
 let band = 'minor', chats = [], open = null, n = 0;
 const chatEl = $('.chat'), list = $('[data-list]'), box = $('[data-box]'), empty = $('[data-empty]'), msgs = $('[data-msgs]');
@@ -72,7 +72,7 @@ function renderMsgs() {
   const out = [];
   let day = '';
   open.msgs.forEach((m) => {
-    if (m.ts && dayKey(m.ts) !== day) { day = dayKey(m.ts); out.push(el('li', { className: 'day', textContent: dayLabel(m.ts) })); }
+    if (m.ts && dayKey(m.ts) !== day) { day = dayKey(m.ts); out.push(el('li', { className: 'cday', textContent: dayLabel(m.ts) })); }
     if (m.sys) return out.push(el('li', { className: 'sys', textContent: m.text }));
     const me = m.who === 'me', group = open.kind !== 'direct' && !me;
     const meta = el('span', { className: 'meta' }, hhmm(m.ts));
@@ -147,7 +147,7 @@ const kind = () => fNew.elements.kind.value;
 const sync = () => {
   fNew.querySelectorAll('[data-opt]').forEach((d) => { d.hidden = d.dataset.opt !== kind(); });
   $('[data-who]').replaceChildren(...Object.keys(PEOPLE).filter((p) => PEOPLE[p] === band).map((p) => el('option', { value: p, textContent: p })));
-  $('[data-people]').replaceChildren(...Object.keys(PEOPLE).map((p) => el('label', { className: 'opt' }, el('input', { type: 'checkbox', name: 'p', value: p }), el('span', { textContent: `${p} (${PEOPLE[p] === 'minor' ? 'under 18' : '18 or over'})` }))));
+  $('[data-people]').replaceChildren(...Object.keys(PEOPLE).map((p) => el('label', { className: 'cpick' }, el('input', { type: 'checkbox', name: 'p', value: p }), el('span', { className: 'cpick__t', textContent: p }), el('span', { className: 'cpick__d', textContent: PEOPLE[p] === 'minor' ? 'Under 18' : '18 or over' }))));
   nerr.hidden = true;
 };
 $('[data-new]').addEventListener('click', () => { fNew.reset(); sync(); dlgNew.showModal(); });
