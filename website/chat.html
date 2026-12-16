@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
   <link rel="stylesheet" href="./demo.css?v=28" />
-  <link rel="stylesheet" href="./chat.css?v=8" />
+  <link rel="stylesheet" href="./chat.css?v=9" />
 </head>
 <body>
   <header class="bar">
@@ -33,9 +33,10 @@
           <button type="button" class="thread__back" data-back aria-label="Back to chats"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <span class="avatar" data-avatar aria-hidden="true"></span>
           <div class="thread__who"><h2 data-title></h2><p data-sub></p></div>
-          <div class="thread__acts"><button type="button" class="textbtn" data-code hidden>Invite code</button><button type="button" class="textbtn textbtn--warn" data-report>Report</button></div>
+          <div class="thread__acts"><button type="button" class="textbtn" data-code hidden>Invite link</button><button type="button" class="textbtn textbtn--warn" data-report>Report</button></div>
         </header>
         <div class="msgs-wrap"><p class="notice" data-safe></p><ol class="msgs" data-msgs aria-live="polite"></ol></div>
+        <p class="waiting" data-waiting hidden></p>
         <p class="closed" data-closed hidden>This role has ended, so the chat is read-only. It is deleted 12 months after it closes.</p>
         <form class="send" data-send novalidate>
           <p class="send__err" data-err role="alert" hidden></p>
@@ -52,27 +53,30 @@
       <h2 id="n-h">New chat</h2>
       <fieldset class="cpicks"><legend>Who is it with?</legend>
         <label class="cpick"><input type="radio" name="kind" value="centre" checked /><span class="cpick__t">A community centre</span><span class="cpick__d">Always includes every staff member there.</span></label>
-        <label class="cpick"><input type="radio" name="kind" value="direct" /><span class="cpick__t">One person</span><span class="cpick__d">Only people you volunteer with, and only your own age band.</span></label>
-        <label class="cpick"><input type="radio" name="kind" value="group" /><span class="cpick__t">A group</span><span class="cpick__d">At least 3 people. You can share an invite code.</span></label>
+        <label class="cpick"><input type="radio" name="kind" value="direct" /><span class="cpick__t">One person</span><span class="cpick__d">You get a link for one person, in your own age band. It works once.</span></label>
+        <label class="cpick"><input type="radio" name="kind" value="group" /><span class="cpick__t">A group</span><span class="cpick__d">You get a link to share. The chat opens when 3 people have joined.</span></label>
       </fieldset>
-      <div class="cfield" data-opt="direct" hidden><label for="who">Person</label><select id="who" name="who" data-who></select></div>
       <div data-opt="group" hidden>
         <div class="cfield"><label for="gname">Group name</label><input id="gname" name="gname" maxlength="60" autocomplete="off" /></div>
-        <fieldset class="cpicks"><legend>Add people (pick at least 2)</legend><div data-people></div></fieldset>
-        <label class="cpick"><input type="checkbox" name="staff" /><span class="cpick__t">Include Kampong Ubi Community Club staff</span><span class="cpick__d">Needed if the group mixes adults and under-18s.</span></label>
+        <label class="cpick"><input type="checkbox" name="staff" /><span class="cpick__t">Include Kampong Ubi Community Club staff</span><span class="cpick__d">Needed if adults and under-18s will be in the group.</span></label>
       </div>
       <p class="send__err" data-nerr role="alert" hidden></p>
       <div class="dlg__go"><button type="submit" class="cbtn" value="ok">Start chat</button><button type="button" class="cbtn cbtn--line" data-close>Cancel</button></div>
-      <div class="dlg__join"><label for="jc">Have an invite code?</label><input id="jc" name="code" placeholder="KTR482" maxlength="6" autocomplete="off" /><button type="button" class="cbtn cbtn--line" data-join>Join group</button></div>
+      <div class="dlg__join"><label for="jc">Have an invite link or code?</label><input id="jc" name="code" placeholder="Paste it here" autocomplete="off" /><button type="button" class="cbtn cbtn--line" data-join>Join</button></div>
     </form>
   </dialog>
   <dialog class="dlg" data-dlg-code aria-labelledby="c-h">
-    <h2 id="c-h">Invite code</h2>
-    <p>Share this code with people you volunteer with. It works for 7 days. Adults and under-18s can't join the same group by code unless centre staff are in it.</p>
-    <p class="bigcode" data-bigcode></p>
-    <div class="dlg__go"><button type="button" class="cbtn cbtn--line" data-close>Close</button></div>
+    <h2 id="c-h">Invite link</h2>
+    <div data-link-on>
+      <p>Send this link to the people you want in the chat. Nobody can be added any other way.</p>
+      <div class="linkbox"><input type="text" readonly value="" data-linkurl aria-label="Invite link" /><button type="button" class="cbtn" data-copy>Copy link</button></div>
+      <p class="hint" data-linkinfo></p>
+    </div>
+    <div data-link-off hidden><p>The link is off, so nobody new can join. Turn on a new link when you want to add someone.</p></div>
+    <div class="dlg__go"><button type="button" class="cbtn cbtn--line" data-newlink>Make a new link</button><button type="button" class="cbtn cbtn--line" data-offlink>Turn off link</button><button type="button" class="cbtn cbtn--line" data-close>Close</button></div>
+    <details class="demo"><summary>Demo only: try joining</summary><p class="hint">Pretend someone opens the link, to see the age-band rule work.</p><div class="dlg__go" data-sim></div><p class="hint" data-simmsg role="status"></p></details>
   </dialog>
   <p class="demo-note">This is a demo. Messages stay in this tab and nothing is sent or saved.</p>
-  <script type="module" src="./chat.js?v=5"></script>
+  <script type="module" src="./chat.js?v=6"></script>
 </body>
 </html>
