@@ -5,6 +5,51 @@ const who = document.querySelector('[data-who]');
 if (me?.name) { who.textContent = `Signed in as ${me.name}`; who.hidden = false; }
 else document.querySelector('[data-first]').hidden = false;
 
+/* Dates: every card lists the days it runs. A role posted on the organisation page in this tab shows first (demo only). */
+const day = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const fmt = (k, o) => day(k).toLocaleDateString('en-SG', o);
+const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text != null ? { textContent: text } : {});
+let posted = [];
+try { posted = JSON.parse(sessionStorage.getItem('posted') || '[]'); } catch { /* nothing posted in this tab */ }
+posted.forEach((r) => {
+  if (r?.dates?.[0]) {
+    const [a, z] = [r.dates[0], r.dates.at(-1)];
+    const short = (day(z) - day(a)) / 864e5 <= 14;
+    const c = el('article', 'vcard is-new');
+    Object.assign(c.dataset, { role: r.title, at: r.at, dates: r.dates.join(',') });
+    const top = el('p', 'vcard__top'); top.append(el('span', '', r.at), el('span', 'vcard__left', `${r.need} places left`));
+    const head = el('div', 'vcard__title'), tile = el('p', 'tile');
+    tile.setAttribute('aria-hidden', 'true');
+    tile.append(el('small', '', r.dates.length > 1 ? `${r.dates.length} dates` : fmt(a, { weekday: 'short' })), fmt(a, { day: 'numeric', month: 'short' }));
+    head.append(tile, el('h3', '', r.title));
+    const dl = el('dl', 'vcard__dl');
+    const span = r.dates.length > 1 ? `${fmt(a, { day: 'numeric', month: 'short' })} to ${fmt(z, { day: 'numeric', month: 'short' })}` : fmt(a, { weekday: 'long', day: 'numeric', month: 'short' });
+    [['When', `${span}, ${r.time}`], ['How long', r.dates.length > 1 ? `${r.dates.length} sessions` : 'One session'], ['Children', r.kids], ['Subjects', r.subject]].forEach(([t, d]) => { const w = el('div'); w.append(el('dt', '', t), el('dd', '', d)); dl.append(w); });
+    const go = el('div', 'vcard__go'), b = el('button', 'btn btn--primary btn--small', 'Apply');
+    b.type = 'button'; b.dataset.apply = '';
+    go.append(b, el('span', 'vcard__age', 'Just posted by you (demo)'));
+    c.append(top, head, dl, go);
+    document.querySelector(short ? '#st-h' : '#lt-h').parentElement.querySelector('.vcol__sub').after(c);
+  }
+});
+
+document.querySelectorAll('.vcard[data-dates]').forEach((c) => {
+  const all = c.dataset.dates.split(',').filter(Boolean);
+  if (all.length < 2) return;
+  const box = el('div', 'vcard__dates'), ul = el('ul');
+  box.append(el('p', '', `${all.length} dates`), ul);
+  const chip = (k) => { const li = el('li'); li.append(el('small', '', fmt(k, { weekday: 'short' })), fmt(k, { day: 'numeric', month: 'short' })); return li; };
+  all.slice(0, 5).forEach((k) => ul.append(chip(k)));
+  if (all.length > 5) {
+    const more = el('button', 'vcard__more', `+${all.length - 5} more`);
+    more.type = 'button';
+    more.setAttribute('aria-label', `Show all ${all.length} dates`);
+    more.addEventListener('click', () => { more.parentElement.remove(); all.slice(5).forEach((k) => ul.append(chip(k))); });
+    const li = el('li', 'vcard__moreli'); li.append(more); ul.append(li);
+  }
+  c.querySelector('.vcard__dl').after(box);
+});
+
 const dlg = document.querySelector('dialog.apply'), f = dlg.querySelector('form');
 const log = document.querySelector('.log'), roleSel = log.elements.role;
 let card = null;

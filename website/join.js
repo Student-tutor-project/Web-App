@@ -93,7 +93,7 @@ form.addEventListener('submit', (e) => {
   e.preventDefault();
   if (steps[at] !== review) {
     const bad = firstBad(at);
-    if (bad) return inputs(bad)[0].focus();
+    if (bad) return bad.querySelector('input:not([type=hidden]), button').focus();
     return show(editing ? steps.length - 1 : at + 1);
   }
   try { sessionStorage.removeItem('seat'); } catch { /* ignore */ }
@@ -107,7 +107,7 @@ form.addEventListener('submit', (e) => {
   if (code) code.textContent = Array.from({ length: 6 }, (_, i) => (i < 3 ? 'ABCDEFGHJKLMNPQRSTUVWXYZ' : '23456789')[Math.floor(Math.random() * (i < 3 ? 24 : 8))]).join('');
   const pick = (n) => [...form.querySelectorAll(`[name=${n}]:checked`)].map((x) => x.value).join(', ');
   const me = { name: form.elements.name.value.trim().split(/\s+/)[0], level: pick('mylevel'), kids: pick('level'), subjects: pick('subjects'), age: pick('age') };
-  try { sessionStorage.setItem('profile', JSON.stringify(me)); } catch { /* demo only */ }
+  if (form.querySelector('[name=mylevel]')) try { sessionStorage.setItem('profile', JSON.stringify(me)); } catch { /* demo only */ }
   const prof = done.querySelector('[data-profile]');
   if (prof) prof.replaceChildren(...[['Name', me.name], ['Your level', me.level], ['Children', me.kids], ['Subjects', me.subjects], ['Age', me.age]].map(([k, v]) => {
     const d = document.createElement('div'); d.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v })); return d;
