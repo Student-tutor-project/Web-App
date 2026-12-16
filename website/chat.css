@@ -1,5 +1,5 @@
 /* Messages. Same bar, type and colours as the rest of the site: navy bar, cream page, gold action. */
-:root{--c-ink:#15212d;--c-ink-2:#4b5b69;--c-paper:#f8f7f2;--c-card:#fff;--c-line:#e3e0d6;--c-navy:#0c141d;--c-gold:#e9b860;--c-gold-soft:#f3e2b8;--c-sel:#f1eee4;--c-alert:#a3261a;--c-read:#2c7fb8}
+:root{--c-ink:#14213d;--c-ink-2:#4a5870;--c-paper:#f5f7fa;--c-card:#fff;--c-line:#dde3ea;--c-navy:#14213d;--c-gold:#0b7f74;--c-gold-soft:#dff2ef;--c-sel:#eef3f6;--c-alert:#a3261a;--c-read:#2c7fb8}
 body{background:var(--c-paper);color:var(--c-ink);font-family:"Schibsted Grotesk",system-ui,sans-serif}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .bar{position:relative;background:var(--c-navy)}.bar:before,.bar:after{display:none}
@@ -36,7 +36,7 @@ body{background:var(--c-paper);color:var(--c-ink);font-family:"Schibsted Grotesk
 .cday{align-self:center;margin:14px 0 6px;color:var(--c-ink-2);font-size:13px;font-weight:600}
 .sys{align-self:center;margin:6px 0;color:var(--c-ink-2);font-size:14px;text-align:center;max-width:32em}
 .bub{max-width:min(32em,82%);padding:7px 10px 5px;border-radius:8px;background:var(--c-card);border:1px solid var(--c-line);overflow-wrap:anywhere;font-size:16px}
-.bub--me{align-self:flex-end;background:var(--c-gold-soft);border-color:#e6cf99}.bub--them{align-self:flex-start}
+.bub--me{align-self:flex-end;background:var(--c-gold-soft);border-color:#b9ddd8}.bub--them{align-self:flex-start}
 .bub cite{display:block;font:600 13px/1.3 "Schibsted Grotesk",system-ui,sans-serif;font-style:normal}
 .bub p{margin:0;white-space:pre-wrap;display:inline}
 .meta{float:right;margin:7px 0 -1px 10px;display:inline-flex;gap:3px;align-items:center;font-size:12px;color:var(--c-ink-2);line-height:1}
@@ -55,8 +55,8 @@ body{background:var(--c-paper);color:var(--c-ink);font-family:"Schibsted Grotesk
 .row[aria-current=true] .avatar{background:#fff}
 
 /* buttons: one shape (square 4px), gold for the action, outline for the rest */
-.cbtn{min-height:44px;padding:0 20px;border:2px solid var(--c-gold);border-radius:4px;background:var(--c-gold);color:var(--c-navy);font:700 16px/1 "Schibsted Grotesk",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
-.cbtn:hover{border-color:var(--c-navy)}.cbtn--line{background:var(--c-card);border-color:var(--c-ink-2);color:var(--c-ink)}.cbtn:disabled{opacity:.5}
+.cbtn{min-height:44px;padding:0 20px;border:2px solid var(--c-gold);border-radius:4px;background:var(--c-gold);color:#fff;font:700 16px/1 "Schibsted Grotesk",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.cbtn:hover{border-color:#09665e;background:#09665e}.cbtn--line{background:var(--c-card);border-color:var(--c-ink-2);color:var(--c-ink)}.cbtn:disabled{opacity:.5}
 /* dialogs */
 .dlg{border:0;border-radius:4px;padding:24px;max-width:32em;width:calc(100% - 32px);background:var(--c-card);color:var(--c-ink);max-height:92vh;overflow:auto;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:16px;line-height:1.4}
 .dlg::backdrop{background:#0c141d99}.dlg h2{margin:0 0 16px;font-size:24px;line-height:1.2}
