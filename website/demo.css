@@ -606,3 +606,100 @@ dialog.apply input[type=text]{background:#fff;color:var(--text);border:1px solid
 .steps3{grid-template-columns:1fr;gap:0;margin-top:0}
 .steps3 li{display:grid;grid-template-columns:44px 1fr;column-gap:8px;padding:18px 0}
 .steps3 li::before{grid-row:span 2;margin:0}
+
+/* ---------- bright blue (Dec 2026): lighter cobalt surfaces, sky-blue actions, sunny yellow highlights.
+   --accent and --wall stay as they are: the 3D room reads them. ---------- */
+:root{
+  --navy:#16408f;--navy-2:#2152b5;--panel:#1b4aa3;--ice:#133a85;--blue:#3463c2;--blue-deep:#1a4596;--ink:#04214d;
+  --line:#3463c2;--edge:#7c9ee0;--text:#fff;--white:#fff;--text-2:#d5e1f8;--muted:#b8cbf0;
+  --sun:#5cc8ff;--warm:#ffd43b;--sky:#5cc8ff;--sky-hover:#9adcff;--brand:#1a56f0;--brand-hover:#1446c8;
+}
+html{scrollbar-color:var(--blue) var(--navy)}
+
+.bar:before{background:linear-gradient(#16408fcc,#16408f00)}
+.blade i:nth-child(2){background:var(--sky)}
+.track button:before,.part .mins:before{background:var(--navy-2)}
+.track button:hover:before{background:var(--blue)}
+.cal li:before{background:var(--navy-2)}
+.cal li.is-now:before{background:var(--blue)}
+.cal li.is-goal:before{background:var(--blue-deep)}
+.cal li p:last-child,.light .lead{color:var(--text-2)}
+.say select{background-color:var(--navy-2);box-shadow:inset 0 0 0 1px var(--edge)}
+.say select:hover{box-shadow:inset 0 0 0 2px var(--sky)}
+.bars i{background:var(--navy-2)}
+/* one action colour: sky blue on the blue pages */
+.btn--primary,.btn--primary::before{background:var(--sky)!important;color:var(--ink)!important}
+@media (hover:hover){.btn--primary:hover,.btn--primary:hover::before{background:var(--sky-hover)!important}}
+.btn--primary:focus-visible,:focus-visible{outline-color:var(--warm)}
+.beat--hero h1 .hl{color:var(--warm)}
+.fact strong,.steps3 li::before,.cal .span,.duo dt,.duo article+article dt{color:var(--warm)!important}
+.seat__who input:checked+span:before,.opt input:checked+span:before{background:var(--sky)}
+.opt input:checked+span{color:var(--ink)}
+
+/* white pages: cool white, not cream; blue bar; brand blue buttons with white text */
+.join__form,.vol,dialog.apply{--text:#0f1e3d;--text-2:#44557a;--muted:#56688c;--line:#dce4f2;--panel:#fff;--edge:#b7c6e3;--white:#0f1e3d;--navy-2:#eef3fd;--sun:var(--brand);--accent:#0f1e3d;background:#f5f8ff;color:var(--text)}
+.join__form .btn--primary,.join__form .btn--primary::before,.vol .btn--primary,.vol .btn--primary::before,dialog.apply .btn--primary,dialog.apply .btn--primary::before{background:var(--brand)!important;color:#fff!important}
+@media (hover:hover){.join__form .btn--primary:hover,.join__form .btn--primary:hover::before,.vol .btn--primary:hover,.vol .btn--primary:hover::before,dialog.apply .btn--primary:hover,dialog.apply .btn--primary:hover::before{background:var(--brand-hover)!important}}
+.join__form :focus-visible,.vol :focus-visible,dialog.apply :focus-visible{outline-color:var(--brand)}
+.join__form input:focus-visible{outline:2px solid var(--brand)}
+.join__form .opt input:checked+span::before,dialog.apply .opt input:checked+span::before{background:var(--brand);box-shadow:none}
+.join__form .opt input:checked+span,dialog.apply .opt input:checked+span{color:#fff}
+.join__form .opt input:checked+span small{color:#dbe6ff}
+.join__form .kept::before{background:#e3ecff}
+.join__form .bars i.is-on{background:var(--brand)}
+body:has(.vol) .bar,body:has(.vol) .bar:after{background:var(--navy)}
+.vol__first{border-left-color:var(--brand)}
+.vol__first a{color:var(--brand)}
+.vcard{border-radius:4px}
+.vcard.is-applied{box-shadow:0 0 0 2px var(--brand)}
+.vcard__left,.vol .tag,.join__form .tag{background:#fff1b8;color:#5c3f05}
+.vcol h2{border-bottom-color:var(--warm)}
+#lt-h{border-bottom-color:var(--brand)}
+.vcol:has(#st-h) .vcard{border-top:4px solid var(--warm)}
+.vcol:has(#lt-h) .vcard{border-top:4px solid var(--brand)}
+.prof{border-top-color:var(--brand)}
+dialog.apply{border-top-color:var(--brand)}
+dialog.apply::backdrop{background:rgba(10,30,70,.6)}
+.never{border-left-color:var(--warm)}
+/* long-term filter on the Volunteer page */
+.vterms{border:0;margin:0 0 18px;padding:0}
+.vterms legend{font-size:15px;font-weight:600;margin-bottom:8px;padding:0}
+.vterms .chips{gap:8px}
+.vterms .opt span{min-height:40px;font-size:15px;padding:0 16px}
+.vol .opt span::before{background:#fff;box-shadow:inset 0 0 0 1px var(--edge)}
+.vol .opt input:checked+span::before{background:var(--brand);box-shadow:none}
+.vol .opt input:checked+span{color:#fff}
+.vterms__none{color:var(--text-2)}
+/* centre photos */
+.join__form input[type=file]{font:inherit;font-size:16px;color:var(--text-2);padding:12px;border:1px dashed var(--edge);background:#fff;width:100%}
+.join__form input[type=file]::file-selector-button{font:600 15px/1 var(--display);padding:10px 16px;margin-right:14px;border:0;background:var(--brand);color:#fff;cursor:pointer}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.thumbs:empty{display:none}
+.thumbs img{width:88px;height:88px;object-fit:cover;border-radius:4px;box-shadow:0 0 0 1px var(--line)}
+body:has(.join) .bar:before,body:has(.vol) .bar:before{display:none}
+.opt span:has(small){flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding-top:8px;padding-bottom:8px}
+.opt span small{display:block;margin:0;font-size:13px;font-weight:400;color:var(--text-2)}
+.opt input:checked+span small{color:inherit;opacity:.85}
+.join__form .tick{color:var(--text)}
+/* Volunteer page: a blue header band that runs on from the bar, coloured column labels */
+.vol{--pad:clamp(20px,5vw,72px);padding-top:0;background:#eef4ff}
+.vol__head{max-width:none;margin:0 calc(-1 * var(--pad)) 48px;padding:calc(var(--bar-h,72px) + 48px) var(--pad) 52px;background:var(--navy);color:#fff}
+.vol__head>*{max-width:640px}
+.vol .vol__head h1{color:#fff}
+.vol__head h1 .hl{color:var(--warm)}
+.vol__head>p:not(.vol__first){color:#d5e1f8!important}
+.vol__first{background:#fff;border-left-color:var(--warm)}
+.invite{margin:28px 0 0;display:grid;gap:10px}
+.invite label{font-weight:600;font-size:17px;color:#fff;display:grid;gap:2px}
+.invite label small{font-weight:400;font-size:15px;color:#d5e1f8}
+.invite__row{display:flex;gap:10px;flex-wrap:wrap}
+.invite input{min-height:44px;width:12em;padding:0 14px;font:600 17px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;border:0;border-radius:4px;background:#fff;color:var(--text)}
+.invite input::placeholder{letter-spacing:0;text-transform:none;font-weight:400;color:#7d8bab}
+.invite input:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.vol .invite .btn--primary,.vol .invite .btn--primary::before{background:var(--warm)!important;color:var(--ink)!important}
+@media (hover:hover){.vol .invite .btn--primary:hover,.vol .invite .btn--primary:hover::before{background:#ffe27a!important}}
+.invite__err{margin:0;color:#ffd0c4;font-weight:600}
+.vcol h2{border:0;padding:6px 14px;background:var(--warm);color:var(--ink)!important;border-radius:4px}
+.vcol #lt-h{background:var(--sky)}
+.vcard{box-shadow:0 1px 0 #dce4f2,0 6px 18px -10px rgba(22,64,143,.35)}
+.vol__head h1 .hl{background:none;box-shadow:none;text-decoration:none;border:0;padding:0}

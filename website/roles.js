@@ -41,12 +41,12 @@ f.addEventListener('submit', (e) => {
   if (bad) return bad.querySelector('input').focus();
   const way = f.elements.group.value;
   const go = card.querySelector('.vcard__go');
-  const tag = Object.assign(document.createElement('span'), { className: 'tag', textContent: 'Waiting for the centre' });
+  const tag = Object.assign(document.createElement('span'), { className: 'tag', textContent: 'Waiting for the organisation' });
   const note = document.createElement('span');
   if (way === 'Start a group') {
     const code = Array.from({ length: 6 }, (_, i) => (i < 3 ? 'ABCDEFGHJKLMNPQRSTUVWXYZ' : '23456789')[Math.floor(Math.random() * (i < 3 ? 24 : 8))]).join('');
     note.append('Group code ', Object.assign(document.createElement('strong'), { textContent: code }), '. Share it with your class or CCA.');
-  } else note.textContent = way === 'On my own' ? 'The centre replies to you here.' : "You're in the group. The centre answers all of you at once.";
+  } else note.textContent = way === 'On my own' ? 'The organisation replies to you in Messages.' : "You're in the group. The organisation answers all of you at once.";
   go.replaceChildren(tag, note);
   card.classList.add('is-applied');
   roleSel.append(new Option(card.dataset.role));
@@ -65,4 +65,23 @@ log.addEventListener('submit', (e) => {
   li.append(Object.assign(document.createElement('span'), { textContent: `${roleSel.value}, ${day}, ${hours.value} h` }), Object.assign(document.createElement('em'), { textContent: 'Not confirmed' }));
   document.querySelector('.log__list').prepend(li);
   log.reset();
+});
+
+/* Long term: show the roles that fit the number of terms you can give */
+const terms = document.querySelector('.vterms');
+terms?.addEventListener('change', () => {
+  const n = Number(terms.querySelector('input:checked').value);
+  const cards = [...document.querySelectorAll('.vcard[data-terms]')];
+  cards.forEach((c) => { c.hidden = n > 0 && Number(c.dataset.terms) > n; });
+  document.querySelector('.vterms__none').hidden = cards.some((c) => !c.hidden);
+});
+
+/* Invite code from an organisation: go straight to its chat in Messages */
+const inv = document.querySelector('form.invite');
+inv?.addEventListener('submit', (e) => {
+  const box = inv.elements.join, code = box.value.trim().toUpperCase(), bad = !/^[A-Z0-9]{6}$/.test(code);
+  inv.querySelector('.invite__err').hidden = !bad;
+  box.toggleAttribute('aria-invalid', bad);
+  if (bad) { e.preventDefault(); box.focus(); return; }
+  box.value = code;
 });

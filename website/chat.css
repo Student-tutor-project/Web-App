@@ -41,3 +41,4 @@ body{margin:0;font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;background:
 .bigcode{font:800 36px/1 monospace;letter-spacing:.15em;background:var(--mine);padding:14px;text-align:center;border-radius:8px}
 .demo-note{text-align:center;font-size:13px;color:var(--ink-2);margin:12px 0}
 @media(max-width:760px){.chat{grid-template-columns:1fr}.chat.in-thread .side{display:none}.chat:not(.in-thread) .thread{display:none}.thread__back{display:inline-block;min-height:44px;border:0;background:none;font-weight:700;cursor:pointer}.thread__head{flex-wrap:wrap}}
+.tag{white-space:nowrap}

@@ -9,6 +9,7 @@ const inputs = (q) => [...q.querySelectorAll('input')];
 const answer = (q) => {
   const f = inputs(q);
   if (/radio|checkbox/.test(f[0].type)) return f.filter((x) => x.checked).map((x) => x.value).join(', ');
+  if (f[0].type === 'file') { const n = f[0].files.length; return n ? `${n} photo${n > 1 ? 's' : ''}` : ''; }
   return f[0].value.trim();
 };
 const fault = (q) => {
@@ -40,12 +41,19 @@ const depend = () => form.querySelectorAll('.q[data-if]').forEach((q) => {
   if (q.hidden) mark(q, '');
 });
 const fit = () => {
-  const level = form.querySelector('[name=level]:checked')?.value;
+  const levels = [...form.querySelectorAll('[name=level]:checked')].map((x) => x.value);
   form.querySelectorAll('.opt[data-for]').forEach((o) => {
-    o.hidden = !!level && !o.dataset.for.split('|').includes(level);
+    o.hidden = levels.length > 0 && !o.dataset.for.split('|').some((l) => levels.includes(l));
     if (o.hidden) o.querySelector('input').checked = false;
   });
 };
+/* Centre photos: show what was picked, kept in this tab only */
+form.querySelectorAll('input[type=file]').forEach((f) => f.addEventListener('change', () => {
+  const box = f.closest('.q').querySelector('.thumbs');
+  if (f.files.length > 6) { mark(f.closest('.q'), 'Add up to 6 photos.'); f.value = ''; box.replaceChildren(); return; }
+  mark(f.closest('.q'), '');
+  box.replaceChildren(...[...f.files].map((file) => Object.assign(document.createElement('img'), { src: URL.createObjectURL(file), alt: '' })));
+}));
 const open = (i) => [...steps[i].querySelectorAll('.q')].filter((q) => !q.hidden);
 const firstBad = (i) => open(i).filter((q) => { const m = fault(q); mark(q, m); return m; })[0];
 
@@ -109,7 +117,7 @@ form.addEventListener('submit', (e) => {
   const me = { name: form.elements.name.value.trim().split(/\s+/)[0], level: pick('mylevel'), kids: pick('level'), subjects: pick('subjects'), age: pick('age') };
   try { sessionStorage.setItem('profile', JSON.stringify(me)); } catch { /* demo only */ }
   const prof = done.querySelector('[data-profile]');
-  if (prof) prof.replaceChildren(...[['Name', me.name], ['Your level', me.level], ['Children', me.kids], ['Subjects', me.subjects], ['Age', me.age]].map(([k, v]) => {
+  if (prof) prof.replaceChildren(...[['Name', me.name], ['Your level', me.level], ['Can teach', me.kids], ['Subjects', me.subjects], ['Age', me.age]].map(([k, v]) => {
     const d = document.createElement('div'); d.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v })); return d;
   }));
   done.querySelector('h2').focus();
@@ -117,7 +125,7 @@ form.addEventListener('submit', (e) => {
 
 /* After sign-up: apply for a role, and log hours for the centre to confirm (demo only) */
 document.querySelectorAll('[data-apply]').forEach((b) => b.addEventListener('click', () => {
-  b.textContent = 'Waiting for the centre'; b.disabled = true;
+  b.textContent = 'Waiting for the organisation'; b.disabled = true;
 }));
 const log = document.querySelector('.log');
 log?.addEventListener('submit', (e) => {
@@ -129,7 +137,7 @@ log?.addEventListener('submit', (e) => {
   const li = document.createElement('li');
   li.append(Object.assign(document.createElement('span'), { textContent: `${log.elements.role.value}, ${day}, ${hours.value} h` }), Object.assign(document.createElement('em'), { textContent: 'Not confirmed' }));
   document.querySelector('.log__list').prepend(li);
-  li.title = 'Logged. The centre confirms it, then it counts towards your VIA hours.';
+  li.title = 'Logged. The organisation confirms it, then it counts towards your VIA hours.';
   log.reset();
 });
 
