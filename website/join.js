@@ -61,6 +61,7 @@ const summarise = () => {
     row.append(make('dt', q.dataset.name), make('dd', inputs(q)[0].type === 'password' ? '••••••••' : answer(q) || 'Not answered'), b);
     dl.append(row);
   }));
+  document.dispatchEvent(new CustomEvent('summarise', { detail: { dl, edit: (i) => { editing = true; show(i); } } }));
 };
 
 function show(i, focus = true) {
