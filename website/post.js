@@ -1,12 +1,54 @@
-// After approval, an organisation posts roles, tapping every date in a calendar. Demo only: kept in this tab, never sent.
+// My roles, for approved organisations: a "Posted roles" tab (list + calendar) and a "Post a role" tab.
+// Demo only: log in takes any email, and roles are kept in this tab, never sent.
 const apply = document.querySelector('form.join__form'), done = document.querySelector('.join__done');
+const login = document.querySelector('form.login');
 const post = document.querySelector('.post'), form = post.querySelector('form');
-done.querySelector('[data-approve]').addEventListener('click', () => {
-  done.hidden = true; post.hidden = false;
-  post.querySelector('[data-org]').textContent = `Approved: ${apply.elements.centre.value.trim()}`;
+const panels = [apply, done, login, post];
+const only = (el) => { panels.forEach((p) => { p.hidden = p !== el; }); document.querySelector('.join__login').hidden = el !== apply; scrollTo({ top: 0 }); el.querySelector('h2').focus(); };
+const org = () => apply.elements.centre.value.trim() || (() => { try { return sessionStorage.getItem('org') || ''; } catch { return ''; } })();
+const count = () => { try { return JSON.parse(sessionStorage.getItem('posted') || '[]').length; } catch { return 0; } };
+
+/* Tabs: arrow keys move between them, like any tab list */
+const tabs = [...post.querySelectorAll('[role=tab]')];
+function tab(name, focus) {
+  tabs.forEach((t) => {
+    const on = t.dataset.tab === name;
+    t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    if (on && focus) t.focus();
+  });
+}
+post.querySelector('[role=tablist]').addEventListener('click', (e) => { const t = e.target.closest('[role=tab]'); if (t) { post.querySelector('[data-done]').hidden = true; tab(t.dataset.tab); } });
+post.querySelector('[role=tablist]').addEventListener('keydown', (e) => {
+  const i = tabs.indexOf(e.target), n = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (i < 0 || !n) return;
+  e.preventDefault(); tab(tabs[(i + n + tabs.length) % tabs.length].dataset.tab, true);
+});
+post.addEventListener('click', (e) => { const go = e.target.closest('[data-go]'); if (go) tab(go.dataset.go, true); });
+
+function enter(email) {
+  const name = org();
+  try { if (name) sessionStorage.setItem('org', name); } catch { /* demo only */ }
+  post.querySelector('[data-org]').textContent = name ? `Approved: ${name}` : 'Approved organisation';
+  const who = post.querySelector('[data-who]');
+  who.hidden = !email; who.textContent = email ? `Logged in as ${email}` : '';
   const logo = apply.querySelector('[data-up=logo] img'), mine = post.querySelector('[data-orglogo]');
   mine.hidden = !logo; if (logo) mine.src = logo.src;
-  scrollTo({ top: 0 }); post.querySelector('h2').focus();
+  tab(count() ? 'posted' : 'new');
+  only(post);
+}
+done.querySelector('[data-approve]').addEventListener('click', () => enter(apply.elements.email.value.trim()));
+
+/* Log in (demo): any well-formed email gets in */
+document.querySelector('[data-login]').addEventListener('click', () => only(login));
+login.querySelector('[data-cancel]').addEventListener('click', () => only(apply));
+login.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = login.querySelector('.q'), v = login.elements.email.value.trim();
+  const msg = !v ? q.dataset.need : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Enter an email address like name@example.com.';
+  err(q, msg);
+  if (msg) return login.elements.email.focus();
+  enter(v);
 });
 const box = form.querySelector('[data-cal]');
 const q = box.closest('.q'), field = q.querySelector('[name=dates]');
@@ -137,23 +179,21 @@ const err = (q, msg) => {
   p.textContent = msg;
 };
 const answer = (q) => { const x = [...q.querySelectorAll('input')]; return /radio|checkbox/.test(x[0].type) ? x.find((i) => i.checked)?.value || '' : x[0].value.trim(); };
-form.addEventListener('input', (e) => { const q = e.target.closest('.q'); if (q?.querySelector('.q__err') && answer(q)) err(q, ''); });
+[form, login].forEach((f) => f.addEventListener('input', (e) => { const q = e.target.closest('.q'); if (q?.querySelector('.q__err') && answer(q)) err(q, ''); }));
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   const qs = [...form.querySelectorAll('.q')];
   const bad = qs.filter((q) => { const m = answer(q) ? '' : q.dataset.need; err(q, m); return m; })[0];
   if (bad) return bad.querySelector('select, input:not([type=hidden]), button').focus();
   const v = (n) => answer(form.querySelector(`[name=${n}]`).closest('.q'));
-  const role = { title: v('title'), subject: v('subject'), kids: v('clevel'), time: tfield.value, need: v('need'), where: v('where'), weeks: weeks(), at: apply.elements.centre.value.trim(), dates: field.dataset.iso.split(',') };
+  const role = { title: v('title'), subject: v('subject'), kids: v('clevel'), time: tfield.value, need: v('need'), where: v('where'), weeks: weeks(), at: org() || 'Your organisation', dates: field.dataset.iso.split(',') };
   let all = [];
   try { all = JSON.parse(sessionStorage.getItem('posted') || '[]'); } catch { /* start fresh */ }
   all.push(role);
   try { sessionStorage.setItem('posted', JSON.stringify(all)); } catch { /* demo only */ }
-  const mine = post.querySelector('.post__mine'), li = document.createElement('li');
-  li.append(Object.assign(document.createElement('strong'), { textContent: role.title }), ` ${role.dates.length === 1 ? short(role.dates[0]) : `${role.dates.length} dates, ${short(role.dates[0])} to ${short(role.dates.at(-1))}`}, ${role.time}, ${role.where}`);
-  mine.append(li); mine.hidden = false;
   document.dispatchEvent(new Event('role-posted'));
   form.reset(); base.clear(); skip.clear(); setWeeks(1); times(); err(field.closest('.q'), '');
+  tab('posted');
   const note = post.querySelector('[data-done]'); note.hidden = false;
   note.setAttribute('tabindex', '-1'); note.focus();
 });

@@ -1,14 +1,42 @@
-// Organisations only: a month calendar of every role they've posted, so they can keep track. Demo: reads this tab's roles.
+// My roles > Posted roles: a card per role posted, and a month calendar of every date. Demo: reads this tab's roles.
 const box = document.querySelector('[data-orgcal]');
 const grid = box.querySelector('.datecal__grid'), title = box.querySelector('.datecal__month'), out = box.querySelector('.orgcal__day');
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const day = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const today = iso(new Date());
+const pane = box.closest('.mypane'), cards = pane.querySelector('.myrole-list'), empty = pane.querySelector('[data-empty]');
+const counter = document.querySelector('[data-count]');
+const short = (s) => day(s).toLocaleDateString('en-SG', { weekday: 'short', day: 'numeric', month: 'short' });
 let byDay = new Map(), view = null, chosen = '';
+
+/* One card per role: what, who for, when, where */
+function list(all) {
+  counter.textContent = all.length;
+  empty.hidden = !!all.length;
+  cards.replaceChildren(...all.map((r) => {
+    const li = document.createElement('li'), up = r.dates.filter((k) => k >= today);
+    const when = r.dates.length === 1 ? short(r.dates[0]) : `${r.dates.length} dates, ${short(r.dates[0])} to ${short(r.dates.at(-1))}`;
+    const line = (t) => Object.assign(document.createElement('p'), { textContent: t });
+    const go = Object.assign(document.createElement('button'), { type: 'button', className: 'link-btn', textContent: 'Show on calendar' });
+    go.dataset.jump = up[0] || r.dates.at(-1);
+    li.append(Object.assign(document.createElement('h3'), { textContent: r.title }),
+      line(`${r.subject}, ${r.kids}. ${r.need} student${r.need === '1' ? '' : 's'} needed.`),
+      line(`${when}, ${r.time}`), line(`Where: ${r.where}`),
+      Object.assign(document.createElement('p'), { className: 'myrole__next', textContent: up.length ? `Next: ${short(up[0])}` : 'Finished' }), go);
+    return li;
+  }));
+}
+cards.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-jump]');
+  if (!b) return;
+  chosen = b.dataset.jump; const d = day(chosen); view = new Date(d.getFullYear(), d.getMonth(), 1); draw();
+  box.scrollIntoView({ block: 'start' }); grid.querySelector(`[data-day="${chosen}"]`).focus({ preventScroll: true });
+});
 
 function load() {
   let all = [];
   try { all = JSON.parse(sessionStorage.getItem('posted') || '[]'); } catch { /* nothing yet */ }
+  list(all);
   byDay = new Map();
   all.forEach((r) => (r.dates || []).forEach((k) => { if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(r); }));
   box.hidden = !byDay.size;

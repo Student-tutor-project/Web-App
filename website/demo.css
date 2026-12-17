@@ -754,3 +754,22 @@ body:has(.vol) .bar{background:#e8f3f1!important}
 .orgcal__day li{display:grid;gap:2px;font-size:14px;color:#24384a}
 .orgcal__day li strong{color:#14213d}
 .datecal__d.has-role[aria-pressed=true]{background:#0b7f74;color:#fff}
+/* My roles (organisations): Posted roles and Post a role tabs */
+.join__login{margin:20px 0 0;font-size:16px}.join__login .link-btn{color:inherit;text-decoration:underline;font-weight:700}
+.login p{margin:0}
+.post__who{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.post__email{margin:0;font-size:14px;color:var(--text-2)}
+.mytabs{display:flex;gap:0;border-bottom:1px solid var(--line)}
+.mytabs [role=tab]{min-height:48px;padding:0 18px;border:0;background:none;color:#24384a;font:600 16px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:inset 0 -3px 0 transparent}
+.mytabs [role=tab][aria-selected=true]{color:#0b5c55;box-shadow:inset 0 -3px 0 #0b7f74}
+.mytabs [role=tab]:focus-visible{outline:2px solid #0b7f74;outline-offset:-2px}
+.mytabs__n{display:inline-block;min-width:22px;margin-left:6px;padding:3px 6px;background:#dff2ef;color:#0b5c55;font-size:13px;text-align:center}
+.mypane{display:grid;gap:20px;align-content:start}
+.mypane .post__form{padding:0}
+.post__empty{display:grid;gap:12px;justify-items:start;padding:20px;background:#eef6f5}.post__empty p{margin:0}
+.myrole-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.myrole-list li{display:grid;gap:4px;padding:16px 18px;background:#fff;box-shadow:0 0 0 1px var(--line);font-size:15px;color:#24384a}
+.myrole-list h3{margin:0 0 2px;font-size:18px;color:#14213d}
+.myrole-list p{margin:0}
+.myrole__next{font-weight:600;color:#0b5c55}
+.myrole-list .link-btn{justify-self:start;margin-top:4px;color:#0b7f74;text-decoration:underline;font-weight:600}
