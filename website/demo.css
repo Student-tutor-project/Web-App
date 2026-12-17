@@ -727,3 +727,18 @@ body:has(.vol) .bar{background:#e8f3f1!important}
 .post__logo{justify-self:start}
 .up small{display:block;margin-top:2px;color:var(--muted);font-size:16px;font-weight:400}
 .sum div:has(.sum__pics){align-items:center}
+/* Post a role: full-day time picker, weeks stepper, 1 to 8 students */
+.tpick{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 12px}
+.tpick label{display:grid;gap:6px;font-size:14px;font-weight:600;color:var(--muted)}
+.tpick select{min-height:50px;min-width:150px;padding:0 36px 0 12px;border:1px solid var(--edge);border-radius:var(--end);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2314213d' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center/12px;color:#14213d;font:500 16px/1 inherit;font-family:inherit;appearance:none;cursor:pointer}
+.tpick select:focus-visible,.weeks input:focus-visible,.weeks__b:focus-visible{outline:2px solid #0b7f74;outline-offset:2px}
+.tpick__to{padding-bottom:15px;color:var(--muted)}
+.tpick__len{flex-basis:100%;margin:0;min-height:1.3em;font-size:14px;font-weight:600;color:#0b5c55}
+.weeks{display:flex;align-items:center;gap:8px}
+.weeks__b{width:50px;height:50px;border:0;background:#eef3f6;color:#14213d;font-size:24px;cursor:pointer}
+.weeks__b:disabled{opacity:.35;cursor:default}
+.weeks input{width:76px;min-height:50px;text-align:center;border:1px solid var(--edge);background:#fff;color:#14213d;font:700 18px/1 inherit;font-family:inherit;-moz-appearance:textfield}
+.weeks input::-webkit-inner-spin-button,.weeks input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.weeks__u{font-weight:600}
+.weeks__quick{margin-top:12px}
+.chips--num .opt span{min-width:50px;justify-content:center;padding:8px 14px}
