@@ -23,7 +23,7 @@
     <div class="join__side">
       <div class="join__words">
         <h1>Your account</h1>
-        <p>Log in to your Rung account.</p>
+        <p>Log in to your Rung account. Organisations, use the email you applied with.</p>
       </div>
     </div>
 
@@ -86,7 +86,8 @@
       <section class="view" data-view="account" hidden>
         <h2 tabindex="-1">Signed in</h2>
         <p>You're signed in as <strong data-email></strong>.</p>
-        <p class="acct__note" data-plain>Student and organisation accounts aren't open yet. We'll let you know when they are.</p>
+        <div class="acct__org" data-org hidden><p><strong data-orgname></strong> <span class="tag" data-orgstate></span></p><p class="acct__note" data-orgsay></p><div class="step__nav"><a class="btn btn--primary" href="./centre.html" data-orggo>Open My roles</a></div></div>
+        <p class="acct__note" data-plain>Student accounts aren't open yet. We'll let you know when they are.</p>
         <div class="step__nav"><button type="button" class="btn btn--quiet" data-signout>Log out</button></div>
 
         <div class="admin" data-admin hidden>
@@ -108,6 +109,6 @@
     </div>
   </main>
   <script src="./vendor/supabase-2.120.1.js"></script>
-  <script type="module" src="./account.js?v=2"></script>
+  <script type="module" src="./account.js?v=3"></script>
 </body>
 </html>

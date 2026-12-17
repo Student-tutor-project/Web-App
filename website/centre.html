@@ -25,7 +25,7 @@
         <h1>Free tuition, held at your centre.</h1>
         <p>Post the volunteering roles you need. Checked secondary, JC and poly students apply, teach the children your families bring, and you confirm their VIA hours.</p>
         <ul class="join__next"><li>Nobody turns up unless you accept them</li><li>We never ask for household income or children's names</li><li>Apply once. After we approve you, post as many roles as you need</li></ul>
-        <p class="join__login">Already approved? <button type="button" class="link-btn" data-login>Log in to My roles</button></p>
+        <p class="join__login">Already applied? <a href="./account.html">Log in</a></p>
       </div>
     </div>
     <form class="join__form" novalidate>
@@ -37,6 +37,7 @@
         <div class="q" data-name="Organisation" data-need="Enter your organisation's name."><label class="q__l" for="centre">Organisation's name</label><input id="centre" name="centre" type="text" autocomplete="organization" maxlength="120" /></div>
         <div class="q" data-name="Your name" data-need="Enter your name."><label class="q__l" for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" maxlength="120" /></div>
         <div class="q" data-name="Email" data-need="Enter your email address."><label class="q__l" for="email">Work email<small>We reply here once we've checked your organisation</small></label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" /></div>
+        <div class="q" data-name="Password" data-need="Choose a password." data-live hidden><label class="q__l" for="password">Choose a password<small>At least 12 characters. You'll use it to log in.</small></label><input id="password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="120" /></div>
         <div class="q" data-name="Phone" data-need=""><label class="q__l" for="phone">Phone number (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="120" /></div>
         <div class="up" data-up="logo" data-max="1"><p class="q__l" id="logo-l">Your logo (optional)<small>PNG, JPG, WebP or SVG, up to 2 MB</small></p><div class="up__list" aria-live="polite"></div><label class="up__pick"><input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-labelledby="logo-l" /><span>Choose logo</span><em>or drop it here</em></label><p class="q__err" hidden></p></div>
         <div class="up" data-up="photos" data-max="6"><p class="q__l" id="photos-l">Photos of your space (optional)<small>Up to 6. JPG, PNG or WebP, up to 5 MB each. Please leave out children's faces.</small></p><div class="up__list" aria-live="polite"></div><label class="up__pick"><input type="file" accept="image/png,image/jpeg,image/webp" multiple aria-labelledby="photos-l" /><span>Choose photos</span><em>or drop them here</em></label><p class="q__err" hidden></p></div>
@@ -45,25 +46,19 @@
       <section class="step" hidden>
         <h2 tabindex="-1">Check your answers</h2>
         <dl class="sum"></dl>
-        <p class="demo-note">This is a demo. The button shows the next screen, but nothing is sent or saved.</p>
+        <p class="demo-note" data-demo>This is a demo. The button shows the next screen, but nothing is sent or saved.</p>
         <div class="step__nav"><button type="submit" class="btn btn--primary">Apply</button><button type="button" class="btn btn--quiet" data-back>Back</button></div>
       </section>
     </form>
     <div class="join__form join__done" hidden>
       <h2 tabindex="-1">Thanks. We're checking your organisation</h2>
       <p>We look you up and email you once you're approved. Then you can post as many roles as you need, each with its own dates.</p>
-      <p class="demo-note">This is a demo, so nobody has received your answers. Skip the wait to see what approved organisations get.</p>
-      <div class="step__nav"><button type="button" class="btn btn--primary" data-approve>See it once approved</button></div>
+      <p class="demo-note" data-demo>This is a demo, so nobody has received your answers. Skip the wait to see what approved organisations get.</p>
+      <div class="step__nav" data-demo><button type="button" class="btn btn--primary" data-approve>See it once approved</button></div>
+      <p class="q__err" role="alert" data-liveerr hidden></p>
     </div>
-    <form class="join__form login" novalidate hidden>
-      <h2 tabindex="-1">Log in to My roles</h2>
-      <p>For organisations we've approved. Use the email you applied with.</p>
-      <div class="q" data-name="Email" data-need="Enter your email address."><label class="q__l" for="login-email">Work email</label><input id="login-email" name="email" type="email" autocomplete="email" maxlength="120" /></div>
-      <div class="step__nav"><button type="submit" class="btn btn--primary">Log in</button><button type="button" class="btn btn--quiet" data-cancel>Back</button></div>
-      <p class="demo-note">This is a demo. Any email works, and no code is sent.</p>
-    </form>
     <div class="join__form post" hidden>
-      <div class="post__who"><p class="tag" data-org></p><img class="post__logo" data-orglogo alt="" hidden /><p class="post__email" data-who hidden></p></div>
+      <div class="post__who"><p class="tag" data-org></p><img class="post__logo" data-orglogo alt="" hidden /><p class="post__email" data-who hidden></p><button type="button" class="link-btn" data-signout hidden>Log out</button></div>
       <h2 tabindex="-1">My roles</h2>
       <div class="mytabs" role="tablist" aria-label="My roles">
         <button type="button" role="tab" id="tab-posted" aria-controls="pane-posted" aria-selected="true" data-tab="posted">Posted roles <span class="mytabs__n" data-count>0</span></button>
@@ -80,7 +75,7 @@
       </section>
       <section class="mypane" id="pane-new" role="tabpanel" aria-labelledby="tab-new" hidden>
         <form class="step post__form" novalidate>
-          <div class="q" data-name="Role" data-need="Give the role a name."><label class="q__l" for="title">What the role is called<small>For example, Primary 5 Maths homework club</small></label><input id="title" name="title" type="text" autocomplete="off" maxlength="120" /></div>
+          <div class="q" data-name="Role" data-need="Give the role a name."><label class="q__l" for="title">What the role is called<small>For example, Primary 5 Maths homework club</small></label><input id="title" name="title" type="text" autocomplete="off" maxlength="60" /></div>
           <fieldset class="q" data-name="Subject" data-need="Choose a subject."><legend>Subject</legend><div class="chips"><label class="opt"><input type="radio" name="subject" value="English" /><span>English</span></label><label class="opt"><input type="radio" name="subject" value="Maths" /><span>Maths</span></label><label class="opt"><input type="radio" name="subject" value="Science" /><span>Science</span></label><label class="opt"><input type="radio" name="subject" value="Chinese" /><span>Chinese</span></label><label class="opt"><input type="radio" name="subject" value="Malay" /><span>Malay</span></label><label class="opt"><input type="radio" name="subject" value="Tamil" /><span>Tamil</span></label></div></fieldset>
           <fieldset class="q" data-name="Children" data-need="Choose a level."><legend>Children</legend><div class="chips"><label class="opt"><input type="radio" name="clevel" value="Primary 1 and 2" /><span>Primary 1 and 2</span></label><label class="opt"><input type="radio" name="clevel" value="Primary 3 to 6" /><span>Primary 3 to 6</span></label><label class="opt"><input type="radio" name="clevel" value="Secondary 1 and 2" /><span>Secondary 1 and 2</span></label><label class="opt"><input type="radio" name="clevel" value="Secondary 3 and 4" /><span>Secondary 3 and 4</span></label></div></fieldset>
           <fieldset class="q" data-name="Duration" data-need="Choose how many weeks."><legend>How long it runs<small>1 week for a one-off. With more weeks, the days you tap repeat every week.</small></legend><div class="weeks"><button type="button" class="weeks__b" data-wk="-1" aria-label="One week fewer">−</button><input type="number" name="weeks" min="1" max="52" value="1" inputmode="numeric" aria-label="Number of weeks" /><button type="button" class="weeks__b" data-wk="1" aria-label="One week more">+</button><span class="weeks__u" data-wkword>week</span></div><div class="chips weeks__quick"><label class="opt"><input type="radio" name="wq" value="1" /><span>One-off</span></label><label class="opt"><input type="radio" name="wq" value="4" /><span>4 weeks</span></label><label class="opt"><input type="radio" name="wq" value="10" /><span>A term (10)</span></label><label class="opt"><input type="radio" name="wq" value="20" /><span>A semester (20)</span></label></div></fieldset>
@@ -91,12 +86,14 @@
           <div class="step__nav"><button type="submit" class="btn btn--primary">Post role</button></div>
         </form>
       </section>
-      <p class="demo-note">This is a demo. Roles stay in this browser tab, and nothing is sent or saved.</p>
+      <p class="demo-note" data-demo>This is a demo. Roles stay in this browser tab, and nothing is sent or saved.</p>
     </div>
   </main>
+  <script src="./vendor/supabase-2.120.1.js"></script>
+  <script type="module" src="./org-live.js?v=1"></script>
   <script type="module" src="./join.js?v=30"></script>
-  <script type="module" src="./post.js?v=5"></script>
-  <script type="module" src="./orgcal.js?v=2"></script>
+  <script type="module" src="./post.js?v=6"></script>
+  <script type="module" src="./orgcal.js?v=3"></script>
   <script type="module" src="./upload.js?v=1"></script>
 </body>
 </html>
