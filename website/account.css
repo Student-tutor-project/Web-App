@@ -1,0 +1,24 @@
+/* Your account page: log in, 2FA, and the For admins section. Builds on demo.css (.join, .q, .btn). */
+.acct .view{display:grid;gap:22px;min-width:0}
+.acct select{border:2px solid var(--edge);background:var(--navy-2);color:var(--text);min-height:54px;font:inherit;font-size:18px;padding:0 12px}
+.acct__wait,.acct__note{color:var(--text-2)}
+.acct__err{color:var(--alert);font-weight:600}
+.acct__ok{color:var(--accent);font-weight:600}
+.acct__qr img{display:block;background:#fff;padding:12px;width:200px;height:200px}
+.acct__secret code{word-break:break-all;font-size:16px;color:var(--accent)}
+.admin{display:grid;gap:22px;margin-top:28px;padding-top:28px;border-top:2px solid var(--line)}
+.admin__h{font-size:clamp(28px,3vw,40px)}
+.admin__h3{font-size:22px;margin-top:12px}
+.admin__new{display:grid;gap:18px}
+.admin__made{border:2px solid var(--accent);padding:18px;display:grid;gap:12px}
+.admin__code{font-size:28px;font-weight:800;letter-spacing:.08em;color:var(--accent)}
+.admin__list{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.admin__row{border:2px solid var(--line);background:var(--navy-2);padding:18px;display:grid;gap:12px}
+.admin__head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.admin__head h4{font-size:20px;margin:0}
+.admin__meta{color:var(--text-2);font-size:16px;margin:0}
+.admin__facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0}
+.admin__facts dt{color:var(--muted);font-size:14px}.admin__facts dd{margin:0;word-break:break-word}
+.admin__empty{color:var(--text-2)}
+.tag{display:inline-block;font-size:14px;font-weight:700;padding:3px 10px;border:1.5px solid var(--edge);color:var(--text-2)}
+.tag--ok{border-color:var(--accent);color:var(--accent)}
