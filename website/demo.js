@@ -10,9 +10,9 @@ const signs = { tutor: document.querySelector('[data-choice=tutor]'), student: d
 const plain = Object.fromEntries(Object.entries(signs).map(([k, s]) => [k, [s.querySelector('.sign__title').textContent, s.querySelector('.sign__sub').textContent]]));
 const mode = () => modes.find((m) => m.checked).value;
 const line = () => seat.querySelector(`.say[data-mode=${mode()}]`);
-const blanks = () => [...line().querySelectorAll('select')];
-const picked = (name) => name && line().querySelector(`[name=${name}]`)?.value || '';
-const full = () => blanks().every((s) => s.value);
+const blanks = () => [...(line()?.querySelectorAll('select') || [])];
+const picked = (name) => name && line()?.querySelector(`[name=${name}]`)?.value || '';
+const full = () => blanks().length > 0 && blanks().every((s) => s.value);
 
 /* Chairs swivel on soft springs, each a touch later than the last, so a change of mind never snaps */
 const poses = {
@@ -53,7 +53,7 @@ const pose = (name) => {
 let scene = 0;
 
 const copy = {
-  centre: { who: 'student', name: 'subject', what: 'day', go: 'Post a role', note: 'Free for centres. We check every centre first.', done: 'Next, finish your role and tell us about your centre.' },
+  centre: { who: 'student', name: 'subject', what: 'day', go: 'Post a role', note: 'We check every centre first.', done: 'Next, finish your role and tell us about your centre.' },
   teach: { who: 'tutor', name: 'age', what: '', go: 'Sign up to volunteer', note: 'Open to students aged 13 and up.', done: 'Next, create your account.' },
 };
 const card = (who, title, sub) => {
