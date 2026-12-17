@@ -1,4 +1,5 @@
-// My roles > Posted roles: a card per role posted, and a month calendar of every date. Demo: reads this tab's roles.
+// My roles > Posted roles: a card per role posted, and a month calendar of every date.
+// Reads the database roles when signed in (window.orgRoles), else this tab's demo roles.
 const box = document.querySelector('[data-orgcal]');
 const grid = box.querySelector('.datecal__grid'), title = box.querySelector('.datecal__month'), out = box.querySelector('.orgcal__day');
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -35,7 +36,8 @@ cards.addEventListener('click', (e) => {
 
 function load() {
   let all = [];
-  try { all = JSON.parse(sessionStorage.getItem('posted') || '[]'); } catch { /* nothing yet */ }
+  if (window.orgRoles) all = window.orgRoles; // signed in for real (org-live.js)
+  else try { all = JSON.parse(sessionStorage.getItem('posted') || '[]'); } catch { /* nothing yet */ }
   list(all);
   byDay = new Map();
   all.forEach((r) => (r.dates || []).forEach((k) => { if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(r); }));

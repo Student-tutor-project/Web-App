@@ -1,12 +1,11 @@
 // My roles, for approved organisations: a "Posted roles" tab (list + calendar) and a "Post a role" tab.
-// Demo only: log in takes any email, and roles are kept in this tab, never sent.
+// Demo: roles are kept in this tab. Signed in as an approved organisation (org-live.js sets window.orgLive), roles save for real.
 const apply = document.querySelector('form.join__form'), done = document.querySelector('.join__done');
-const login = document.querySelector('form.login');
 const post = document.querySelector('.post'), form = post.querySelector('form');
-const panels = [apply, done, login, post];
+const panels = [apply, done, post];
 const only = (el) => { panels.forEach((p) => { p.hidden = p !== el; }); document.querySelector('.join__login').hidden = el !== apply; scrollTo({ top: 0 }); el.querySelector('h2').focus(); };
 const org = () => apply.elements.centre.value.trim() || (() => { try { return sessionStorage.getItem('org') || ''; } catch { return ''; } })();
-const count = () => { try { return JSON.parse(sessionStorage.getItem('posted') || '[]').length; } catch { return 0; } };
+const count = () => { if (window.orgRoles) return window.orgRoles.length; try { return JSON.parse(sessionStorage.getItem('posted') || '[]').length; } catch { return 0; } };
 
 /* Tabs: arrow keys move between them, like any tab list */
 const tabs = [...post.querySelectorAll('[role=tab]')];
@@ -38,18 +37,7 @@ function enter(email) {
   only(post);
 }
 done.querySelector('[data-approve]').addEventListener('click', () => enter(apply.elements.email.value.trim()));
-
-/* Log in (demo): any well-formed email gets in */
-document.querySelector('[data-login]').addEventListener('click', () => only(login));
-login.querySelector('[data-cancel]').addEventListener('click', () => only(apply));
-login.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const q = login.querySelector('.q'), v = login.elements.email.value.trim();
-  const msg = !v ? q.dataset.need : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'Enter an email address like name@example.com.';
-  err(q, msg);
-  if (msg) return login.elements.email.focus();
-  enter(v);
-});
+window.orgEnter = enter; window.orgOnly = only;
 const box = form.querySelector('[data-cal]');
 const q = box.closest('.q'), field = q.querySelector('[name=dates]');
 const grid = box.querySelector('.datecal__grid'), title = box.querySelector('.datecal__month');
@@ -179,20 +167,50 @@ const err = (q, msg) => {
   p.textContent = msg;
 };
 const answer = (q) => { const x = [...q.querySelectorAll('input')]; return /radio|checkbox/.test(x[0].type) ? x.find((i) => i.checked)?.value || '' : x[0].value.trim(); };
-[form, login].forEach((f) => f.addEventListener('input', (e) => { const q = e.target.closest('.q'); if (q?.querySelector('.q__err') && answer(q)) err(q, ''); }));
-form.addEventListener('submit', (e) => {
+[form].forEach((f) => f.addEventListener('input', (e) => { const q = e.target.closest('.q'); if (q?.querySelector('.q__err') && answer(q)) err(q, ''); }));
+/* Post a role in 3 short steps: What, When, Who and where. Each step is checked before the next. */
+const psteps = [...form.querySelectorAll('.pstep')], pbars = [...form.querySelectorAll('.bars i')], pwhere = form.querySelector('[data-pwhere]');
+const PNAMES = ['What', 'When', 'Who and where'];
+let ps = 0;
+function pstep(i, focus) {
+  ps = i;
+  psteps.forEach((s, n) => { s.hidden = n !== i; });
+  pbars.forEach((b, n) => b.classList.toggle('is-on', n <= i));
+  pwhere.textContent = `Step ${i + 1} of ${psteps.length}: ${PNAMES[i]}`;
+  if (i === psteps.length - 1) psum();
+  if (focus) { pwhere.setAttribute('tabindex', '-1'); pwhere.focus(); }
+}
+function psum() {
+  const v = (n) => answer(form.querySelector(`[name=${n}]`).closest('.q'));
+  const n = field.dataset.iso ? field.dataset.iso.split(',').length : 0;
+  const rows = [['Role', v('title')], ['For', `${v('subject')}, ${v('clevel')}`], ['Dates', n === 1 ? field.value : `${n} dates, from ${field.value.split(', ')[0]}`], ['Time', tfield.value]];
+  form.querySelector('[data-psum]').replaceChildren(...rows.map(([k, x]) => { const d = document.createElement('div'); d.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: x })); return d; }));
+}
+form.addEventListener('click', (e) => { if (e.target.closest('[data-pback]')) pstep(ps - 1, true); });
+
+form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const qs = [...form.querySelectorAll('.q')];
+  const qs = [...psteps[ps].querySelectorAll('.q')];
   const bad = qs.filter((q) => { const m = answer(q) ? '' : q.dataset.need; err(q, m); return m; })[0];
   if (bad) return bad.querySelector('select, input:not([type=hidden]), button').focus();
+  if (ps < psteps.length - 1) return pstep(ps + 1, true);
   const v = (n) => answer(form.querySelector(`[name=${n}]`).closest('.q'));
-  const role = { title: v('title'), subject: v('subject'), kids: v('clevel'), time: tfield.value, need: v('need'), where: v('where'), weeks: weeks(), at: org() || 'Your organisation', dates: field.dataset.iso.split(',') };
+  const role = { title: v('title'), subject: v('subject'), kids: v('clevel'), time: tfield.value, need: v('need'), where: v('where'), weeks: weeks(), at: org() || 'Your organisation', dates: field.dataset.iso.split(','), start: +from.value, end: +to.value };
+  const btn = form.querySelector('[type=submit]'), live = window.orgLive;
+  if (live) {
+    btn.disabled = true;
+    const bad = await live.post(role);
+    btn.disabled = false;
+    if (bad) { err(form.querySelector('.step__nav'), bad); return btn.focus(); }
+    err(form.querySelector('.step__nav'), '');
+  } else {
   let all = [];
   try { all = JSON.parse(sessionStorage.getItem('posted') || '[]'); } catch { /* start fresh */ }
   all.push(role);
   try { sessionStorage.setItem('posted', JSON.stringify(all)); } catch { /* demo only */ }
+  }
   document.dispatchEvent(new Event('role-posted'));
-  form.reset(); base.clear(); skip.clear(); setWeeks(1); times(); err(field.closest('.q'), '');
+  form.reset(); base.clear(); skip.clear(); setWeeks(1); times(); err(field.closest('.q'), ''); pstep(0);
   tab('posted');
   const note = post.querySelector('[data-done]'); note.hidden = false;
   note.setAttribute('tabindex', '-1'); note.focus();

@@ -41,10 +41,34 @@ async function route() {
 
 async function showAccount(session, admin) {
   $("[data-email]").textContent = session.user.email;
-  $("[data-plain]").hidden = admin;
+  const org = await myOrg(session);
+  $("[data-plain]").hidden = admin || !!org;
   $("[data-admin]").hidden = !admin;
   show("account");
   if (admin) await loadOrgs();
+}
+
+// Organisations: finish an application made at sign-up (if any), then show where it stands.
+async function myOrg(session) {
+  let { data: h } = await sb.rpc("my_org_home");
+  const ask = session.user.user_metadata?.org_apply;
+  if (!h && ask?.name) {
+    await sb.rpc("apply_organisation", { p_name: ask.name, p_contact: ask.contact || "", p_phone: ask.phone || "" });
+    ({ data: h } = await sb.rpc("my_org_home"));
+  }
+  const box = $("[data-org]");
+  box.hidden = !h;
+  if (!h) return null;
+  const STATE = { pending: ["Being checked", "We'll email you once you're approved. Then you can post roles."],
+    verified: ["Approved", "Post roles and see them on your calendar."],
+    declined: ["Not approved", h.note || "Reply to our email if you think this is a mistake."],
+    suspended: ["Paused", "Your roles are hidden for now."] }[h.status] || [h.status, ""];
+  $("[data-orgname]").textContent = h.name;
+  $("[data-orgstate]").textContent = STATE[0];
+  $("[data-orgstate]").classList.toggle("tag--ok", h.status === "verified");
+  $("[data-orgsay]").textContent = STATE[1];
+  $("[data-orggo]").hidden = h.status !== "verified";
+  return h;
 }
 
 // ---- Log in, forgot password, new password ----
