@@ -152,6 +152,7 @@ form.addEventListener('submit', (e) => {
   const mine = post.querySelector('.post__mine'), li = document.createElement('li');
   li.append(Object.assign(document.createElement('strong'), { textContent: role.title }), ` ${role.dates.length === 1 ? short(role.dates[0]) : `${role.dates.length} dates, ${short(role.dates[0])} to ${short(role.dates.at(-1))}`}, ${role.time}, ${role.where}`);
   mine.append(li); mine.hidden = false;
+  document.dispatchEvent(new Event('role-posted'));
   form.reset(); base.clear(); skip.clear(); setWeeks(1); times(); err(field.closest('.q'), '');
   const note = post.querySelector('[data-done]'); note.hidden = false;
   note.setAttribute('tabindex', '-1'); note.focus();

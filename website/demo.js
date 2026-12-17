@@ -53,7 +53,7 @@ const pose = (name) => {
 let scene = 0;
 
 const copy = {
-  centre: { who: 'student', name: 'subject', what: 'day', go: 'Post a role', note: 'We check every centre first.', done: 'Next, finish your role and tell us about your centre.' },
+  centre: { who: 'student', name: 'subject', what: 'day', go: 'Post a role', note: 'We check every organisation first.', done: 'Next, finish your role and tell us about your centre.' },
   teach: { who: 'tutor', name: 'age', what: '', go: 'Sign up to volunteer', note: 'Open to students aged 13 and up.', done: 'Next, create your account.' },
 };
 const card = (who, title, sub) => {

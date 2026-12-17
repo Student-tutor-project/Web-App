@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=31" />
+  <link rel="stylesheet" href="./demo.css?v=32" />
 </head>
 <body>
   <header class="bar">
@@ -58,6 +58,10 @@
       <p class="tag" data-org></p><img class="post__logo" data-orglogo alt="" hidden />
       <h2 tabindex="-1">Post a role</h2>
       <ul class="post__mine" aria-live="polite" hidden></ul>
+      <section class="orgcal" data-orgcal aria-labelledby="orgcal-h" hidden>
+        <h3 id="orgcal-h">Your calendar</h3>
+        <div class="datecal datecal--view"><div class="datecal__head"><button type="button" class="datecal__nav" data-oprev aria-label="Previous month">‹</button><p class="datecal__month" aria-live="polite"></p><button type="button" class="datecal__nav" data-onext aria-label="Next month">›</button></div><div class="datecal__grid"></div><div class="orgcal__day" aria-live="polite"></div></div>
+      </section>
       <p class="post__done" data-done hidden>Posted. <a href="./roles.html">See it on the Volunteer page</a>, or post another role below.</p>
       <form class="step post__form" novalidate>
         <div class="q" data-name="Role" data-need="Give the role a name."><label class="q__l" for="title">What the role is called<small>For example, Primary 5 Maths homework club</small></label><input id="title" name="title" type="text" autocomplete="off" maxlength="120" /></div>
@@ -74,7 +78,8 @@
     </div>
   </main>
   <script type="module" src="./join.js?v=30"></script>
-  <script type="module" src="./post.js?v=3"></script>
+  <script type="module" src="./post.js?v=4"></script>
+  <script type="module" src="./orgcal.js?v=1"></script>
   <script type="module" src="./upload.js?v=1"></script>
 </body>
 </html>

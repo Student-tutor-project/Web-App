@@ -742,3 +742,15 @@ body:has(.vol) .bar{background:#e8f3f1!important}
 .weeks__u{font-weight:600}
 .weeks__quick{margin-top:12px}
 .chips--num .opt span{min-width:50px;justify-content:center;padding:8px 14px}
+/* Organisation's calendar of posted roles */
+.orgcal{display:grid;gap:10px;margin-bottom:8px}
+.orgcal h3{margin:0;font-size:20px}
+.datecal--view .datecal__d{position:relative}
+.datecal__d.has-role{background:#dff2ef;color:#0b5c55}
+.orgcal__n{position:absolute;top:3px;right:4px;font-size:10px;font-weight:700;line-height:1}
+.orgcal__day{display:grid;gap:6px;padding-top:6px;border-top:1px solid var(--line)}
+.orgcal__when{margin:0;font-weight:700;font-size:15px;color:#14213d}
+.orgcal__day ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.orgcal__day li{display:grid;gap:2px;font-size:14px;color:#24384a}
+.orgcal__day li strong{color:#14213d}
+.datecal__d.has-role[aria-pressed=true]{background:#0b7f74;color:#fff}
