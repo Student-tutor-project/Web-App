@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
   <link rel="stylesheet" href="./demo.css?v=32" />
-  <link rel="stylesheet" href="./account.css?v=1" />
+  <link rel="stylesheet" href="./account.css?v=2" />
 </head>
 <body>
   <header class="bar">
@@ -36,6 +36,17 @@
         <div class="q"><label class="q__l" for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" maxlength="120" required /></div>
         <p class="acct__err" role="alert" hidden></p>
         <div class="step__nav"><button type="submit" class="btn btn--primary">Log in</button><button type="button" class="btn btn--quiet" data-go="forgot">Forgot password?</button></div>
+        <p class="acct__alt">No password? <button type="button" class="link-btn" data-go="codelogin">Log in with an emailed code</button></p>
+      </form>
+
+      <form class="view" data-view="codelogin" hidden novalidate>
+        <h2 tabindex="-1">Log in with a code</h2>
+        <p>We'll email you a one-time code. Type it here to log in.</p>
+        <div class="q"><label class="q__l" for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="username" maxlength="120" required /></div>
+        <div class="q" data-codebox hidden><label class="q__l" for="c-code">The code in the email<small>It works once, for a few minutes</small></label><input id="c-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" /></div>
+        <p class="acct__err" role="alert" hidden></p>
+        <p class="acct__ok" role="status" hidden>Code sent. Check your inbox (and spam).</p>
+        <div class="step__nav"><button type="submit" class="btn btn--primary" data-codebtn>Email me a code</button><button type="button" class="btn btn--quiet" data-go="login">Use a password instead</button></div>
       </form>
 
       <form class="view" data-view="forgot" hidden novalidate>
@@ -97,6 +108,6 @@
     </div>
   </main>
   <script src="./vendor/supabase-2.120.1.js"></script>
-  <script type="module" src="./account.js?v=1"></script>
+  <script type="module" src="./account.js?v=2"></script>
 </body>
 </html>

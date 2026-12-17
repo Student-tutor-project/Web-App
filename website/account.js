@@ -61,6 +61,30 @@ $('[data-view="login"]').addEventListener("submit", (e) => {
   });
 });
 
+// Log in with a one-time emailed code (no password). Only existing accounts get a code.
+$('[data-view="codelogin"]').addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.target, box = $("[data-codebox]", f), btn = $("[data-codebtn]", f);
+  busy(f, async () => {
+    $$(".acct__err, .acct__ok", f).forEach((x) => { x.hidden = true; });
+    const email = f.email.value.trim();
+    if (!email) return fail(f, "Enter your email.");
+    if (box.hidden) {
+      const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+      if (error && /rate|seconds/i.test(error.message)) return fail(f, "Please wait a minute before asking for another code.");
+      // Same message whether or not the email has an account, so the form doesn't reveal who has one.
+      box.hidden = false; btn.textContent = "Log in"; $(".acct__ok", f).hidden = false; f.code.focus();
+      return;
+    }
+    const token = f.code.value.replace(/\s/g, "");
+    if (!/^\d{6,10}$/.test(token)) return fail(f, "Type the code from the email.");
+    const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
+    if (error) return fail(f, "That code didn't work or has expired. Ask for a new one.");
+    f.reset(); box.hidden = true; btn.textContent = "Email me a code";
+    await route();
+  });
+});
+
 $('[data-view="forgot"]').addEventListener("submit", (e) => {
   e.preventDefault();
   const f = e.target;
