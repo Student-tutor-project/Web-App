@@ -14,17 +14,17 @@ try { posted = JSON.parse(sessionStorage.getItem('posted') || '[]'); } catch { /
 posted.forEach((r) => {
   if (r?.dates?.[0]) {
     const [a, z] = [r.dates[0], r.dates.at(-1)];
-    const short = (day(z) - day(a)) / 864e5 <= 14;
+    const short = r.weeks ? r.weeks <= 2 : (day(z) - day(a)) / 864e5 <= 14;
     const c = el('article', 'vcard is-new');
     Object.assign(c.dataset, { role: r.title, at: r.at, dates: r.dates.join(',') });
-    const top = el('p', 'vcard__top'); top.append(el('span', '', r.at), el('span', 'vcard__left', `${r.need} places left`));
+    const top = el('p', 'vcard__top'); top.append(el('span', '', r.where ? `${r.at}, ${r.where}` : r.at), el('span', 'vcard__left', `${r.need} places left`));
     const head = el('div', 'vcard__title'), tile = el('p', 'tile');
     tile.setAttribute('aria-hidden', 'true');
     tile.append(el('small', '', r.dates.length > 1 ? `${r.dates.length} dates` : fmt(a, { weekday: 'short' })), fmt(a, { day: 'numeric', month: 'short' }));
     head.append(tile, el('h3', '', r.title));
     const dl = el('dl', 'vcard__dl');
     const span = r.dates.length > 1 ? `${fmt(a, { day: 'numeric', month: 'short' })} to ${fmt(z, { day: 'numeric', month: 'short' })}` : fmt(a, { weekday: 'long', day: 'numeric', month: 'short' });
-    [['When', `${span}, ${r.time}`], ['How long', r.dates.length > 1 ? `${r.dates.length} sessions` : 'One session'], ['Children', r.kids], ['Subjects', r.subject]].forEach(([t, d]) => { const w = el('div'); w.append(el('dt', '', t), el('dd', '', d)); dl.append(w); });
+    [['When', `${span}, ${r.time}`], ['Where', r.where], ['How long', r.weeks > 1 ? `${r.weeks} weeks, ${r.dates.length} sessions` : r.dates.length > 1 ? `${r.dates.length} sessions` : 'One session'], ['Children', r.kids], ['Subjects', r.subject]].filter(([, d]) => d).forEach(([t, d]) => { const w = el('div'); w.append(el('dt', '', t), el('dd', '', d)); dl.append(w); });
     const go = el('div', 'vcard__go'), b = el('button', 'btn btn--primary btn--small', 'Apply');
     b.type = 'button'; b.dataset.apply = '';
     go.append(b, el('span', 'vcard__age', 'Just posted by you (demo)'));
