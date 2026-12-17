@@ -4,6 +4,8 @@ const post = document.querySelector('.post'), form = post.querySelector('form');
 done.querySelector('[data-approve]').addEventListener('click', () => {
   done.hidden = true; post.hidden = false;
   post.querySelector('[data-org]').textContent = `Approved: ${apply.elements.centre.value.trim()}`;
+  const logo = apply.querySelector('[data-up=logo] img'), mine = post.querySelector('[data-orglogo]');
+  mine.hidden = !logo; if (logo) mine.src = logo.src;
   scrollTo({ top: 0 }); post.querySelector('h2').focus();
 });
 const box = form.querySelector('[data-cal]');

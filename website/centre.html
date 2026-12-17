@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=29" />
+  <link rel="stylesheet" href="./demo.css?v=30" />
 </head>
 <body>
   <header class="bar">
@@ -37,6 +37,8 @@
         <div class="q" data-name="Your name" data-need="Enter your name."><label class="q__l" for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" maxlength="120" /></div>
         <div class="q" data-name="Email" data-need="Enter your email address."><label class="q__l" for="email">Work email<small>We reply here once we've checked your organisation</small></label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" /></div>
         <div class="q" data-name="Phone" data-need=""><label class="q__l" for="phone">Phone number (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="120" /></div>
+        <div class="up" data-up="logo" data-max="1"><p class="q__l" id="logo-l">Your logo (optional)<small>PNG, JPG, WebP or SVG, up to 2 MB</small></p><div class="up__list" aria-live="polite"></div><label class="up__pick"><input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-labelledby="logo-l" /><span>Choose logo</span><em>or drop it here</em></label><p class="q__err" hidden></p></div>
+        <div class="up" data-up="photos" data-max="6"><p class="q__l" id="photos-l">Photos of your space (optional)<small>Up to 6. JPG, PNG or WebP, up to 5 MB each. Please leave out children's faces.</small></p><div class="up__list" aria-live="polite"></div><label class="up__pick"><input type="file" accept="image/png,image/jpeg,image/webp" multiple aria-labelledby="photos-l" /><span>Choose photos</span><em>or drop them here</em></label><p class="q__err" hidden></p></div>
         <div class="step__nav"><button type="submit" class="btn btn--primary" data-next>Continue</button></div>
       </section>
       <section class="step" hidden>
@@ -53,7 +55,7 @@
       <div class="step__nav"><button type="button" class="btn btn--primary" data-approve>See it once approved</button></div>
     </div>
     <div class="join__form post" hidden>
-      <p class="tag" data-org></p>
+      <p class="tag" data-org></p><img class="post__logo" data-orglogo alt="" hidden />
       <h2 tabindex="-1">Post a role</h2>
       <ul class="post__mine" aria-live="polite" hidden></ul>
       <p class="post__done" data-done hidden>Posted. <a href="./roles.html">See it on the Volunteer page</a>, or post another role below.</p>
@@ -69,7 +71,8 @@
       </form>
     </div>
   </main>
-  <script type="module" src="./join.js?v=29"></script>
-  <script type="module" src="./post.js?v=1"></script>
+  <script type="module" src="./join.js?v=30"></script>
+  <script type="module" src="./post.js?v=2"></script>
+  <script type="module" src="./upload.js?v=1"></script>
 </body>
 </html>
