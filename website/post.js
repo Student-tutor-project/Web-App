@@ -168,11 +168,32 @@ const err = (q, msg) => {
 };
 const answer = (q) => { const x = [...q.querySelectorAll('input')]; return /radio|checkbox/.test(x[0].type) ? x.find((i) => i.checked)?.value || '' : x[0].value.trim(); };
 [form].forEach((f) => f.addEventListener('input', (e) => { const q = e.target.closest('.q'); if (q?.querySelector('.q__err') && answer(q)) err(q, ''); }));
+/* Post a role in 3 short steps: What, When, Who and where. Each step is checked before the next. */
+const psteps = [...form.querySelectorAll('.pstep')], pbars = [...form.querySelectorAll('.bars i')], pwhere = form.querySelector('[data-pwhere]');
+const PNAMES = ['What', 'When', 'Who and where'];
+let ps = 0;
+function pstep(i, focus) {
+  ps = i;
+  psteps.forEach((s, n) => { s.hidden = n !== i; });
+  pbars.forEach((b, n) => b.classList.toggle('is-on', n <= i));
+  pwhere.textContent = `Step ${i + 1} of ${psteps.length}: ${PNAMES[i]}`;
+  if (i === psteps.length - 1) psum();
+  if (focus) { pwhere.setAttribute('tabindex', '-1'); pwhere.focus(); }
+}
+function psum() {
+  const v = (n) => answer(form.querySelector(`[name=${n}]`).closest('.q'));
+  const n = field.dataset.iso ? field.dataset.iso.split(',').length : 0;
+  const rows = [['Role', v('title')], ['For', `${v('subject')}, ${v('clevel')}`], ['Dates', n === 1 ? field.value : `${n} dates, from ${field.value.split(', ')[0]}`], ['Time', tfield.value]];
+  form.querySelector('[data-psum]').replaceChildren(...rows.map(([k, x]) => { const d = document.createElement('div'); d.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: x })); return d; }));
+}
+form.addEventListener('click', (e) => { if (e.target.closest('[data-pback]')) pstep(ps - 1, true); });
+
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const qs = [...form.querySelectorAll('.q')];
+  const qs = [...psteps[ps].querySelectorAll('.q')];
   const bad = qs.filter((q) => { const m = answer(q) ? '' : q.dataset.need; err(q, m); return m; })[0];
   if (bad) return bad.querySelector('select, input:not([type=hidden]), button').focus();
+  if (ps < psteps.length - 1) return pstep(ps + 1, true);
   const v = (n) => answer(form.querySelector(`[name=${n}]`).closest('.q'));
   const role = { title: v('title'), subject: v('subject'), kids: v('clevel'), time: tfield.value, need: v('need'), where: v('where'), weeks: weeks(), at: org() || 'Your organisation', dates: field.dataset.iso.split(','), start: +from.value, end: +to.value };
   const btn = form.querySelector('[type=submit]'), live = window.orgLive;
@@ -189,7 +210,7 @@ form.addEventListener('submit', async (e) => {
   try { sessionStorage.setItem('posted', JSON.stringify(all)); } catch { /* demo only */ }
   }
   document.dispatchEvent(new Event('role-posted'));
-  form.reset(); base.clear(); skip.clear(); setWeeks(1); times(); err(field.closest('.q'), '');
+  form.reset(); base.clear(); skip.clear(); setWeeks(1); times(); err(field.closest('.q'), ''); pstep(0);
   tab('posted');
   const note = post.querySelector('[data-done]'); note.hidden = false;
   note.setAttribute('tabindex', '-1'); note.focus();

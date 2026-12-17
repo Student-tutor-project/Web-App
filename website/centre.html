@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Free tuition, held at your centre. | Rung</title>
-  <meta name="description" content="Post the volunteering roles you need. Checked secondary, JC and poly students apply, teach the children your families bring, and you confirm their VIA hours." />
+  <title>Find student volunteers for your programme | Rung</title>
+  <meta name="description" content="Post a role. Checked students apply. You choose who comes and confirm their VIA hours." />
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#0C141D" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='20 20 200 200'%3E%3Crect x='20' y='20' width='200' height='200' rx='48' fill='%232B2D6E'/%3E%3Cpath d='M139 145H65a13 13 0 0 0 0 26H139a3 3 0 0 0 0-6H67a7 7 0 0 1 0-14H139a3 3 0 0 0 0-6z' fill='%23FFFFFF' fill-opacity='0.5'/%3E%3Cpath d='M68 154H136v8H68a4 4 0 0 1 0-8z' fill='%23FFFFFF' fill-opacity='0.26'/%3E%3Cpath d='M165 107H91a13 13 0 0 0 0 26H165a3 3 0 0 0 0-6H93a7 7 0 0 1 0-14H165a3 3 0 0 0 0-6z' fill='%23FFFFFF' fill-opacity='0.82'/%3E%3Cpath d='M94 116H162v8H94a4 4 0 0 1 0-8z' fill='%23FFFFFF' fill-opacity='0.42'/%3E%3Cpath d='M191 69H117a13 13 0 0 0 0 26H191a3 3 0 0 0 0-6H119a7 7 0 0 1 0-14H191a3 3 0 0 0 0-6z' fill='%23FFB020'/%3E%3Cpath d='M120 78H188v8H120a4 4 0 0 1 0-8z' fill='%23FFE3AE'/%3E%3C/svg%3E" />
@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=33" />
+  <link rel="stylesheet" href="./demo.css?v=34" />
 </head>
 <body>
   <header class="bar">
@@ -22,9 +22,10 @@
   <main class="join">
     <div class="join__side">
       <div class="join__words">
-        <h1>Free tuition, held at your centre.</h1>
-        <p>Post the volunteering roles you need. Checked secondary, JC and poly students apply, teach the children your families bring, and you confirm their VIA hours.</p>
-        <ul class="join__next"><li>Nobody turns up unless you accept them</li><li>We never ask for household income or children's names</li><li>Apply once. After we approve you, post as many roles as you need</li></ul>
+        <h1>Find student volunteers for your programme.</h1>
+        <p>Three steps for your organisation:</p>
+        <ol class="join__next"><li>Apply once. We check your organisation</li><li>Post a role: what, when, where</li><li>Accept the students you want. Nobody else turns up</li></ol>
+        <p class="join__fine">We never ask for household income or children's names.</p>
         <p class="join__login">Already applied? <a href="./account.html">Log in</a></p>
       </div>
     </div>
@@ -36,10 +37,10 @@
         <h2 tabindex="-1">Apply as an organisation</h2>
         <div class="q" data-name="Organisation" data-need="Enter your organisation's name."><label class="q__l" for="centre">Organisation's name</label><input id="centre" name="centre" type="text" autocomplete="organization" maxlength="120" /></div>
         <div class="q" data-name="Your name" data-need="Enter your name."><label class="q__l" for="name">Your name</label><input id="name" name="name" type="text" autocomplete="name" maxlength="120" /></div>
-        <div class="q" data-name="Email" data-need="Enter your email address."><label class="q__l" for="email">Work email<small>We reply here once we've checked your organisation</small></label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" /></div>
+        <div class="q" data-name="Email" data-need="Enter your email address."><label class="q__l" for="email">Work email<small>You log in with this. We reply here too.</small></label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" /></div>
         <div class="q" data-name="Password" data-need="Choose a password." data-live hidden><label class="q__l" for="password">Choose a password<small>At least 12 characters. You'll use it to log in.</small></label><input id="password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="120" /></div>
         <div class="q" data-name="Phone" data-need=""><label class="q__l" for="phone">Phone number (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="120" /></div>
-        <div class="up" data-up="logo" data-max="1"><p class="q__l" id="logo-l">Your logo (optional)<small>PNG, JPG, WebP or SVG, up to 2 MB</small></p><div class="up__list" aria-live="polite"></div><label class="up__pick"><input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-labelledby="logo-l" /><span>Choose logo</span><em>or drop it here</em></label><p class="q__err" hidden></p></div>
+        <div class="up" data-up="logo" data-max="1"><p class="q__l" id="logo-l">Logo (optional)<small>PNG, JPG, WebP or SVG, up to 2 MB</small></p><div class="up__list" aria-live="polite"></div><label class="up__pick"><input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" aria-labelledby="logo-l" /><span>Choose logo</span><em>or drop it here</em></label><p class="q__err" hidden></p></div>
         <div class="up" data-up="photos" data-max="6"><p class="q__l" id="photos-l">Photos of your space (optional)<small>Up to 6. JPG, PNG or WebP, up to 5 MB each. Please leave out children's faces.</small></p><div class="up__list" aria-live="polite"></div><label class="up__pick"><input type="file" accept="image/png,image/jpeg,image/webp" multiple aria-labelledby="photos-l" /><span>Choose photos</span><em>or drop them here</em></label><p class="q__err" hidden></p></div>
         <div class="step__nav"><button type="submit" class="btn btn--primary" data-next>Continue</button></div>
       </section>
@@ -75,15 +76,26 @@
       </section>
       <section class="mypane" id="pane-new" role="tabpanel" aria-labelledby="tab-new" hidden>
         <form class="step post__form" novalidate>
-          <div class="q" data-name="Role" data-need="Give the role a name."><label class="q__l" for="title">What the role is called<small>For example, Primary 5 Maths homework club</small></label><input id="title" name="title" type="text" autocomplete="off" maxlength="60" /></div>
+          <div class="bars" aria-hidden="true"><i class="is-on"></i><i></i><i></i></div>
+          <p class="where" data-pwhere aria-live="polite">Step 1 of 3: What</p>
+          <section class="pstep">
+          <div class="q" data-name="Role" data-need="Give the role a name."><label class="q__l" for="title">Role name<small>Like "P5 Maths homework club"</small></label><input id="title" name="title" type="text" autocomplete="off" maxlength="60" /></div>
           <fieldset class="q" data-name="Subject" data-need="Choose a subject."><legend>Subject</legend><div class="chips"><label class="opt"><input type="radio" name="subject" value="English" /><span>English</span></label><label class="opt"><input type="radio" name="subject" value="Maths" /><span>Maths</span></label><label class="opt"><input type="radio" name="subject" value="Science" /><span>Science</span></label><label class="opt"><input type="radio" name="subject" value="Chinese" /><span>Chinese</span></label><label class="opt"><input type="radio" name="subject" value="Malay" /><span>Malay</span></label><label class="opt"><input type="radio" name="subject" value="Tamil" /><span>Tamil</span></label></div></fieldset>
-          <fieldset class="q" data-name="Children" data-need="Choose a level."><legend>Children</legend><div class="chips"><label class="opt"><input type="radio" name="clevel" value="Primary 1 and 2" /><span>Primary 1 and 2</span></label><label class="opt"><input type="radio" name="clevel" value="Primary 3 to 6" /><span>Primary 3 to 6</span></label><label class="opt"><input type="radio" name="clevel" value="Secondary 1 and 2" /><span>Secondary 1 and 2</span></label><label class="opt"><input type="radio" name="clevel" value="Secondary 3 and 4" /><span>Secondary 3 and 4</span></label></div></fieldset>
-          <fieldset class="q" data-name="Duration" data-need="Choose how many weeks."><legend>How long it runs<small>1 week for a one-off. With more weeks, the days you tap repeat every week.</small></legend><div class="weeks"><button type="button" class="weeks__b" data-wk="-1" aria-label="One week fewer">−</button><input type="number" name="weeks" min="1" max="52" value="1" inputmode="numeric" aria-label="Number of weeks" /><button type="button" class="weeks__b" data-wk="1" aria-label="One week more">+</button><span class="weeks__u" data-wkword>week</span></div><div class="chips weeks__quick"><label class="opt"><input type="radio" name="wq" value="1" /><span>One-off</span></label><label class="opt"><input type="radio" name="wq" value="4" /><span>4 weeks</span></label><label class="opt"><input type="radio" name="wq" value="10" /><span>A term (10)</span></label><label class="opt"><input type="radio" name="wq" value="20" /><span>A semester (20)</span></label></div></fieldset>
-          <fieldset class="q" data-name="Dates" data-need="Pick at least one date."><legend>Dates<small>Tap the days in the first week. Tap a day again to take it off, or skip a single week.</small></legend><input type="hidden" name="dates" /><div class="datecal" data-cal><div class="datecal__head"><button type="button" class="datecal__nav" data-mprev aria-label="Previous month">‹</button><p class="datecal__month" aria-live="polite"></p><button type="button" class="datecal__nav" data-mnext aria-label="Next month">›</button></div><div class="datecal__grid"></div><div class="datecal__tools"><button type="button" class="link-btn" data-clear hidden>Clear all dates</button></div><ul class="datecal__picked" aria-live="polite"></ul></div></fieldset>
-          <fieldset class="q" data-name="Time" data-need="Choose a start and an end time."><legend>Time<small>Any time of day, in 15-minute steps. The same on every date.</small></legend><input type="hidden" name="time" /><div class="tpick" data-time><label>Starts<select data-from aria-label="Start time"></select></label><span class="tpick__to" aria-hidden="true">to</span><label>Ends<select data-to aria-label="End time"></select></label><p class="tpick__len" aria-live="polite"></p></div></fieldset>
+          <fieldset class="q" data-name="Level" data-need="Choose a level."><legend>Children's level</legend><div class="chips"><label class="opt"><input type="radio" name="clevel" value="Primary 1 and 2" /><span>Primary 1 and 2</span></label><label class="opt"><input type="radio" name="clevel" value="Primary 3 to 6" /><span>Primary 3 to 6</span></label><label class="opt"><input type="radio" name="clevel" value="Secondary 1 and 2" /><span>Secondary 1 and 2</span></label><label class="opt"><input type="radio" name="clevel" value="Secondary 3 and 4" /><span>Secondary 3 and 4</span></label></div></fieldset>
+          <div class="step__nav"><button type="submit" class="btn btn--primary">Next</button></div>
+          </section>
+          <section class="pstep" hidden>
+          <fieldset class="q" data-name="Dates" data-need="Pick at least one date."><legend>Which days?<small>Tap the day it starts. Tap again to remove it.</small></legend><input type="hidden" name="dates" /><div class="datecal" data-cal><div class="datecal__head"><button type="button" class="datecal__nav" data-mprev aria-label="Previous month">‹</button><p class="datecal__month" aria-live="polite"></p><button type="button" class="datecal__nav" data-mnext aria-label="Next month">›</button></div><div class="datecal__grid"></div><div class="datecal__tools"><button type="button" class="link-btn" data-clear hidden>Clear all dates</button></div><ul class="datecal__picked" aria-live="polite"></ul></div></fieldset>
+          <fieldset class="q" data-name="Duration" data-need="Choose how many weeks."><legend>How many weeks?<small>Pick one-off, or a number of weeks. The days you tap repeat every week.</small></legend><div class="weeks"><button type="button" class="weeks__b" data-wk="-1" aria-label="One week fewer">−</button><input type="number" name="weeks" min="1" max="52" value="1" inputmode="numeric" aria-label="Number of weeks" /><button type="button" class="weeks__b" data-wk="1" aria-label="One week more">+</button><span class="weeks__u" data-wkword>week</span></div><div class="chips weeks__quick"><label class="opt"><input type="radio" name="wq" value="1" /><span>One-off</span></label><label class="opt"><input type="radio" name="wq" value="4" /><span>4 weeks</span></label><label class="opt"><input type="radio" name="wq" value="10" /><span>A term (10)</span></label><label class="opt"><input type="radio" name="wq" value="20" /><span>A semester (20)</span></label></div></fieldset>
+          <fieldset class="q" data-name="Time" data-need="Choose a start and an end time."><legend>What time?<small>The same time on every date.</small></legend><input type="hidden" name="time" /><div class="tpick" data-time><label>Starts<select data-from aria-label="Start time"></select></label><span class="tpick__to" aria-hidden="true">to</span><label>Ends<select data-to aria-label="End time"></select></label><p class="tpick__len" aria-live="polite"></p></div></fieldset>
+          <div class="step__nav"><button type="submit" class="btn btn--primary">Next</button><button type="button" class="btn btn--quiet" data-pback>Back</button></div>
+          </section>
+          <section class="pstep" hidden>
           <fieldset class="q" data-name="Students" data-need="Choose how many."><legend>Students you need</legend><div class="chips chips--num"><label class="opt"><input type="radio" name="need" value="1" /><span>1</span></label><label class="opt"><input type="radio" name="need" value="2" /><span>2</span></label><label class="opt"><input type="radio" name="need" value="3" /><span>3</span></label><label class="opt"><input type="radio" name="need" value="4" /><span>4</span></label><label class="opt"><input type="radio" name="need" value="5" /><span>5</span></label><label class="opt"><input type="radio" name="need" value="6" /><span>6</span></label><label class="opt"><input type="radio" name="need" value="7" /><span>7</span></label><label class="opt"><input type="radio" name="need" value="8" /><span>8</span></label></div></fieldset>
-          <div class="q" data-name="Location" data-need="Say where volunteers should go."><label class="q__l" for="where">Location<small>Address or place name, with the nearest MRT. For example, Blk 123 Ubi Ave 1, 2nd floor, near Ubi MRT</small></label><input id="where" name="where" type="text" autocomplete="street-address" maxlength="160" /></div>
-          <div class="step__nav"><button type="submit" class="btn btn--primary">Post role</button></div>
+          <div class="q" data-name="Location" data-need="Say where volunteers should go."><label class="q__l" for="where">Where?<small>Address and nearest MRT, like Blk 123 Ubi Ave 1, near Ubi MRT</small></label><input id="where" name="where" type="text" autocomplete="street-address" maxlength="160" /></div>
+          <dl class="sum" data-psum aria-label="Your role"></dl>
+          <div class="step__nav"><button type="submit" class="btn btn--primary">Post role</button><button type="button" class="btn btn--quiet" data-pback>Back</button></div>
+          </section>
         </form>
       </section>
       <p class="demo-note" data-demo>This is a demo. Roles stay in this browser tab, and nothing is sent or saved.</p>
@@ -92,7 +104,7 @@
   <script src="./vendor/supabase-2.120.1.js"></script>
   <script type="module" src="./org-live.js?v=1"></script>
   <script type="module" src="./join.js?v=30"></script>
-  <script type="module" src="./post.js?v=6"></script>
+  <script type="module" src="./post.js?v=7"></script>
   <script type="module" src="./orgcal.js?v=3"></script>
   <script type="module" src="./upload.js?v=1"></script>
 </body>
