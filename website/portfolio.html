@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en-SG">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My portfolio | Rung</title>
+  <meta name="description" content="Your volunteering hours and who you served." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0C141D" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='20 20 200 200'%3E%3Crect x='20' y='20' width='200' height='200' rx='48' fill='%232B2D6E'/%3E%3Cpath d='M139 145H65a13 13 0 0 0 0 26H139a3 3 0 0 0 0-6H67a7 7 0 0 1 0-14H139a3 3 0 0 0 0-6z' fill='%23FFFFFF' fill-opacity='0.5'/%3E%3Cpath d='M68 154H136v8H68a4 4 0 0 1 0-8z' fill='%23FFFFFF' fill-opacity='0.26'/%3E%3Cpath d='M165 107H91a13 13 0 0 0 0 26H165a3 3 0 0 0 0-6H93a7 7 0 0 1 0-14H165a3 3 0 0 0 0-6z' fill='%23FFFFFF' fill-opacity='0.82'/%3E%3Cpath d='M94 116H162v8H94a4 4 0 0 1 0-8z' fill='%23FFFFFF' fill-opacity='0.42'/%3E%3Cpath d='M191 69H117a13 13 0 0 0 0 26H191a3 3 0 0 0 0-6H119a7 7 0 0 1 0-14H191a3 3 0 0 0 0-6z' fill='%23FFB020'/%3E%3Cpath d='M120 78H188v8H120a4 4 0 0 1 0-8z' fill='%23FFE3AE'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
+  <link rel="stylesheet" href="./demo.css?v=37" />
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="./index.html" aria-label="Rung, home"><svg class="brand__mark" viewBox="20 20 200 200" aria-hidden="true"><rect x="20" y="20" width="200" height="200" rx="48" fill="#2B2D6E"/><path d="M139 145H65a13 13 0 0 0 0 26H139a3 3 0 0 0 0-6H67a7 7 0 0 1 0-14H139a3 3 0 0 0 0-6z" fill="#FFFFFF" fill-opacity="0.5"/><path d="M68 154H136v8H68a4 4 0 0 1 0-8z" fill="#FFFFFF" fill-opacity="0.26"/><path d="M165 107H91a13 13 0 0 0 0 26H165a3 3 0 0 0 0-6H93a7 7 0 0 1 0-14H165a3 3 0 0 0 0-6z" fill="#FFFFFF" fill-opacity="0.82"/><path d="M94 116H162v8H94a4 4 0 0 1 0-8z" fill="#FFFFFF" fill-opacity="0.42"/><path d="M191 69H117a13 13 0 0 0 0 26H191a3 3 0 0 0 0-6H119a7 7 0 0 1 0-14H191a3 3 0 0 0 0-6z" fill="#FFB020"/><path d="M120 78H188v8H120a4 4 0 0 1 0-8z" fill="#FFE3AE"/></svg><span>rung</span></a>
+    <nav class="bar__nav" aria-label="Main"><span class="who" data-who hidden></span><a class="nav-keep" href="./roles.html">Volunteer</a><a class="nav-keep" href="./chat.html">Messages</a><a class="back nav-keep" href="./index.html">Back to the room</a></nav>
+  </header>
+  <main class="vol pf">
+    <div class="vol__head"><p class="vol__kick" hidden></p>
+      <h1 data-title>My portfolio</h1>
+      <p data-sub>Hours your organisations approved, and who you served. No names of children, ever.</p>
+    </div>
+    <section class="pf__me" data-me>
+      <div class="pf__pic" data-pic aria-hidden="true"><span data-init>A</span><img alt="" hidden /></div>
+      <div class="pf__meta" data-edit-pic>
+        <p class="pf__name" data-name></p>
+        <label class="btn btn--quiet btn--small pf__choose"><input type="file" accept="image/png,image/jpeg,image/webp" data-file /><span>Add a profile picture</span></label>
+        <button type="button" class="link-btn" data-rm hidden>Remove picture</button>
+        <label class="pf__show" data-showwrap hidden><input type="checkbox" data-show /> Show it on my shared link</label>
+        <p class="pf__fine">Optional. It does not have to be your face. Only you see it unless you tick the box above.</p>
+        <p class="q__err" data-picerr hidden></p>
+      </div>
+    </section>
+    <section class="pf__sum" aria-label="Summary" data-sum hidden></section>
+    <section class="pf__tools" data-tools hidden>
+      <button type="button" class="btn btn--primary btn--small" data-print>Print or save as PDF</button>
+      <button type="button" class="btn btn--quiet btn--small" data-share>Share a link</button>
+      <div class="pf__link" data-link hidden><label>Anyone with this link can see your portfolio, no sign in needed.<input type="text" readonly data-url /></label><button type="button" class="link-btn" data-off>Turn the link off</button></div>
+    </section>
+    <ul class="pf__list" data-list></ul>
+    <p class="pf__empty" data-empty hidden>Nothing here yet. Your hours show once an organisation approves your attendance.</p>
+    <p class="demo-note" data-demo>This is a demo. It shows Aisha T., the first sample volunteer on an organisation's attendance sheet. Nothing is saved outside this browser tab.</p>
+  </main>
+  <script type="module" src="./portfolio.js?v=2"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-// Volunteer page: pick short- or long-term roles, apply alone or as a group, log hours. Demo only: nothing is sent or saved.
+// Volunteer page: pick short- or long-term roles, apply alone or as a group. Demo only: nothing is sent or saved.
 let me = null;
 try { me = JSON.parse(sessionStorage.getItem('profile') || 'null'); } catch { /* no profile */ }
 const who = document.querySelector('[data-who]');
@@ -51,7 +51,6 @@ document.querySelectorAll('.vcard[data-dates]').forEach((c) => {
 });
 
 const dlg = document.querySelector('dialog.apply'), f = dlg.querySelector('form');
-const log = document.querySelector('.log'), roleSel = log.elements.role;
 let card = null;
 
 const depend = () => f.querySelectorAll('[data-if]').forEach((q) => {
@@ -94,20 +93,6 @@ f.addEventListener('submit', (e) => {
   } else note.textContent = way === 'On my own' ? 'The centre replies to you here.' : "You're in the group. The centre answers all of you at once.";
   go.replaceChildren(tag, note);
   card.classList.add('is-applied');
-  roleSel.append(new Option(card.dataset.role));
-  log.hidden = false; document.querySelector('[data-none]').hidden = true;
   dlg.close();
   tag.setAttribute('tabindex', '-1'); tag.focus();
-});
-
-log.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const date = log.elements.date, hours = log.elements.hours;
-  if (!date.value) { date.setAttribute('aria-invalid', 'true'); return date.focus(); }
-  date.removeAttribute('aria-invalid');
-  const day = new Date(date.value).toLocaleDateString('en-SG', { day: 'numeric', month: 'short' });
-  const li = document.createElement('li');
-  li.append(Object.assign(document.createElement('span'), { textContent: `${roleSel.value}, ${day}, ${hours.value} h` }), Object.assign(document.createElement('em'), { textContent: 'Not confirmed' }));
-  document.querySelector('.log__list').prepend(li);
-  log.reset();
 });

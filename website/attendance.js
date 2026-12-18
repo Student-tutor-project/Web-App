@@ -115,11 +115,38 @@ export function open(role, date, done = () => {}) {
     }
     const why = reason.querySelector('textarea').value.trim();
     if (locked && !why) return bad('Add a short reason for the change.');
-    const next = { rows: out, approved: true, log: rec.log || [], at: new Date().toISOString() };
+    const next = { rows: out, approved: true, log: rec.log || [], at: new Date().toISOString(),
+      info: { title: role.title, org: role.at || sessionStorage.getItem('org') || 'Your organisation', kids: role.kids, subject: role.subject, where: role.where, time: role.time, hours: total } };
     if (locked) next.log = [...next.log, { at: new Date().toLocaleDateString('en-SG', { day: 'numeric', month: 'short' }), why }];
     all[k] = next; write(all); box.close(); done();
   });
 
   box.replaceChildren(form); paint();
   box.showModal();
+}
+
+// Testimonials: optional, written by the organisation for each volunteer once a role has approved sessions.
+const TKEY = 'testimonials';
+export const testimonials = () => { try { return JSON.parse(sessionStorage.getItem(TKEY) || '{}'); } catch { return {}; } };
+export function openTestimonials(role) {
+  const all = testimonials(), box = dialog(), form = el('form');
+  form.noValidate = true; form.method = 'dialog';
+  form.append(Object.assign(el('h2', '', `Testimonials: ${role.title}`), { id: 'att-h' }),
+    el('p', 'att__lead', 'Optional. A few lines about each student. They show on the student\'s portfolio with your organisation\'s name.'));
+  const list = el('ul', 'att__list'), boxes = {};
+  roster(role).forEach((name) => {
+    const li = el('li', 'att__row'), l = el('label', 'att__reason'), t = Object.assign(document.createElement('textarea'), { rows: 3, maxLength: 400, value: all[`${role.title}|${name}`] || '' });
+    l.append(name, t); li.append(l); list.append(li); boxes[name] = t;
+  });
+  const nav = el('div', 'step__nav'), save = Object.assign(el('button', 'btn btn--primary', 'Save'), { type: 'submit' }), close = Object.assign(el('button', 'btn btn--quiet', 'Close'), { type: 'button' });
+  nav.append(save, close); form.append(list, nav);
+  close.addEventListener('click', () => box.close());
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const next = testimonials();
+    Object.entries(boxes).forEach(([n, t]) => { const v = t.value.trim(), k = `${role.title}|${n}`; if (v) next[k] = v; else delete next[k]; });
+    try { sessionStorage.setItem(TKEY, JSON.stringify(next)); } catch { /* demo only */ }
+    box.close();
+  });
+  box.replaceChildren(form); box.showModal();
 }
