@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=37" />
+  <link rel="stylesheet" href="./demo.css?v=39" />
 </head>
 <body>
   <header class="bar">
@@ -43,8 +43,30 @@
     </section>
     <ul class="pf__list" data-list></ul>
     <p class="pf__empty" data-empty hidden>Nothing here yet. Your hours show once an organisation approves your attendance.</p>
+    <section class="pf__del" data-delwrap hidden>
+      <h2>Delete my account</h2>
+      <p>Deleting your account removes your VIA hours, roles and portfolio for good.</p>
+      <button type="button" class="btn btn--quiet btn--small pf__delbtn" data-del>Delete my account</button>
+    </section>
+    <section class="pf__gone" data-gone hidden>
+      <h2>Your account is deleted</h2>
+      <p>Your hours, roles and portfolio have been removed.</p>
+      <button type="button" class="link-btn" data-undo>Undo (demo only)</button>
+    </section>
     <p class="demo-note" data-demo>This is a demo. It shows Aisha T., the first sample volunteer on an organisation's attendance sheet. Nothing is saved outside this browser tab.</p>
   </main>
-  <script type="module" src="./portfolio.js?v=2"></script>
+  <dialog class="apply pf__dlg" aria-labelledby="del-h" data-dlg>
+    <form method="dialog" novalidate>
+      <p class="apply__at">Delete account</p>
+      <h2 id="del-h">Delete your account?</h2>
+      <p class="pf__warn" data-warn></p>
+      <ul class="pf__lose" data-lose></ul>
+      <p class="pf__also">Your reflections, testimonials, shared link and profile picture go too. Organisations cannot issue the hours again.</p>
+      <div class="pf__save"><p><strong>Save a copy first.</strong> Print your portfolio or save it as a PDF to keep a record.</p><button type="button" class="btn btn--quiet btn--small" data-dprint>Print or save as PDF</button></div>
+      <label class="pf__type" for="del-type">Type DELETE to confirm<input id="del-type" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" data-type /></label>
+      <div class="step__nav"><button type="button" class="btn pf__final" data-final disabled>Delete my account</button><button type="button" class="btn btn--quiet" data-dcancel>Keep my account</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="./portfolio.js?v=3"></script>
 </body>
 </html>
