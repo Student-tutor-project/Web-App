@@ -838,3 +838,18 @@ dialog.att{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);ov
 .att__team{display:grid;gap:2px;padding:6px 2px 0;list-style:none}.att__team strong{font-size:16px;color:#14213d}
 .att__teamsub{font-size:14px;color:#4b5b69}.att__team .link-btn{justify-self:start;margin-top:2px}
 .att__team--solo{font-size:14px;font-weight:700;color:#4b5b69;padding-top:10px}
+/* Delete account (portfolio) */
+.pf__del,.pf__gone{margin-top:40px;padding:20px 22px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);border-top:4px solid #c2412d}
+.pf__del h2,.pf__gone h2{margin:0 0 6px;font-size:20px;color:#14213d}.pf__del p,.pf__gone p{margin:0 0 12px;font-size:16px;color:#4b5b69}
+.pf__delbtn{color:#a3321f!important}
+dialog.pf__dlg{border-top-color:#c2412d!important;max-height:calc(100dvh - 24px);overflow:auto}
+.pf__warn{margin:0 0 12px;padding:12px 14px;background:#fbeae6;border-left:4px solid #c2412d;font-size:16px;font-weight:600;color:#6e1f12}
+.pf__lose{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.pf__lose li{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;background:#f5f7fa;font-size:15px;color:#24384a}.pf__lose strong{white-space:nowrap;color:#14213d}
+.pf__also{margin:0 0 16px;font-size:15px;color:#4b5b69}
+.pf__save{display:grid;gap:8px;justify-items:start;margin:0 0 16px;padding:12px 14px;background:#dff2ef}.pf__save p{margin:0;font-size:15px;color:#14213d}
+.pf__save[hidden],.pf__lose[hidden]{display:none}
+.pf__type{display:grid;gap:6px;margin:0 0 18px;font-size:15px;font-weight:700;color:#14213d}
+.pf__type input{min-height:46px;padding:0 12px;font:inherit;font-size:17px;letter-spacing:.08em;border:1px solid var(--edge);background:#fff;color:#14213d}
+.pf__final{color:#fff!important}.pf__final:before{background:#c2412d!important}.pf__final:disabled{color:#5d6b80!important;cursor:not-allowed;transform:none}.pf__final:disabled:before{background:#e4e8ec!important}
+@media print{.pf__del,.pf__gone,dialog.pf__dlg{display:none!important}}

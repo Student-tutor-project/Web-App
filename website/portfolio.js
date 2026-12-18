@@ -22,6 +22,9 @@ function paintMe(viewOnly) {
   $('.pf__choose span').textContent = src ? 'Change picture' : 'Add a profile picture';
 }
 const closed = !!params.get('share') && !shared;
+// Demo: a deleted account is a flag in this tab. Real version deletes the student's account and hours in the database.
+const gone = sessionStorage.getItem('pfdeleted') === '1';
+let mine = { roles: [], total: 0 }; // what the student would lose, filled by render()
 if (closed) { $('[data-sub]').textContent = 'This link is turned off or has expired.'; $('[data-demo]').hidden = true; }
 
 function render() {
@@ -62,6 +65,7 @@ function render() {
     list.append(li);
   });
 
+  mine = { roles: [...roles.values()], total };
   const sum = $('[data-sum]');
   if (roles.size) {
     sum.hidden = false;
@@ -80,7 +84,13 @@ function render() {
     $('[data-off]').addEventListener('click', () => { sessionStorage.removeItem('pfshare'); link.hidden = true; });
   }
 }
+if (gone && !params.get('share')) {
+  ['[data-me]', '[data-list]', '[data-sub]'].forEach((s) => { $(s).hidden = true; });
+  $('[data-gone]').hidden = false;
+  $('[data-undo]').addEventListener('click', () => { sessionStorage.removeItem('pfdeleted'); location.reload(); });
+} else {
 if (!closed) render();
+if (!closed && !shared) deleteFlow();
 if (!closed) {
   paintMe(shared);
   const err = (m) => { const e = $('[data-picerr]'); e.textContent = m; e.hidden = !m; };
@@ -100,4 +110,35 @@ if (!closed) {
   });
   $('[data-rm]').addEventListener('click', () => { sessionStorage.removeItem('pfpic'); sessionStorage.removeItem('pfpicshow'); paintMe(false); });
   $('[data-show]').addEventListener('change', (e) => { sessionStorage.setItem('pfpicshow', e.target.checked ? '1' : '0'); });
+}
+}
+
+// Delete account: warn with the hours and roles they lose, offer print first, then type DELETE to enable the button.
+function deleteFlow() {
+  $('[data-delwrap]').hidden = false;
+  const dlg = $('[data-dlg]'), type = $('[data-type]'), final = $('[data-final]'), lose = $('[data-lose]');
+  const ready = () => { final.disabled = type.value.trim() !== 'DELETE'; };
+  $('[data-del]').addEventListener('click', () => {
+    lose.replaceChildren();
+    $('[data-warn]').textContent = mine.total
+      ? `You will lose ${hrs(mine.total).replace(/ (hours?)$/, ' approved VIA $1')} from ${mine.roles.length} ${mine.roles.length === 1 ? 'role' : 'roles'}. This cannot be undone.`
+      : 'You have no approved VIA hours yet. Deleting cannot be undone.';
+    mine.roles.forEach((r) => { const li = el('li'); li.append(el('span', '', `${r.title}, ${r.org}`), el('strong', '', hrs(r.hours))); lose.append(li); });
+    lose.hidden = !mine.roles.length; $('.pf__save').hidden = !mine.roles.length;
+    type.value = ''; ready(); dlg.showModal(); type.focus();
+  });
+  type.addEventListener('input', ready);
+  $('[data-dcancel]').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  $('[data-dprint]').addEventListener('click', () => {
+    dlg.close();
+    window.addEventListener('afterprint', () => { dlg.showModal(); type.focus(); }, { once: true });
+    window.print();
+  });
+  final.addEventListener('click', () => {
+    if (type.value.trim() !== 'DELETE') return;
+    ['pfpic', 'pfpicshow', 'reflections', 'pfshare'].forEach((k) => sessionStorage.removeItem(k));
+    sessionStorage.setItem('pfdeleted', '1');
+    location.reload();
+  });
 }
