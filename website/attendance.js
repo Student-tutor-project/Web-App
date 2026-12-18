@@ -3,6 +3,9 @@
 const KEY = 'attendance', WINDOW_DAYS = 14;
 // Demo roster until real accepted volunteers exist (the database has none yet).
 const SAMPLE = ['Aisha T.', 'Daniel L.', 'Mei Ling C.', 'Ryan P.'];
+// A team that applied together (apply as a group). Everyone else applied alone.
+const TEAM = { name: '3E Service Learning', members: ['Aisha T.', 'Daniel L.', 'Mei Ling C.'] };
+export const teamOf = (name) => (TEAM.members.includes(name) ? TEAM.name : '');
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const day = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const todayIso = () => iso(new Date());
@@ -56,8 +59,17 @@ export function open(role, date, done = () => {}) {
   const lead = el('p', 'att__lead');
   form.append(lead);
 
-  const list = el('ul', 'att__list'), rows = {};
+  const list = el('ul', 'att__list'), rows = {}, quick = {};
+  let lastTeam = null;
   people.forEach((name, i) => {
+    const team = teamOf(name);
+    if (team && team !== lastTeam) {
+      const th = el('li', 'att__team'), q = Object.assign(el('button', 'link-btn', 'Mark the whole team present'), { type: 'button' });
+      th.append(el('strong', '', `Team: ${team}`), el('span', 'att__teamsub', `Applied together, ${people.filter((n) => teamOf(n) === team).length} members. Mark each person below.`), q);
+      quick[team] = q; list.append(th);
+    }
+    lastTeam = team;
+    if (!team && i > 0 && teamOf(people[i - 1])) list.append(el('li', 'att__team att__team--solo', 'Applied on their own'));
     const li = el('li', 'att__row'), cur = rec.rows[name] || {};
     const pick = el('fieldset', 'att__pick');
     pick.append(Object.assign(el('legend', 'att__name', name)));
@@ -70,6 +82,7 @@ export function open(role, date, done = () => {}) {
     li.append(pick, min, hrs); list.append(li);
     rows[name] = { pick, min, hrs, radios: [...pick.querySelectorAll('input')], num: min.querySelector('input') };
   });
+  Object.entries(quick).forEach(([team, q]) => q.addEventListener('click', () => { people.filter((n) => teamOf(n) === team).forEach((n) => { const r = rows[n].radios.find((x) => x.value === 'present'); r.checked = true; }); paint(); }));
   form.append(list, el('p', 'att__note', 'Demo: these are sample volunteers. Accepted students will appear here, and nothing is saved.'));
 
   const reason = el('label', 'att__reason'); reason.append('Why are you changing this?', Object.assign(document.createElement('textarea'), { rows: 2, maxLength: 200 }));
@@ -91,6 +104,7 @@ export function open(role, date, done = () => {}) {
       r.radios.forEach((x) => { x.disabled = !editing; }); r.num.disabled = !editing;
       if (v) { marked++; const h = hoursFor(v, total); sum += h; r.hrs.textContent = v.s === 'absent' ? 'No hours' : fmt(h); } else r.hrs.textContent = '';
     });
+    Object.values(quick).forEach((q) => { q.hidden = !editing; });
     lead.textContent = locked && !editing
       ? `Approved. ${people.length} volunteers listed, ${fmt(sum)} issued in total.`
       : `Mark each accepted volunteer. A session is ${fmt(total)}. Hours go to the students once you approve.`;

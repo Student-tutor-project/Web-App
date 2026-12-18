@@ -835,3 +835,6 @@ dialog.att{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);ov
 .pf__show{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}.pf__show input{width:20px;height:20px;min-height:0}
 .pf__fine{margin:0;font-size:14px;color:#4b5b69;max-width:440px}
 @media print{.pf__choose,.pf__show,.pf__fine,[data-rm]{display:none!important}}
+.att__team{display:grid;gap:2px;padding:6px 2px 0;list-style:none}.att__team strong{font-size:16px;color:#14213d}
+.att__teamsub{font-size:14px;color:#4b5b69}.att__team .link-btn{justify-self:start;margin-top:2px}
+.att__team--solo{font-size:14px;font-weight:700;color:#4b5b69;padding-top:10px}
