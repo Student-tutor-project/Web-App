@@ -1,11 +1,11 @@
-// My roles > Posted roles: a card per role posted, and a month calendar of every date.
+// My roles: a card per role posted (right), and a month calendar of every date (left, in place of the intro).
 // Reads the database roles when signed in (window.orgRoles), else this tab's demo roles.
 const box = document.querySelector('[data-orgcal]');
 const grid = box.querySelector('.datecal__grid'), title = box.querySelector('.datecal__month'), out = box.querySelector('.orgcal__day');
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const day = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const today = iso(new Date());
-const pane = box.closest('.mypane'), cards = pane.querySelector('.myrole-list'), empty = pane.querySelector('[data-empty]');
+const pane = document.getElementById('pane-posted'), cards = pane.querySelector('.myrole-list'), empty = pane.querySelector('[data-empty]');
 const counter = document.querySelector('[data-count]');
 const short = (s) => day(s).toLocaleDateString('en-SG', { weekday: 'short', day: 'numeric', month: 'short' });
 let byDay = new Map(), view = null, chosen = '';
@@ -31,7 +31,7 @@ cards.addEventListener('click', (e) => {
   const b = e.target.closest('[data-jump]');
   if (!b) return;
   chosen = b.dataset.jump; const d = day(chosen); view = new Date(d.getFullYear(), d.getMonth(), 1); draw();
-  box.scrollIntoView({ block: 'start' }); grid.querySelector(`[data-day="${chosen}"]`).focus({ preventScroll: true });
+  box.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); grid.querySelector(`[data-day="${chosen}"]`).focus({ preventScroll: true });
 });
 
 function load() {
@@ -41,10 +41,8 @@ function load() {
   list(all);
   byDay = new Map();
   all.forEach((r) => (r.dates || []).forEach((k) => { if (!byDay.has(k)) byDay.set(k, []); byDay.get(k).push(r); }));
-  box.hidden = !byDay.size;
-  if (!byDay.size) return;
   const keys = [...byDay.keys()].sort();
-  const next = keys.find((k) => k >= today) || keys.at(-1);
+  const next = keys.find((k) => k >= today) || keys.at(-1) || today;
   if (!chosen || !byDay.has(chosen)) chosen = next;
   const d = day(chosen); view = new Date(d.getFullYear(), d.getMonth(), 1);
   draw();
@@ -72,11 +70,13 @@ function draw() {
 function show() {
   const roles = byDay.get(chosen) || [];
   const when = day(chosen).toLocaleDateString('en-SG', { weekday: 'short', day: 'numeric', month: 'short' });
-  const head = Object.assign(document.createElement('p'), { className: 'orgcal__when', textContent: roles.length ? when : `${when}: no roles` });
+  const head = Object.assign(document.createElement('p'), { className: 'orgcal__when', textContent: roles.length ? `${when}: ${roles.length} role${roles.length > 1 ? 's' : ''}` : (byDay.size ? `${when}: no roles` : 'No roles yet. Post one and its dates show here.') });
   const list = document.createElement('ul');
   roles.forEach((r) => {
     const li = document.createElement('li');
-    li.append(Object.assign(document.createElement('strong'), { textContent: r.title }), `${r.time}, ${r.where}. ${r.need} student${r.need === '1' ? '' : 's'}.`);
+    const t = (c, x) => Object.assign(document.createElement('span'), { className: c, textContent: x });
+    li.append(Object.assign(document.createElement('strong'), { textContent: r.title }), t('orgcal__meta', `${r.subject}, ${r.kids}`),
+      t('orgcal__meta', r.time), t('orgcal__meta', `Where: ${r.where}`), t('orgcal__need', `${r.need} student${r.need === '1' ? '' : 's'} needed`));
     list.append(li);
   });
   out.replaceChildren(head, ...(roles.length ? [list] : []));

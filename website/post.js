@@ -3,7 +3,8 @@
 const apply = document.querySelector('form.join__form'), done = document.querySelector('.join__done');
 const post = document.querySelector('.post'), form = post.querySelector('form');
 const panels = [apply, done, post];
-const only = (el) => { panels.forEach((p) => { p.hidden = p !== el; }); document.querySelector('.join__login').hidden = el !== apply; scrollTo({ top: 0 }); el.querySelector('h2').focus(); };
+const only = (el) => { panels.forEach((p) => { p.hidden = p !== el; }); document.querySelector('.join').classList.toggle('is-mine', el === post); // logged in: calendar replaces the intro on the left
+  document.querySelector('.join__login').hidden = el !== apply; scrollTo({ top: 0 }); el.querySelector('h2').focus(); };
 const org = () => apply.elements.centre.value.trim() || (() => { try { return sessionStorage.getItem('org') || ''; } catch { return ''; } })();
 const count = () => { if (window.orgRoles) return window.orgRoles.length; try { return JSON.parse(sessionStorage.getItem('posted') || '[]').length; } catch { return 0; } };
 

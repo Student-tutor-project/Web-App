@@ -783,3 +783,12 @@ ol.join__next li:before{content:counter(s);width:24px;height:24px;top:0;left:0;b
 .pstep{display:grid;gap:22px}
 .post__form .sum{margin:0;padding:14px 16px;background:#eef6f5;display:grid;gap:6px;font-size:15px}
 .post__form .sum div{display:grid;grid-template-columns:70px 1fr;gap:8px}.post__form .sum dt{font-weight:700;color:#14213d}.post__form .sum dd{margin:0}
+/* Logged-in organisation: a calendar on the left in place of the intro, My roles on the right */
+.join:not(.is-mine) .join__cal,.join.is-mine .join__words{display:none}
+.join__cal{display:grid;gap:14px;align-content:start;padding:clamp(112px,16vh,150px) 5vw 64px var(--gutter)}
+.join__cal h2{margin:0;font-size:clamp(26px,2.4vw,36px);line-height:1.15;color:#14213d}
+.orgcal__tip{margin:0;font-size:16px;color:#4b5b69}
+.join__cal .datecal{max-width:520px}
+.join__cal .orgcal__day li{padding:10px 12px;background:#f4f8f7;box-shadow:inset 3px 0 0 #0b7f74}
+.orgcal__meta{font-size:14px}.orgcal__need{font-size:14px;font-weight:600;color:#0b5c55}
+@media (max-width:899px){.join__cal{padding:104px 24px 40px}.join__cal .datecal{max-width:none}}
