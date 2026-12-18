@@ -827,3 +827,11 @@ dialog.att{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);ov
 .pf__edit{display:grid;gap:6px;font-size:15px;font-weight:600}.pf__edit textarea{font:inherit;padding:10px;border:1px solid var(--edge)}
 .pf__print{display:none;margin:0;font-style:italic}.pf__empty{font-size:17px;color:#4b5b69}
 @media print{.bar,.pf__tools,.pf__edit,.demo-note,.skip{display:none!important}.pf__print:not(:empty){display:block}body{background:#fff}.vol{padding:0}.pf__role{box-shadow:none;border:1px solid #ccc}}
+.pf__me{display:flex;align-items:center;gap:20px;margin:8px 0 20px}
+.pf__pic{flex:none;width:96px;height:96px;border-radius:50%;overflow:hidden;background:#dff2ef;color:#0b5c55;display:grid;place-items:center;font-size:38px;font-weight:800}
+.pf__pic img{width:100%;height:100%;object-fit:cover}.pf__pic img[hidden],.pf__pic span[hidden]{display:none}
+.pf__meta{display:grid;gap:6px;justify-items:start}.pf__name{margin:0;font-size:20px;font-weight:700;color:#14213d}
+.pf__choose{position:relative;cursor:pointer}.pf__choose input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.pf__show{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}.pf__show input{width:20px;height:20px;min-height:0}
+.pf__fine{margin:0;font-size:14px;color:#4b5b69;max-width:440px}
+@media print{.pf__choose,.pf__show,.pf__fine,[data-rm]{display:none!important}}

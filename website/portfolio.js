@@ -11,6 +11,16 @@ const hrs = (n) => `${String(Math.round(n * 100) / 100).replace(/\.0+$/, '')} ${
 
 const params = new URLSearchParams(location.search), code = sessionStorage.getItem('pfshare');
 const shared = !!params.get('share') && params.get('share') === code; // someone opening the link
+// Profile picture: optional, resized in the browser, kept in this tab. Off the shared link unless the student ticks the box.
+const pic = { get: () => sessionStorage.getItem('pfpic') || '', show: () => sessionStorage.getItem('pfpicshow') === '1' };
+function paintMe(viewOnly) {
+  const img = $('[data-pic] img'), init = $('[data-init]'), src = pic.get(), visible = viewOnly ? (src && pic.show()) : src;
+  img.hidden = !visible; if (visible) img.src = src; init.hidden = !!visible; init.textContent = ME[0];
+  $('[data-name]').textContent = ME;
+  if (viewOnly) { $('[data-edit-pic]').querySelectorAll('label,button,p.pf__fine').forEach((n) => { n.hidden = true; }); return; }
+  $('[data-rm]').hidden = !src; $('[data-showwrap]').hidden = !src; $('[data-show]').checked = pic.show();
+  $('.pf__choose span').textContent = src ? 'Change picture' : 'Add a profile picture';
+}
 const closed = !!params.get('share') && !shared;
 if (closed) { $('[data-sub]').textContent = 'This link is turned off or has expired.'; $('[data-demo]').hidden = true; }
 
@@ -71,3 +81,23 @@ function render() {
   }
 }
 if (!closed) render();
+if (!closed) {
+  paintMe(shared);
+  const err = (m) => { const e = $('[data-picerr]'); e.textContent = m; e.hidden = !m; };
+  $('[data-file]').addEventListener('change', (e) => {
+    const f = e.target.files[0]; e.target.value = ''; err('');
+    if (!f) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type) || f.size > 5 * 1024 * 1024) return err('Use a JPG, PNG or WebP up to 5 MB.');
+    const im = new Image(), u = URL.createObjectURL(f);
+    im.onload = () => {
+      const n = 256, c = Object.assign(document.createElement('canvas'), { width: n, height: n }), g = c.getContext('2d'), side = Math.min(im.width, im.height);
+      g.drawImage(im, (im.width - side) / 2, (im.height - side) / 2, side, side, 0, 0, n, n); URL.revokeObjectURL(u);
+      try { sessionStorage.setItem('pfpic', c.toDataURL('image/jpeg', 0.85)); } catch { return err('That picture could not be saved.'); }
+      paintMe(false);
+    };
+    im.onerror = () => err('That file could not be read as a picture.');
+    im.src = u;
+  });
+  $('[data-rm]').addEventListener('click', () => { sessionStorage.removeItem('pfpic'); sessionStorage.removeItem('pfpicshow'); paintMe(false); });
+  $('[data-show]').addEventListener('change', (e) => { sessionStorage.setItem('pfpicshow', e.target.checked ? '1' : '0'); });
+}
