@@ -1,5 +1,6 @@
 // My roles: a card per role posted (right), and a month calendar of every date (left, in place of the intro).
 // Reads the database roles when signed in (window.orgRoles), else this tab's demo roles.
+import { open as openSheet, status as attStatus } from './attendance.js';
 const box = document.querySelector('[data-orgcal]');
 const grid = box.querySelector('.datecal__grid'), title = box.querySelector('.datecal__month'), out = box.querySelector('.orgcal__day');
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -58,9 +59,11 @@ function draw() {
     const b = Object.assign(document.createElement('button'), { type: 'button', className: 'datecal__d', textContent: n });
     b.dataset.day = k;
     if (roles.length) { b.classList.add('has-role'); b.append(Object.assign(document.createElement('span'), { className: 'orgcal__n', textContent: roles.length })); }
+    if (roles.some((r) => attStatus(r, k) === 'open') && k <= today) b.classList.add('needs-att');
+    else if (roles.length && roles.every((r) => attStatus(r, k) === 'approved')) b.classList.add('att-done');
     if (k === today) b.classList.add('is-today');
     b.setAttribute('aria-pressed', k === chosen);
-    b.setAttribute('aria-label', `${d.toLocaleDateString('en-SG', { weekday: 'long', day: 'numeric', month: 'long' })}, ${roles.length ? `${roles.length} role${roles.length > 1 ? 's' : ''}` : 'no roles'}`);
+    b.setAttribute('aria-label', `${d.toLocaleDateString('en-SG', { weekday: 'long', day: 'numeric', month: 'long' })}, ${roles.length ? `${roles.length} role${roles.length > 1 ? 's' : ''}` : 'no roles'}${b.classList.contains('needs-att') ? ', attendance to mark' : b.classList.contains('att-done') ? ', attendance approved' : ''}`);
     cells.push(b);
   }
   grid.replaceChildren(...cells);
@@ -77,6 +80,11 @@ function show() {
     const t = (c, x) => Object.assign(document.createElement('span'), { className: c, textContent: x });
     li.append(Object.assign(document.createElement('strong'), { textContent: r.title }), t('orgcal__meta', `${r.subject}, ${r.kids}`),
       t('orgcal__meta', r.time), t('orgcal__meta', `Where: ${r.where}`), t('orgcal__need', `${r.need} student${r.need === '1' ? '' : 's'} needed`));
+    const st = attStatus(r, chosen);
+    const att = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn--quiet btn--small orgcal__att', textContent: st === 'approved' ? 'Attendance approved. View' : 'Take attendance', disabled: st === 'future' });
+    att.addEventListener('click', () => openSheet(r, chosen, draw));
+    li.append(att);
+    if (st === 'future') li.append(t('orgcal__meta', 'Opens on the day'));
     list.append(li);
   });
   out.replaceChildren(head, ...(roles.length ? [list] : []));
