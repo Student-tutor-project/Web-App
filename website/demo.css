@@ -792,3 +792,19 @@ ol.join__next li:before{content:counter(s);width:24px;height:24px;top:0;left:0;b
 .join__cal .orgcal__day li{padding:10px 12px;background:#f4f8f7;box-shadow:inset 3px 0 0 #0b7f74}
 .orgcal__meta{font-size:14px}.orgcal__need{font-size:14px;font-weight:600;color:#0b5c55}
 @media (max-width:899px){.join__cal{padding:104px 24px 40px}.join__cal .datecal{max-width:none}}
+/* Attendance */
+.datecal__d.needs-att:not([aria-pressed=true]){box-shadow:inset 0 -4px 0 #d98a1d}
+.datecal__d.att-done:not([aria-pressed=true]){box-shadow:inset 0 -4px 0 #2e8b57}
+.orgcal__att{justify-self:start;margin-top:4px}
+dialog.att{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+.att__lead,.att__note{margin:0;font-size:16px;color:var(--text-2)}
+.att__list,.att__log{list-style:none;margin:12px 0;padding:0;display:grid;gap:12px}
+.att__row{display:grid;gap:8px;padding:12px 14px;background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.att__pick{display:flex;flex-wrap:wrap;gap:8px;border:0;margin:0;padding:0}
+.att__name{font-weight:700;font-size:17px;padding:0;margin-bottom:6px;width:100%}
+.att__min{display:flex;align-items:center;gap:10px;font-size:15px}.att__min input{width:90px;min-height:44px}
+.att__min[hidden]{display:none}
+.att__hrs{margin:0;font-size:15px;font-weight:600;color:#0b5c55}
+.att__reason{display:grid;gap:6px;font-size:15px;font-weight:600}.att__reason[hidden]{display:none}
+.att__reason textarea{font:inherit;padding:10px}
+.att__log{font-size:14px;color:var(--text-2)}
