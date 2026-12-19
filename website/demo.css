@@ -906,3 +906,30 @@ dialog.pf__dlg{border-top-color:#c2412d!important;max-height:calc(100dvh - 24px)
 @media (max-width:600px){.gd__defs div{grid-template-columns:minmax(0,1fr);gap:2px}.gd__table thead{display:none}.gd__table,.gd__table tbody,.gd__table tr,.gd__table th,.gd__table td{display:block}.gd__table tr{padding:10px 0;border-bottom:1px solid var(--line)}.gd__table th,.gd__table td{border:0;padding:2px 0}.gd__table td:last-child{color:var(--muted);font-size:15px}.gd__table caption{display:block;width:100%}}
 @media print{.gd__toc{display:none}.gd__layout{display:block}}
 .safe__more{margin:clamp(36px,6vh,56px) 0 0}
+/* Hours (organisations): approved hours as a table, CSV downloads */
+.hrs__lead{margin:0;font-size:16px;color:var(--text-2)}
+.hrs__big{margin:0;font-size:22px;font-weight:700;color:#14213d}
+.hrs__dl{display:flex;flex-wrap:wrap;gap:10px}
+.hrs__h{margin:8px 0 0;font-size:19px;color:#14213d;outline:none}
+.hrs__scroll{overflow-x:auto;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.hrs__scroll:focus-visible{outline:2px solid #0b7f74;outline-offset:2px}
+.hrs__table{width:100%;border-collapse:collapse;font-size:15px;color:#24384a}
+.hrs__table th,.hrs__table td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.hrs__table .hrs__num,.hrs__table td:first-child{white-space:nowrap}
+.hrs__table thead th{background:#eef6f5;color:#0b5c55;font-size:13px;font-weight:700}
+.hrs__table tbody th{font-weight:600;color:#14213d}
+.hrs__table tbody tr:last-child>*{border-bottom:0}
+.hrs__table .hrs__num{font-weight:700;color:#0b5c55}
+.hrs__table tr.is-absent td,.hrs__table tr.is-absent th{color:#6b7885}
+.hrs__table tr.is-absent .hrs__num{color:#6b7885;font-weight:600}
+@media (max-width:640px){
+  .hrs__scroll{overflow:visible;background:none;box-shadow:none}
+  .hrs__table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .hrs__table,.hrs__table tbody,.hrs__table tr,.hrs__table th,.hrs__table td{display:block}
+  .hrs__table tbody{display:grid;gap:10px}
+  .hrs__table tr{padding:12px 14px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+  .hrs__table th,.hrs__table td{padding:2px 0;border:0;white-space:normal}
+  .hrs__table tbody th{font-size:17px;margin-bottom:4px}
+  .hrs__table td::before{content:attr(data-label) ": ";font-weight:600;color:#4b5b69}
+  .hrs__table td:empty{display:none}
+}
