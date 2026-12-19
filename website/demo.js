@@ -1,4 +1,5 @@
 // Landing page behaviour for the demo.
+import { hrs, myHours } from './via.js';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const body = document.body;
 
@@ -52,6 +53,23 @@ const pose = (name) => {
 
 let scene = 0;
 
+/* The student's VIA hours, under the sign-up button */
+const via = document.querySelector('[data-via]');
+const deleted = sessionStorage.getItem('pfdeleted') === '1';
+const showHours = () => {
+  const me = myHours(), top = Math.max(...me.weeks.map((w) => w.h), 1);
+  via.querySelector('[data-vtotal]').textContent = hrs(me.total);
+  via.querySelector('[data-vmore]').textContent = `${me.sessions} ${me.sessions === 1 ? 'session' : 'sessions'}${me.run > 1 ? `, ${me.run} weeks in a row` : ''}`;
+  via.querySelector('[data-vnote]').hidden = !me.sample;
+  via.querySelector('[data-vbars]').replaceChildren(...me.weeks.map((w) => {
+    const li = document.createElement('li'), bar = document.createElement('i');
+    li.setAttribute('aria-label', `Week of ${w.d.toLocaleDateString('en-SG', { day: 'numeric', month: 'short' })}: ${hrs(w.h)}`);
+    bar.style.height = `${w.h / top * 100}%`; li.append(bar); return li;
+  }));
+};
+showHours();
+addEventListener('pageshow', (e) => { if (e.persisted) showHours(); });
+
 const copy = {
   centre: { who: 'student', name: 'subject', what: 'day', go: 'Post a role', note: 'We check every organisation first.', done: 'Next, finish your role and tell us about your centre.' },
   teach: { who: 'tutor', name: 'age', what: '', go: 'Sign up to volunteer', note: 'Open to students aged 13 and up.', done: 'Next, create your account.' },
@@ -73,6 +91,7 @@ const update = () => {
   seat.querySelector('[type=submit]').textContent = c.go;
   note.textContent = full() ? c.done : c.note;
   note.classList.remove('is-bad');
+  via.hidden = deleted || mode() !== 'teach';
   if (scene === 0) pose(full() ? 'pair' : blanks().some((s) => s.value) ? 'share' : 'rest');
 };
 seat.addEventListener('change', () => update());
@@ -110,7 +129,7 @@ update();
 const beats = [...document.querySelectorAll('.beat')], rail = [...document.querySelectorAll('.rail a')];
 const story = document.getElementById('story');
 const phone = matchMedia('(max-width:759px)');
-const words = beats.flatMap((b) => [...b.children].filter((c) => !c.classList.contains('seats')));
+const words = beats.flatMap((b) => [...b.children].flatMap((c) => (c.classList.contains('seat') ? [...c.children] : c.classList.contains('seats') ? [] : c)));
 /* Phones: the room sits above the words, so each line fades out before it reaches the picture */
 const fade = (h) => {
   const edge = phone.matches ? document.getElementById('stage').offsetHeight - h * 0.08 + 14 : 0;

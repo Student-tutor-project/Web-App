@@ -1,0 +1,50 @@
+// VIA hours shared by the home page and the portfolio. Approved sessions only.
+// Until an organisation approves attendance in this tab, the demo shows sample hours and says so.
+import { hoursFor } from './attendance.js';
+export const ME = 'Aisha T.'; // demo student: the first sample volunteer
+export const read = (k, d) => { try { return JSON.parse(sessionStorage.getItem(k) || d); } catch { return JSON.parse(d); } };
+export const day = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+export const hrs = (n) => `${String(Math.round(n * 100) / 100).replace(/\.0+$/, '')} ${n === 1 ? 'hour' : 'hours'}`;
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const monday = (d) => { const m = new Date(d.getFullYear(), d.getMonth(), d.getDate()); m.setDate(m.getDate() - (m.getDay() + 6) % 7); return m; };
+
+const sample = () => {
+  const at = (weeks, weekday) => { const d = monday(new Date()); d.setDate(d.getDate() - 7 * weeks + weekday); return iso(d); };
+  const maths = { title: 'Homework club helpers', org: 'Kampong Ubi Community Club', subject: 'Maths', kids: 'Primary 3 to 6', hours: 2 };
+  const read2 = { title: 'Reading buddies', org: 'Bedok North Community Club', subject: 'English', kids: 'Primary 1 and 2', hours: 1.5 };
+  const rec = (info, date) => [`${info.title}|${date}`, { approved: true, info, rows: { [ME]: { s: 'present' } } }];
+  return Object.fromEntries([rec(maths, at(6, 2)), rec(read2, at(5, 5)), rec(maths, at(4, 2)), rec(maths, at(2, 2)), rec(maths, at(1, 2)), rec(read2, at(1, 5))]);
+};
+
+export function myHours() {
+  const group = (att) => {
+    const roles = new Map();
+    Object.entries(att).forEach(([k, rec]) => {
+      const date = k.split('|')[1], row = rec.rows?.[ME], i = rec.info;
+      if (!rec.approved || !i || !row) return;
+      const h = hoursFor(row, i.hours);
+      if (h <= 0) return;
+      const r = roles.get(i.title) || { ...i, dates: [], log: [], hours: 0 };
+      r.dates.push(date); r.log.push([date, h]); r.hours += h; roles.set(i.title, r);
+    });
+    return [...roles.values()];
+  };
+  const own = group(read('attendance', '{}')), roles = own.length ? own : group(sample());
+  const now = monday(new Date()), weeks = Array.from({ length: 8 }, (_, i) => { const d = new Date(now); d.setDate(d.getDate() - 7 * (7 - i)); return { d, h: 0 }; });
+  const active = new Set(), subjects = new Map();
+  roles.forEach((r) => {
+    subjects.set(r.subject || 'Other', (subjects.get(r.subject || 'Other') || 0) + r.hours);
+    r.log.forEach(([date, h]) => {
+      const t = monday(day(date)).getTime(), w = weeks.find((x) => x.d.getTime() === t);
+      active.add(t); if (w) w.h += h;
+    });
+  });
+  // A quiet current week does not break the run: it isn't over yet
+  let run = 0; const at = new Date(now);
+  if (!active.has(at.getTime())) at.setDate(at.getDate() - 7);
+  while (active.has(at.getTime())) { run += 1; at.setDate(at.getDate() - 7); }
+  return {
+    sample: !own.length, roles, weeks, subjects, run,
+    total: roles.reduce((n, r) => n + r.hours, 0), sessions: roles.reduce((n, r) => n + r.dates.length, 0),
+  };
+}

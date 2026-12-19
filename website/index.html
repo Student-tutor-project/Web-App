@@ -20,7 +20,7 @@
   <link rel="modulepreload" crossorigin href="./assets/supabase-Cg1X4SW1.js">
   <link rel="modulepreload" crossorigin href="./assets/account-YYCh8IjZ.js">
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=60" />
+  <link rel="stylesheet" href="./demo.css?v=61" />
 </head>
 <body>
   <a class="skip" href="#tutors">Skip to how to apply</a>
@@ -108,6 +108,14 @@
             <p class="seat__note" aria-live="polite"></p>
           </div>
         </form>
+        <section class="via" data-via aria-labelledby="via-h" hidden>
+          <div class="via__top"><h2 id="via-h">Your VIA hours</h2><a href="./portfolio.html">See all stats</a></div>
+          <div class="via__row">
+            <p class="via__sum"><strong data-vtotal></strong><span data-vmore></span></p>
+            <ol class="via__bars" data-vbars aria-label="Hours in the last 8 weeks"></ol>
+          </div>
+          <p class="via__note" data-vnote hidden>Sample hours. Yours show here once an organisation approves them.</p>
+        </section>
         <div class="seats" role="group" aria-label="Take a seat">
           <button type="button" class="sign" data-choice="tutor"><span class="sign__card"><span class="sign__title">Volunteer's chair</span><span class="sign__sub">Sign up as a student</span></span></button>
           <button type="button" class="sign" data-choice="student"><span class="sign__card"><span class="sign__title">Centre's chair</span><span class="sign__sub">For community centres</span></span></button>
@@ -208,6 +216,6 @@
     </footer>
     </div>
   </main>
-  <script type="module" src="./demo.js?v=31"></script>
+  <script type="module" src="./demo.js?v=33"></script>
 </body>
 </html>

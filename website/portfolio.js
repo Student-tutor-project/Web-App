@@ -1,13 +1,10 @@
 // Student portfolio: hours the organisation approved, who the student served, optional reflection and testimonial.
 // Absences never show. Demo: data comes from this tab's attendance sheets.
-import { hoursFor, testimonials } from './attendance.js';
-const ME = 'Aisha T.'; // demo student: the first sample volunteer
+import { testimonials } from './attendance.js';
+import { ME, read, day, hrs, myHours } from './via.js';
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
-const read = (k, d) => { try { return JSON.parse(sessionStorage.getItem(k) || d); } catch { return JSON.parse(d); } };
-const day = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const fmt = (s, o = { day: 'numeric', month: 'short', year: 'numeric' }) => day(s).toLocaleDateString('en-SG', o);
-const hrs = (n) => `${String(Math.round(n * 100) / 100).replace(/\.0+$/, '')} ${n === 1 ? 'hour' : 'hours'}`;
 
 const params = new URLSearchParams(location.search), code = sessionStorage.getItem('pfshare');
 const shared = !!params.get('share') && params.get('share') === code; // someone opening the link
@@ -34,21 +31,15 @@ function paintMe(viewOnly) {
 const closed = !!params.get('share') && !shared;
 // Demo: a deleted account is a flag in this tab. Real version deletes the student's account and hours in the database.
 const gone = sessionStorage.getItem('pfdeleted') === '1';
-let mine = { roles: [], total: 0 }; // what the student would lose, filled by render()
+let mine = { roles: [], total: 0, sample: false }; // what the student would lose, filled by render()
 if (closed) { $('[data-sub]').textContent = 'This link is turned off or has expired.'; $('[data-demo]').hidden = true; }
 
 function render() {
   // Approved sessions only, present or late (hours above 0). Grouped by role.
-  const att = read('attendance', '{}'), tms = testimonials(), refl = read('reflections', '{}');
-  const roles = new Map();
-  Object.entries(att).forEach(([k, rec]) => {
-    const date = k.split('|')[1], row = rec.rows?.[ME], i = rec.info;
-    if (!rec.approved || !i || !row) return;
-    const h = hoursFor(row, i.hours);
-    if (h <= 0) return;
-    const r = roles.get(i.title) || { ...i, dates: [], log: [], hours: 0 };
-    r.dates.push(date); r.log.push([date, h]); r.hours += h; roles.set(i.title, r);
-  });
+  const tms = testimonials(), refl = read('reflections', '{}');
+  mine = myHours();
+  const roles = new Map(mine.roles.map((r) => [r.title, r]));
+  $('[data-sample]').hidden = !mine.sample;
 
   const list = $('[data-list]');
   let total = 0, sessions = 0;
@@ -75,7 +66,6 @@ function render() {
     list.append(li);
   });
 
-  mine = { roles: [...roles.values()], total };
   const sum = $('[data-sum]');
   if (roles.size) {
     sum.hidden = false;
@@ -97,21 +87,7 @@ function render() {
 // Hours by week, goal and subjects, from the same approved sessions as the list.
 function stats() {
   $('[data-stats]').hidden = false;
-  const monday = (d) => { const m = new Date(d.getFullYear(), d.getMonth(), d.getDate()); m.setDate(m.getDate() - (m.getDay() + 6) % 7); return m; };
-  const now = monday(new Date()), weeks = Array.from({ length: 8 }, (_, i) => { const d = new Date(now); d.setDate(d.getDate() - 7 * (7 - i)); return { d, h: 0 }; });
-  const subj = new Map(), active = new Set();
-  mine.roles.forEach((r) => {
-    const name = r.subject || 'Other';
-    subj.set(name, (subj.get(name) || 0) + r.hours);
-    r.log.forEach(([date, h]) => {
-      const m = monday(day(date)), w = weeks.find((x) => x.d.getTime() === m.getTime());
-      active.add(m.getTime()); if (w) w.h += h;
-    });
-  });
-  // A quiet current week does not break the run: it isn't over yet
-  let run = 0; const at = new Date(now);
-  if (!active.has(at.getTime())) at.setDate(at.getDate() - 7);
-  while (active.has(at.getTime())) { run += 1; at.setDate(at.getDate() - 7); }
+  const { weeks, run, subjects: subj } = mine;
   $('[data-streak]').textContent = run ? `${run} ${run === 1 ? 'week' : 'weeks'} in a row` : ''; $('[data-streak]').hidden = run < 2;
   const top = Math.max(1, ...weeks.map((w) => w.h)), num = (n) => hrs(n).split(' ')[0];
   $('[data-bars]').replaceChildren(...weeks.map((w, i) => {

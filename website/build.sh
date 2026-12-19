@@ -4,5 +4,5 @@
 set -e
 mkdir -p dist
 cp -r index.html volunteer.html centre.html roles.html chat.html chat.css chat.js chat-filter.js \
-  demo.css demo.js join.js post.js orgcal.js attendance.js absence.js hours.js portfolio.html portfolio.js guidelines-students.html upload.js roles.js org-live.js \
+  demo.css demo.js join.js post.js orgcal.js attendance.js absence.js hours.js via.js portfolio.html portfolio.js guidelines-students.html upload.js roles.js org-live.js \
   account.html account.js account.css vendor img model assets dist/
