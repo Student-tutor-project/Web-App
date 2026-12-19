@@ -47,7 +47,7 @@ body{background:var(--c-paper);color:var(--c-ink);font-family:"Schibsted Grotesk
 .send input{flex:1;min-width:0;min-height:44px;border:1px solid var(--c-line);border-radius:4px;padding:0 12px;font:inherit;font-size:16px;background:var(--c-paper);color:var(--c-ink)}
 .send__err{flex-basis:100%;margin:0;color:var(--c-alert);font-weight:600;font-size:14px}
 .demo-note{text-align:center;font-size:13px;color:var(--c-ink-2);margin:0;padding:12px}
-@media(max-width:760px){.chat{grid-template-columns:1fr;height:calc(100vh - 72px - 44px);border:0}.chat.in-thread .side{display:none}.chat:not(.in-thread) .thread{display:none}.thread__back{display:inline-grid;place-items:center}.msgs-wrap{padding:12px 12px 6px}.textbtn{padding:0 6px}.bar__nav a.back{display:none}}
+@media(max-width:760px){.chat{grid-template-columns:1fr;height:calc(100dvh - 72px - 64px);border:0}.chat.in-thread .side{display:none}.chat:not(.in-thread) .thread{display:none}.thread__back{display:inline-grid;place-items:center}.msgs-wrap{padding:12px 12px 6px}.textbtn{padding:0 6px}.bar__nav a.back{display:none}}
 .bar,.bar .brand,.bar .brand span{color:#fff}
 .side__demo select{background:var(--c-paper);color:var(--c-ink);border:1px solid var(--c-line);border-radius:4px;padding:0 8px;width:100%;margin-top:4px}
 .notice{background:none;color:var(--c-ink-2);font-size:13px;padding:10px 16px 0;text-align:center}

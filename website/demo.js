@@ -109,11 +109,24 @@ update();
 /* Where we are in the story: each promise has its own chairs */
 const beats = [...document.querySelectorAll('.beat')], rail = [...document.querySelectorAll('.rail a')];
 const story = document.getElementById('story');
+const phone = matchMedia('(max-width:759px)');
+const words = beats.flatMap((b) => [...b.children].filter((c) => !c.classList.contains('seats')));
+/* Phones: the room sits above the words, so each line fades out before it reaches the picture */
+const fade = (h) => {
+  const edge = phone.matches ? document.getElementById('stage').offsetHeight - h * 0.08 + 14 : 0;
+  const at = words.map((w) => (phone.matches ? Math.min(1, Math.max(0, (w.getBoundingClientRect().top - edge) / 34)) : 1));
+  words.forEach((w, n) => {
+    w.style.opacity = at[n] < 1 ? at[n] : '';
+    w.style.visibility = at[n] ? '' : 'hidden';
+  });
+};
 const place = () => {
   const y = scrollY, h = innerHeight;
   body.classList.toggle('is-past-hero', y > h * 0.3);
   body.classList.toggle('is-past-story', y > story.offsetHeight - h * 0.6);
-  const i = Math.min(beats.length - 1, Math.max(0, Math.round(y / beats[0].offsetHeight)));
+  let i = 0;
+  while (i < beats.length - 1 && y >= (beats[i].offsetTop + beats[i + 1].offsetTop) / 2) i++;
+  fade(h);
   body.dataset.scene = i;
   if (i !== scene && window.room) {
     scene = i;
