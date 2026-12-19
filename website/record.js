@@ -93,8 +93,8 @@ export function renderRecord(box, { mine, prof, photo, shared }) {
   // Verification
   const v = el('section', 'rec__verify');
   v.append(el('h2', '', 'Verification'));
-  v.append(el('p', '', 'Each entry was approved by the organisation named, from its own attendance record of the sessions. Students cannot enter or change their hours. Only sessions the volunteer attended are listed; absences are not shown. The names of the children helped are never recorded.'));
-  v.append(el('p', '', `This record carries no signature: the organisation's approval of each session is its sign-off. To confirm an entry, contact the organisation named and quote reference ${no}.`));
+  v.append(el('p', '', 'The hours in this record were verified through the Rung app. Each entry was approved by the organisation named, from its own attendance record of the sessions. Students cannot enter or change their hours.'));
+  v.append(el('p', '', "Only sessions the volunteer attended are listed; absences are not shown. The names of the children helped are never recorded. This record carries no signature: the organisation's approval of each session is its sign-off."));
   box.append(v);
   if (shared) box.append(el('p', 'rec__fine', 'Printed from a shared link.'));
 }

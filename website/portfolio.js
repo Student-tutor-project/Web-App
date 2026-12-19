@@ -2,7 +2,7 @@
 // Absences never show. Demo: data comes from this tab's attendance sheets.
 import { testimonials } from './attendance.js';
 import { ME, read, day, hrs, myHours } from './via.js';
-import { renderRecord } from './record.js';
+import { renderRecord } from './record.js?v=2';
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const fmt = (s, o = { day: 'numeric', month: 'short', year: 'numeric' }) => day(s).toLocaleDateString('en-SG', o);
