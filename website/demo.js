@@ -1,5 +1,5 @@
 // Landing page behaviour for the demo.
-import { hrs, myHours } from './via.js';
+import { books, hrs, look, myHours } from './via.js';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const body = document.body;
 
@@ -57,15 +57,11 @@ let scene = 0;
 const via = document.querySelector('[data-via]');
 const deleted = sessionStorage.getItem('pfdeleted') === '1';
 const showHours = () => {
-  const me = myHours(), top = Math.max(...me.weeks.map((w) => w.h), 1);
+  const me = myHours();
   via.querySelector('[data-vtotal]').textContent = hrs(me.total);
-  via.querySelector('[data-vmore]').textContent = `${me.sessions} ${me.sessions === 1 ? 'session' : 'sessions'}${me.run > 1 ? `, ${me.run} weeks in a row` : ''}`;
+  via.querySelector('[data-vmore]').textContent = `${me.sessions} ${me.sessions === 1 ? 'session' : 'sessions'}`;
   via.querySelector('[data-vnote]').hidden = !me.sample;
-  via.querySelector('[data-vbars]').replaceChildren(...me.weeks.map((w) => {
-    const li = document.createElement('li'), bar = document.createElement('i');
-    li.setAttribute('aria-label', `Week of ${w.d.toLocaleDateString('en-SG', { day: 'numeric', month: 'short' })}: ${hrs(w.h)}`);
-    bar.style.height = `${w.h / top * 100}%`; li.append(bar); return li;
-  }));
+  via.querySelector('[data-vstack]').replaceChildren(...books(me).slice(0, 6).map((b) => { const i = document.createElement('i'); i.style.cssText = look(b); return i; }));
 };
 showHours();
 addEventListener('pageshow', (e) => { if (e.persisted) showHours(); });

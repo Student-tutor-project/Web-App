@@ -30,21 +30,17 @@ export function myHours() {
     return [...roles.values()];
   };
   const own = group(read('attendance', '{}')), roles = own.length ? own : group(sample());
-  const now = monday(new Date()), weeks = Array.from({ length: 8 }, (_, i) => { const d = new Date(now); d.setDate(d.getDate() - 7 * (7 - i)); return { d, h: 0 }; });
-  const active = new Set(), subjects = new Map();
-  roles.forEach((r) => {
-    subjects.set(r.subject || 'Other', (subjects.get(r.subject || 'Other') || 0) + r.hours);
-    r.log.forEach(([date, h]) => {
-      const t = monday(day(date)).getTime(), w = weeks.find((x) => x.d.getTime() === t);
-      active.add(t); if (w) w.h += h;
-    });
-  });
-  // A quiet current week does not break the run: it isn't over yet
-  let run = 0; const at = new Date(now);
-  if (!active.has(at.getTime())) at.setDate(at.getDate() - 7);
-  while (active.has(at.getTime())) { run += 1; at.setDate(at.getDate() - 7); }
+  const subjects = new Map();
+  roles.forEach((r) => subjects.set(r.subject || 'Other', (subjects.get(r.subject || 'Other') || 0) + r.hours));
   return {
-    sample: !own.length, roles, weeks, subjects, run,
+    sample: !own.length, roles, subjects: new Map([...subjects].sort((a, b) => b[1] - a[1])),
     total: roles.reduce((n, r) => n + r.hours, 0), sessions: roles.reduce((n, r) => n + r.dates.length, 0),
   };
 }
+
+// The stack: one book per approved session, newest on top. Thickness is hours, colour is the subject.
+const COVERS = [['#0b5c55', '#fff'], ['#8fcabf', '#14213d'], ['#14213d', '#fff'], ['#3f9d91', '#14213d'], ['#c9dedb', '#14213d'], ['#4a5870', '#fff'], ['#a9c1d1', '#14213d']];
+export const cover = (me, subject) => COVERS[Math.max(0, [...me.subjects.keys()].indexOf(subject)) % COVERS.length];
+export const books = (me) => me.roles.flatMap((r) => r.log.map(([date, hours]) => ({ date, hours, title: r.title, subject: r.subject || 'Other', paint: cover(me, r.subject || 'Other') })))
+  .sort((a, b) => b.date.localeCompare(a.date));
+export const look = (b) => `--cover:${b.paint[0]};--on:${b.paint[1]};--h:${Math.min(4, Math.max(0.5, b.hours))}`;

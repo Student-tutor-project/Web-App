@@ -20,7 +20,7 @@
   <link rel="modulepreload" crossorigin href="./assets/supabase-Cg1X4SW1.js">
   <link rel="modulepreload" crossorigin href="./assets/account-YYCh8IjZ.js">
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=61" />
+  <link rel="stylesheet" href="./demo.css?v=65" />
 </head>
 <body>
   <a class="skip" href="#tutors">Skip to how to apply</a>
@@ -109,12 +109,12 @@
           </div>
         </form>
         <section class="via" data-via aria-labelledby="via-h" hidden>
-          <div class="via__top"><h2 id="via-h">Your VIA hours</h2><a href="./portfolio.html">See all stats</a></div>
+          <div class="via__top"><h2 id="via-h">Your VIA hours</h2><a href="./portfolio.html">My portfolio</a></div>
           <div class="via__row">
             <p class="via__sum"><strong data-vtotal></strong><span data-vmore></span></p>
-            <ol class="via__bars" data-vbars aria-label="Hours in the last 8 weeks"></ol>
+            <div class="stack stack--mini" data-vstack aria-hidden="true"></div>
           </div>
-          <p class="via__note" data-vnote hidden>Sample hours. Yours show here once an organisation approves them.</p>
+          <p class="via__note" data-vnote hidden>Sample hours until a centre approves yours.</p>
         </section>
         <div class="seats" role="group" aria-label="Take a seat">
           <button type="button" class="sign" data-choice="tutor"><span class="sign__card"><span class="sign__title">Volunteer's chair</span><span class="sign__sub">Sign up as a student</span></span></button>
@@ -124,17 +124,17 @@
       </div>
       <div class="beat beat--right" id="story-2">
         <h2>Pick a role that fits your week.</h2>
-        <p>Homework clubs, reading buddies and exam prep, posted by community centres.</p>
-        <p class="fact"><strong>13+</strong><span>and up can join</span></p>
+        <p>Homework clubs, reading buddies, exam prep.</p>
+        <p class="fact"><strong>13+</strong><span>to join</span></p>
       </div>
       <div class="beat beat--right" id="story-3">
         <h2>Bring your CCA or class.</h2>
-        <p>One of you starts a group and shares the code. The centre answers everyone at once.</p>
+        <p>Start a group, share the code, go together.</p>
         <p class="fact"><strong>1</strong><span>code for your whole group</span></p>
       </div>
       <div class="beat beat--right" id="story-4">
         <h2>The centre signs off your hours.</h2>
-        <p>Log each session. The centre confirms it for your VIA record.</p>
+        <p>They mark attendance. You get the hours.</p>
         <p class="fact"><strong>1</strong><span>tap to confirm each session</span></p>
       </div>
       <div class="beat beat--right" id="story-5">
@@ -161,35 +161,46 @@
     </section>
 
 
-    <section class="sec cut teach" id="tutors" aria-labelledby="tutors-h">
-      <div class="teach__head">
-        <h2 id="tutors-h">Three steps to start.</h2>
-        <p>Open to students aged 13 and up.</p>
+    <section class="sec begin" id="tutors" aria-labelledby="tutors-h">
+      <div class="begin__head">
+        <h2 id="tutors-h">Three steps to start</h2>
         <a class="btn btn--primary" href="./volunteer.html" data-seat="teach">Sign up to volunteer</a>
       </div>
-      <ol class="steps3">
-        <li><strong>Sign up.</strong> Your first name, level and subjects.</li>
-        <li><strong>Pick a role.</strong> Apply alone or with your CCA.</li>
-        <li><strong>Teach and log hours.</strong> The centre confirms each one.</li></ol>
+      <ol class="climb">
+        <li><strong>Sign up</strong><span>Two minutes. 13 and up.</span></li>
+        <li><strong>Pick a role</strong><span>Alone or with your CCA.</span></li>
+        <li><strong>Teach</strong><span>The centre records your hours.</span></li>
+      </ol>
     </section>
 
-    <section class="sec safe" id="guidelines" aria-labelledby="trust-h">
-      <h2 id="trust-h"><span>Guidelines for</span> <span>volunteers</span></h2>
-      <ul class="rules">
-        <li><h3>Hours, recorded for you</h3><p>You never enter hours. The organisation marks you Present, Late or Absent.</p></li>
-        <li><h3>Approved, then yours</h3><p>Hours count once the organisation approves. See them in My portfolio.</p></li>
-        <li><h3>Fix it in 14 days</h3><p>Hours look wrong? Message the organisation within 14 days.</p></li>
-        <li><h3>Safe by design</h3><p>Checked organisations, parent consent for under-18s, staff in every chat.</p></li></ul>
-      <p class="safe__more"><a class="btn btn--quiet" href="./guidelines-students.html">Read the full guidelines</a></p>
+    <section class="sec count" id="guidelines" aria-labelledby="trust-h">
+      <div class="count__say">
+        <h2 id="trust-h">You teach. The centre counts the hours.</h2>
+        <ul>
+          <li>Something wrong? Tell the centre within <strong>14 days</strong>.</li>
+          <li>Under 18? A <strong>parent agrees</strong> first.</li>
+          <li><strong>Centre staff</strong> are in every chat.</li>
+        </ul>
+        <a class="btn btn--quiet" href="./guidelines-students.html">Read the guidelines</a>
+      </div>
+      <table class="slip">
+        <caption>Attendance<span>Example: a 2 hour session</span></caption>
+        <tbody>
+          <tr><th scope="row">Present</th><td>2 hours</td></tr>
+          <tr><th scope="row">30 minutes late</th><td>1.5 hours</td></tr>
+          <tr><th scope="row">Absent</th><td>0 hours</td></tr>
+        </tbody>
+        <tfoot><tr><td colspan="2">Approved by the centre</td></tr></tfoot>
+      </table>
     </section>
 
     <section class="sec ask" id="faq" aria-labelledby="faq-h">
       <h2 id="faq-h">Questions</h2>
       <div>
-        <details><summary>How old do I need to be to volunteer?</summary><p>13 or older. Under 18? A parent signs a consent form first.</p></details>
+        <details><summary>How old do I need to be to volunteer?</summary><p>13 or older. Under 18? A parent agrees first.</p></details>
         <details><summary>Where do the sessions happen?</summary><p>At the community centre, with staff around.</p></details>
         <details><summary>What if something goes wrong?</summary><p>Press Report in the chat. If a child may be in danger, call 999 first.</p></details>
-        <details><summary>How do VIA hours work?</summary><p>You don't log anything. The organisation marks your attendance and approves your hours, then they show in My portfolio. <a href="./guidelines-students.html">Read the guidelines</a>.</p></details>
+        <details><summary>How do VIA hours work?</summary><p>The centre marks attendance and approves your hours. They then show in <a href="./portfolio.html">My portfolio</a>.</p></details>
       </div>
     </section>
 
@@ -216,6 +227,6 @@
     </footer>
     </div>
   </main>
-  <script type="module" src="./demo.js?v=33"></script>
+  <script type="module" src="./demo.js?v=34"></script>
 </body>
 </html>

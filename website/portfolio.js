@@ -1,7 +1,7 @@
 // Student portfolio: hours the organisation approved, who the student served, optional reflection and testimonial.
 // Absences never show. Demo: data comes from this tab's attendance sheets.
 import { testimonials } from './attendance.js';
-import { ME, read, day, hrs, myHours } from './via.js';
+import { ME, books, cover, look, read, day, hrs, myHours } from './via.js';
 import { renderRecord } from './record.js?v=2';
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
@@ -88,23 +88,21 @@ function render() {
     $('[data-off]').addEventListener('click', () => { sessionStorage.removeItem('pfshare'); link.hidden = true; });
   }
 }
-// Hours by week, goal and subjects, from the same approved sessions as the list.
+// The stack: one book per approved session, then the goal.
+const SHOWN = 8;
 function stats() {
   $('[data-stats]').hidden = false;
-  const { weeks, run, subjects: subj } = mine;
-  $('[data-streak]').textContent = run ? `${run} ${run === 1 ? 'week' : 'weeks'} in a row` : ''; $('[data-streak]').hidden = run < 2;
-  const top = Math.max(1, ...weeks.map((w) => w.h)), num = (n) => hrs(n).split(' ')[0];
-  $('[data-bars]').replaceChildren(...weeks.map((w, i) => {
-    const li = el('li', w.h ? 'is-on' : ''), name = w.d.toLocaleDateString('en-SG', { day: 'numeric', month: 'short' });
-    li.setAttribute('aria-label', `Week of ${name}: ${hrs(w.h)}`);
-    const b = el('i'); b.style.height = w.h ? `calc((100% - 26px) * ${w.h / top})` : '';
-    const box = el('span', 'pf__bar'); box.append(el('b', '', w.h ? num(w.h) : ''), b);
-    li.append(box, el('small', '', i === 7 ? 'Now' : name)); return li;
+  const all = books(mine), rest = all.slice(SHOWN), ol = $('[data-stack]');
+  ol.replaceChildren(...all.slice(0, SHOWN).map((b) => {
+    const li = el('li'); li.style.cssText = look(b);
+    li.append(el('strong', '', b.subject), el('span', '', fmt(b.date, { day: 'numeric', month: 'short' })), el('b', '', hrs(b.hours).replace(/ hours?$/, ' h')));
+    return li;
   }));
-  const most = Math.max(...subj.values());
-  $('[data-subj]').replaceChildren(...[...subj].sort((a, b) => b[1] - a[1]).map(([n, h]) => {
-    const li = el('li'), t = el('span', 'pf__track'), f = el('i'); f.style.width = `${h / most * 100}%`; t.append(f);
-    li.append(el('span', '', n), el('strong', '', hrs(h)), t); return li;
+  const more = $('[data-more]'); more.hidden = !rest.length;
+  more.textContent = `${rest.length} earlier ${rest.length === 1 ? 'session' : 'sessions'}, ${hrs(rest.reduce((n, b) => n + b.hours, 0))}`;
+  $('[data-subj]').replaceChildren(...[...mine.subjects].map(([n, h]) => {
+    const li = el('li'), dot = el('i'); dot.style.background = cover(mine, n)[0];
+    li.append(dot, el('span', '', n), el('strong', '', hrs(h))); return li;
   }));
   goal();
 }
@@ -113,7 +111,7 @@ function goal() {
   if (shared) return;
   if (!g) {
     const b = el('button', 'link-btn', 'Set a goal'); b.type = 'button'; b.addEventListener('click', () => openEdit('#me-goal'));
-    box.append(el('p', '', 'Working towards a number of hours?'), b); return;
+    box.append(b); return;
   }
   const left = g - mine.total, p = el('p'), bar = Object.assign(document.createElement('progress'), { max: g, value: Math.min(g, mine.total) });
   p.append(el('strong', '', `${hrs(mine.total).split(' ')[0]} of ${hrs(g)}`), el('span', '', left > 0 ? `${hrs(left)} to go` : 'Goal reached'));
@@ -217,7 +215,7 @@ function deleteFlow() {
   });
   final.addEventListener('click', () => {
     if (type.value.trim() !== 'DELETE') return;
-    ['pfpic', 'pfpicshow', 'pfme', 'reflections', 'pfshare'].forEach((k) => sessionStorage.removeItem(k));
+    ['pfpic', 'pfpicshow', 'pfme', 'reflections', 'pfshare', 'consent'].forEach((k) => sessionStorage.removeItem(k));
     sessionStorage.setItem('pfdeleted', '1');
     location.reload();
   });

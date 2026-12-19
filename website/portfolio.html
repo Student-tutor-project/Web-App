@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=61" />
+  <link rel="stylesheet" href="./demo.css?v=65" />
   <link rel="stylesheet" href="./record.css?v=1" />
 </head>
 <body>
@@ -23,7 +23,7 @@
   <main class="vol pf">
     <div class="vol__head"><p class="vol__kick" hidden></p>
       <h1 data-title>My portfolio</h1>
-      <p data-sub>Hours your organisations approved, and who you served. No names of children, ever.</p>
+      <p data-sub>Your approved VIA hours and who you helped.</p>
     </div>
     <section class="pf__me" data-me>
       <div class="pf__pic" data-pic aria-hidden="true"><span data-init>A</span><img alt="" hidden /></div>
@@ -41,12 +41,15 @@
       <div class="pf__link" data-link hidden><label>Anyone with this link can see your portfolio, no sign in needed.<input type="text" readonly data-url /></label><button type="button" class="link-btn" data-off>Turn the link off</button></div>
     </section>
     <div class="pf__main">
-    <p class="pf__sample" data-sample hidden>These are sample hours, to show how your page will look. Real hours replace them once an organisation approves your attendance.</p>
+    <p class="pf__sample" data-sample hidden>Sample hours until an organisation approves yours.</p>
     <section class="pf__stats" data-stats aria-labelledby="stats-h" hidden>
-      <h2 id="stats-h">VIA hours</h2>
-      <div class="pf__goal" data-goal></div>
-      <div class="pf__chart"><h3>Last 8 weeks</h3><p class="pf__streak" data-streak></p><ol class="pf__bars" data-bars></ol></div>
-      <div class="pf__subj"><h3>By subject</h3><ul data-subj></ul></div>
+      <div class="shelf__side">
+        <h2 id="stats-h">Your stack</h2>
+        <p>One book for every session. Thicker means longer.</p>
+        <ul class="shelf__key" data-subj aria-label="Hours by subject"></ul>
+        <div class="pf__goal" data-goal></div>
+      </div>
+      <div><ol class="stack" data-stack aria-label="Approved sessions, newest first"></ol><p class="shelf__more" data-more hidden></p></div>
     </section>
     <ul class="pf__list" data-list></ul>
     <p class="pf__empty" data-empty hidden>Nothing here yet. Your hours show once an organisation approves your attendance.</p>
@@ -62,7 +65,7 @@
       <button type="button" class="link-btn" data-undo>Undo (demo only)</button>
     </section>
     <article class="rec" data-record aria-hidden="true"></article>
-    <p class="demo-note" data-demo>This is a demo. It shows Aisha T., the first sample volunteer on an organisation's attendance sheet. Nothing is saved outside this browser tab.</p>
+    <p class="demo-note" data-demo>This is a demo with a sample volunteer, Aisha T. Nothing is saved outside this browser tab.</p>
   </main>
 
   <dialog class="pf__dlg pf__edme" data-edlg aria-labelledby="edme-h">
@@ -99,6 +102,6 @@
       <div class="step__nav"><button type="button" class="btn pf__final" data-final disabled>Delete my account</button><button type="button" class="btn btn--quiet" data-dcancel>Keep my account</button></div>
     </form>
   </dialog>
-  <script type="module" src="./portfolio.js?v=8"></script>
+  <script type="module" src="./portfolio.js?v=9"></script>
 </body>
 </html>

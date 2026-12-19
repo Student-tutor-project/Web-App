@@ -2,6 +2,7 @@
 // A role closes when every place is taken (no waitlist) and reopens if someone leaves.
 // "Your sessions" lists the student's upcoming sessions with a "Can't make it" button for each.
 import { ME, cantMake, setCantMake, undoCantMake } from './absence.js';
+import { consent, mayApply, askAgain, parentLink, onDay } from './consent.js';
 let me = null;
 try { me = JSON.parse(sessionStorage.getItem('profile') || 'null'); } catch { /* no profile */ }
 const who = document.querySelector('[data-who]');
@@ -54,6 +55,21 @@ document.querySelectorAll('.vcard[data-dates]').forEach((c) => {
   c.querySelector('.vcard__dl').after(box);
 });
 
+/* Under 18: applying stays locked until a parent agrees */
+const okBox = document.querySelector('[data-ok18]');
+if (me?.age === 'Under 18') {
+  const c = consent(), s = c?.state, say = okBox.querySelector('p'), act = okBox.querySelector('div');
+  const go = (text, href) => act.append(Object.assign(el('a', 'btn btn--quiet btn--small', text), { href }));
+  const line = { sent: [`Waiting for ${c?.parent} to agree.`, 'You can apply once they do.'], agreed: [`${c?.by} agreed`, `on ${s === 'agreed' ? onDay(c) : ''}.`],
+    declined: [`${c?.parent} said no.`, 'Talk to them, then ask again.'], withdrawn: [`${c?.parent} withdrew consent.`, 'Talk to them, then ask again.'] }[s] || ['A parent has to agree first.', 'Add their details to your sign-up.'];
+  say.append(el('strong', '', line[0]), ` ${line[1]}`);
+  if (s === 'sent' || s === 'agreed') go('See what they see (demo)', parentLink(c));
+  else if (c) { const b = Object.assign(el('button', 'btn btn--primary btn--small', 'Ask again'), { type: 'button' }); b.addEventListener('click', () => { askAgain(); location.reload(); }); act.append(b); }
+  else go('Add a parent', './volunteer.html');
+  okBox.classList.toggle('is-ok', s === 'agreed'); okBox.hidden = false;
+  if (!mayApply(me)) document.querySelectorAll('.vcard[data-mine]').forEach((x) => x.removeAttribute('data-mine'));
+}
+
 const dlg = document.querySelector('dialog.apply'), f = dlg.querySelector('form');
 let card = null;
 
@@ -71,6 +87,7 @@ const err = (q, on) => {
 
 document.querySelectorAll('[data-apply]').forEach((b) => b.addEventListener('click', () => {
   if (!me) { location.href = './volunteer.html'; return; }
+  if (!mayApply(me)) { okBox.scrollIntoView({ block: 'center' }); okBox.focus({ preventScroll: true }); return; }
   card = b.closest('.vcard');
   dlg.querySelector('[data-title]').textContent = card.dataset.role;
   dlg.querySelector('[data-at]').textContent = card.dataset.at;
