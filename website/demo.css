@@ -906,3 +906,18 @@ dialog.pf__dlg{border-top-color:#c2412d!important;max-height:calc(100dvh - 24px)
 @media (max-width:600px){.gd__defs div{grid-template-columns:minmax(0,1fr);gap:2px}.gd__table thead{display:none}.gd__table,.gd__table tbody,.gd__table tr,.gd__table th,.gd__table td{display:block}.gd__table tr{padding:10px 0;border-bottom:1px solid var(--line)}.gd__table th,.gd__table td{border:0;padding:2px 0}.gd__table td:last-child{color:var(--muted);font-size:15px}.gd__table caption{display:block;width:100%}}
 @media print{.gd__toc{display:none}.gd__layout{display:block}}
 .safe__more{margin:clamp(36px,6vh,56px) 0 0}
+/* Roles closing when full + "Can't make it" (student sessions) */
+.vcard__left.is-full,.vol .tag.tag--full{background:#ece9e4!important;color:#3d4a57!important}
+.vcard.is-full h3,.vcard.is-full .vcard__w{color:#4b5b69}
+.vol .tag.tag--out{background:#fde5e1!important;color:#8a2316!important}
+.vsess{max-width:760px}
+.vsess__list{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+.vsess__row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:14px 16px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.vsess__row.is-out{box-shadow:0 0 0 2px #f2b8ae}
+.vsess__info{display:grid;gap:2px;font-size:15px;color:var(--text-2)}.vsess__info strong{font-size:17px;color:var(--text)}
+.vsess__act{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 12px;font-size:14px;color:var(--text-2);max-width:280px}
+.vsess__said{flex-basis:100%;text-align:right}
+.cant__lead{margin:0 0 8px;color:var(--text-2);font-size:16px}
+.att__cant,.orgcal__cant{margin:0;font-size:14px;font-weight:600;color:#8a2316}
+@media (max-width:640px){.vsess__row{grid-template-columns:auto 1fr}.vsess__act{grid-column:1/-1;justify-content:flex-start;max-width:none}.vsess__said{text-align:left}}
+.vol .link-btn{background:none;border:0;padding:4px 0;min-height:32px;color:#0b7f74;text-decoration:underline;font:600 15px var(--body,inherit);font-family:inherit;cursor:pointer}
