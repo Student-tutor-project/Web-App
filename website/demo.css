@@ -853,3 +853,28 @@ dialog.pf__dlg{border-top-color:#c2412d!important;max-height:calc(100dvh - 24px)
 .pf__type input{min-height:46px;padding:0 12px;font:inherit;font-size:17px;letter-spacing:.08em;border:1px solid var(--edge);background:#fff;color:#14213d}
 .pf__final{color:#fff!important}.pf__final:before{background:#c2412d!important}.pf__final:disabled{color:#5d6b80!important;cursor:not-allowed;transform:none}.pf__final:disabled:before{background:#e4e8ec!important}
 @media print{.pf__del,.pf__gone,dialog.pf__dlg{display:none!important}}
+/* Student guidelines page */
+.gd .vol__head,.gd__sec,.gd__toc{max-width:760px}
+.gd__toc{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 36px;font-size:15px;font-weight:600}
+.gd__toc a{color:var(--accent)}
+.gd__sec{padding:28px 0;border-top:2px solid var(--line);scroll-margin-top:calc(var(--bar-h,72px) + 16px)}
+.gd__sec h2{font:700 clamp(26px,3vw,34px)/1.1 var(--display);letter-spacing:-.02em;margin:0 0 14px}
+.gd__sec h3{font-size:20px;margin:22px 0 8px}
+.gd__sec p,.gd__sec li{font-size:18px;line-height:1.55;color:var(--text-2);text-wrap:pretty}
+.gd__sec strong{color:var(--text)}
+.gd__sec ul,.gd__sec ol{margin:0 0 12px;padding-left:1.3em;display:grid;gap:8px}
+.gd__sec a{color:var(--accent)}
+.gd__marks{display:grid;gap:8px;margin:12px 0 4px}
+.gd__marks div{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.gd__marks dt{font-weight:700;color:var(--text)}
+.gd__marks dd{margin:0}
+.gd__tip{padding:14px 16px;border-left:4px solid var(--sun);background:var(--surface)}
+.gd__soon h2:after{content:"Not built yet";display:inline-block;vertical-align:middle;margin-left:12px;padding:4px 10px;font:700 13px/1 var(--display);letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--sun);color:var(--sun)}
+.gd__faq details{border-bottom:2px solid var(--line)}
+.gd__faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px 4px;font-weight:600;font-size:18px;color:var(--text)}
+.gd__faq summary::-webkit-details-marker{display:none}
+.gd__faq summary:after{content:"";flex:none;width:9px;height:9px;border:solid var(--sun);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 6px 0 0}
+.gd__faq details[open] summary:after{transform:rotate(225deg);margin-top:4px}
+.gd__faq details p{padding:0 4px 18px;margin:0}
+@media (max-width:600px){.gd__marks div{grid-template-columns:minmax(0,1fr);gap:2px}}
+.safe__more{margin:clamp(36px,6vh,56px) 0 0}
