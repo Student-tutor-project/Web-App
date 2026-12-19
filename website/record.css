@@ -1,0 +1,60 @@
+/* Printed Record of Volunteer Service (portfolio.html). Hidden on screen; in print it replaces the page. */
+.rec{display:none}
+@page{size:A4;margin:18mm 18mm 20mm;
+  @bottom-left{content:"Rung \2014  Record of Volunteer Service (VIA)";font:8.5pt "Source Serif 4",Georgia,serif;color:#5d6b80}
+  @bottom-right{content:"Page " counter(page) " of " counter(pages);font:8.5pt "Source Serif 4",Georgia,serif;color:#5d6b80}}
+@media print{
+  body>*:not(main),main.pf>*:not(.rec){display:none!important}
+  html,body{background:#fff!important}
+  main.pf{padding:0!important;margin:0!important;max-width:none!important}
+  .rec{display:block;color:#1b2433;font:10.5pt/1.5 "Source Serif 4",Georgia,"Times New Roman",serif;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-variant-numeric:lining-nums}
+  .rec h1,.rec h2,.rec h3{font-family:"Source Serif 4",Georgia,serif;letter-spacing:0;color:#14213d}
+  .rec__sample{margin:0 0 6mm;padding:2.5mm 4mm;border:1px solid #b8492f;color:#8a2316;font:600 9pt "Schibsted Grotesk",system-ui,sans-serif;text-align:center;letter-spacing:.04em;text-transform:uppercase}
+  .rec__head{display:flex;justify-content:space-between;align-items:flex-end;gap:10mm;padding-bottom:4mm;border-bottom:2pt solid #14213d}
+  .rec__brand{display:grid;gap:1mm}
+  .rec__mark{font:700 17pt/1 "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:-.02em;color:#0b5c55}
+  .rec__issuer{font:500 8.5pt "Schibsted Grotesk",system-ui,sans-serif;color:#5d6b80;letter-spacing:.02em}
+  .rec__docmeta{margin:0;display:grid;gap:1mm;text-align:right}
+  .rec__docmeta div{display:flex;justify-content:flex-end;gap:3mm}
+  .rec__docmeta dt{font:600 7.5pt "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#5d6b80;padding-top:.6mm}
+  .rec__docmeta dd{margin:0;font-size:9.5pt;font-variant-numeric:tabular-nums}
+  .rec__title{margin:7mm 0 0;font-size:22pt;font-weight:600;line-height:1.15;text-align:center}
+  .rec__subtitle{margin:1mm 0 6mm;text-align:center;font-size:11pt;font-style:italic;color:#4a5870}
+  .rec__who{display:flex;justify-content:space-between;align-items:flex-start;gap:8mm;padding:4mm 0;border-top:.5pt solid #b9c4d0;border-bottom:.5pt solid #b9c4d0}
+  .rec__parts{margin:0;display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:2mm 10mm;flex:1}
+  .rec__parts div{display:grid;gap:.5mm}
+  .rec__parts dt{font:600 7.5pt "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#5d6b80}
+  .rec__parts dd{margin:0;font-size:11.5pt;font-weight:600;color:#14213d}
+  .rec__parts dd.rec__blank{font-weight:400;font-style:italic;color:#7a8696}
+  .rec__photo{flex:none;width:24mm;height:30mm;border:.5pt solid #b9c4d0;padding:1mm}
+  .rec__photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .rec__lead{margin:6mm 0 5mm;max-width:none;text-wrap:pretty}
+  .rec__table{width:100%;border-collapse:collapse;font-size:9.5pt;line-height:1.4;page-break-inside:auto}
+  .rec__table caption{text-align:left;caption-side:top;padding:0 0 2mm;font:600 8pt "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#14213d}
+  .rec__table thead{display:table-header-group}
+  .rec__table tfoot{display:table-row-group}
+  .rec__table th,.rec__table td{padding:2.6mm 2.5mm;text-align:left;vertical-align:top;border-bottom:.5pt solid #c9d3dc}
+  .rec__table thead th{font:600 7.5pt "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#4a5870;border-top:1pt solid #14213d;border-bottom:1pt solid #14213d;padding-top:2mm;padding-bottom:2mm}
+  .rec__table tr{break-inside:avoid;page-break-inside:avoid}
+  .rec__i{width:7mm;color:#5d6b80;font-variant-numeric:tabular-nums}
+  .rec__org{font-weight:600;color:#14213d;width:38mm}
+  .rec__role{display:block;font-weight:600;color:#14213d}
+  .rec__sub{display:block;font-size:8.5pt;color:#5d6b80}
+  .rec__n{text-align:right!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+  td.rec__n>span:first-child{display:block;font-size:11pt;font-weight:600;color:#14213d}
+  .rec__ok{display:block;font-size:7.5pt;font-style:italic;color:#0b5c55;white-space:normal}
+  .rec__table tfoot th,.rec__table tfoot td{border-top:1pt solid #14213d;border-bottom:2pt double #14213d;font-weight:700;color:#14213d;font-size:10.5pt;text-align:right}
+  .rec__table tfoot td{font-size:12pt}
+  .rec__notes{margin-top:6mm}
+  .rec__notes h2,.rec__verify h2{margin:0 0 3mm;font:600 8pt "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#14213d;padding-bottom:1.5mm;border-bottom:.5pt solid #b9c4d0}
+  .rec__note{break-inside:avoid;page-break-inside:avoid;margin:0 0 4mm}
+  .rec__note h3{margin:0 0 1.5mm;font-size:10.5pt;font-weight:600}
+  .rec__note blockquote{margin:0 0 2mm;padding:0 0 0 4mm;border-left:2pt solid #0b7f74}
+  .rec__note blockquote p{margin:0;font-style:italic}
+  .rec__note cite{display:block;margin-top:1mm;font-size:8.5pt;font-style:normal;color:#5d6b80}
+  .rec__refl{padding-left:4mm}.rec__refl p{margin:0}
+  .rec__label{font:600 7.5pt "Schibsted Grotesk",system-ui,sans-serif!important;letter-spacing:.06em;text-transform:uppercase;color:#5d6b80;margin-bottom:.5mm!important}
+  .rec__verify{margin-top:6mm;break-inside:avoid;page-break-inside:avoid;padding:4mm 5mm;background:#f3f6f8;border-left:2pt solid #14213d}
+  .rec__verify p{margin:0 0 2mm;font-size:9pt;line-height:1.5;color:#2b3a4e}.rec__verify p:last-child{margin:0}
+  .rec__fine{margin-top:4mm;font-size:8pt;color:#7a8696}
+}
