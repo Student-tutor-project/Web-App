@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=43" />
+  <link rel="stylesheet" href="./demo.css?v=53" />
 </head>
 <body>
   <header class="bar">
@@ -30,7 +30,8 @@
       </div>
       <section class="orgcal join__cal" data-orgcal aria-labelledby="orgcal-h">
         <h2 id="orgcal-h">Your calendar</h2>
-        <p class="orgcal__tip">Days with a role are marked. Tap a day to see what's on or to take attendance.</p>
+        <p class="orgcal__tip">Tap a day to see what's on or to take attendance.</p>
+        <ul class="calkey" aria-label="What the marks mean"><li><i></i>Role</li><li><i class="k-todo"></i>Attendance to take</li><li><i class="k-done"></i>Attendance approved</li></ul>
         <div class="datecal datecal--view"><div class="datecal__head"><button type="button" class="datecal__nav" data-oprev aria-label="Previous month">‹</button><p class="datecal__month" aria-live="polite"></p><button type="button" class="datecal__nav" data-onext aria-label="Next month">›</button></div><div class="datecal__grid"></div><div class="orgcal__day" aria-live="polite"></div></div>
       </section>
     </div>
@@ -108,7 +109,7 @@
   <script type="module" src="./org-live.js?v=2"></script>
   <script type="module" src="./join.js?v=30"></script>
   <script type="module" src="./post.js?v=8"></script>
-  <script type="module" src="./orgcal.js?v=8"></script>
+  <script type="module" src="./orgcal.js?v=9"></script>
   <script type="module" src="./hours.js?v=1"></script>
   <script type="module" src="./upload.js?v=1"></script>
 </body>

@@ -55,7 +55,7 @@ body{background:var(--c-paper);color:var(--c-ink);font-family:"Schibsted Grotesk
 .row[aria-current=true] .avatar{background:#fff}
 
 /* buttons: one shape (square 4px), gold for the action, outline for the rest */
-.cbtn{min-height:44px;padding:0 20px;border:2px solid var(--c-gold);border-radius:4px;background:var(--c-gold);color:#fff;font:700 16px/1 "Schibsted Grotesk",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.cbtn{min-height:44px;padding:0 20px;border:2px solid var(--c-gold);border-radius:8px;background:var(--c-gold);color:#fff;font:700 16px/1 "Schibsted Grotesk",system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .cbtn:hover{border-color:#09665e;background:#09665e}.cbtn--line{background:var(--c-card);border-color:var(--c-ink-2);color:var(--c-ink)}.cbtn:disabled{opacity:.5}
 /* dialogs */
 .dlg{border:0;border-radius:4px;padding:24px;max-width:32em;width:calc(100% - 32px);background:var(--c-card);color:var(--c-ink);max-height:92vh;overflow:auto;font-family:"Schibsted Grotesk",system-ui,sans-serif;font-size:16px;line-height:1.4}

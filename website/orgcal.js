@@ -59,7 +59,7 @@ function draw() {
     const d = new Date(view.getFullYear(), view.getMonth(), n), k = iso(d), roles = byDay.get(k) || [];
     const b = Object.assign(document.createElement('button'), { type: 'button', className: 'datecal__d', textContent: n });
     b.dataset.day = k;
-    if (roles.length) { b.classList.add('has-role'); b.append(Object.assign(document.createElement('span'), { className: 'orgcal__n', textContent: roles.length })); }
+    if (roles.length) { b.classList.add('has-role'); if (roles.length > 1) b.append(Object.assign(document.createElement('span'), { className: 'orgcal__n', textContent: roles.length })); }
     if (roles.some((r) => attStatus(r, k) === 'open') && k <= today) b.classList.add('needs-att');
     else if (roles.length && roles.every((r) => attStatus(r, k) === 'approved')) b.classList.add('att-done');
     if (k === today) b.classList.add('is-today');
