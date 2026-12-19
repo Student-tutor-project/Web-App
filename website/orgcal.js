@@ -1,6 +1,7 @@
 // My roles: a card per role posted (right), and a month calendar of every date (left, in place of the intro).
 // Reads the database roles when signed in (window.orgRoles), else this tab's demo roles.
 import { open as openSheet, openTestimonials, status as attStatus } from './attendance.js';
+import { cantMake } from './absence.js';
 const box = document.querySelector('[data-orgcal]');
 const grid = box.querySelector('.datecal__grid'), title = box.querySelector('.datecal__month'), out = box.querySelector('.orgcal__day');
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -80,6 +81,8 @@ function show() {
     const t = (c, x) => Object.assign(document.createElement('span'), { className: c, textContent: x });
     li.append(Object.assign(document.createElement('strong'), { textContent: r.title }), t('orgcal__meta', `${r.subject}, ${r.kids}`),
       t('orgcal__meta', r.time), t('orgcal__meta', `Where: ${r.where}`), t('orgcal__need', `${r.need} student${r.need === '1' ? '' : 's'} needed`));
+    const out = Object.entries(cantMake(r.title, chosen));
+    if (out.length) li.append(t('orgcal__cant', `Can't make it: ${out.map(([n, v]) => (v.why ? `${n} ("${v.why}")` : n)).join(', ')}. Mark them Absent.`));
     const st = attStatus(r, chosen);
     const att = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn--quiet btn--small orgcal__att', textContent: st === 'approved' ? 'Attendance approved. View' : 'Take attendance', disabled: st === 'future' });
     att.addEventListener('click', () => openSheet(r, chosen, draw));

@@ -1,5 +1,6 @@
 // Attendance: the organisation marks each accepted volunteer Present, Late or Absent from the calendar,
 // then approves. Approved hours are what the student gets. Demo: kept in this browser tab only.
+import { cantMake } from './absence.js';
 const KEY = 'attendance', WINDOW_DAYS = 14;
 // Demo roster until real accepted volunteers exist (the database has none yet).
 const SAMPLE = ['Aisha T.', 'Daniel L.', 'Mei Ling C.', 'Ryan P.'];
@@ -59,7 +60,7 @@ export function open(role, date, done = () => {}) {
   const lead = el('p', 'att__lead');
   form.append(lead);
 
-  const list = el('ul', 'att__list'), rows = {}, quick = {};
+  const list = el('ul', 'att__list'), rows = {}, quick = {}, said = cantMake(role.title, date);
   let lastTeam = null;
   people.forEach((name, i) => {
     const team = teamOf(name);
@@ -70,7 +71,8 @@ export function open(role, date, done = () => {}) {
     }
     lastTeam = team;
     if (!team && i > 0 && teamOf(people[i - 1])) list.append(el('li', 'att__team att__team--solo', 'Applied on their own'));
-    const li = el('li', 'att__row'), cur = rec.rows[name] || {};
+    // A student who said "Can't make it" starts as Absent; the organisation can still change it.
+    const li = el('li', 'att__row'), cur = rec.rows[name] || (said[name] ? { s: 'absent' } : {});
     const pick = el('fieldset', 'att__pick');
     pick.append(Object.assign(el('legend', 'att__name', name)));
     [['present', 'Present'], ['late', 'Late'], ['absent', 'Absent']].forEach(([v, label]) => {
@@ -79,7 +81,9 @@ export function open(role, date, done = () => {}) {
     });
     const min = el('label', 'att__min'); min.append('Minutes late ', Object.assign(document.createElement('input'), { type: 'number', min: 1, max: Math.max(1, Math.round(total * 60) - 1), value: cur.min || '', inputMode: 'numeric' }));
     const hrs = el('p', 'att__hrs');
-    li.append(pick, min, hrs); list.append(li);
+    li.append(pick, min, hrs);
+    if (said[name]) li.append(el('p', 'att__cant', `Said they can't make it${said[name].why ? `: "${said[name].why}"` : '.'}`));
+    list.append(li);
     rows[name] = { pick, min, hrs, radios: [...pick.querySelectorAll('input')], num: min.querySelector('input') };
   });
   Object.entries(quick).forEach(([team, q]) => q.addEventListener('click', () => { people.filter((n) => teamOf(n) === team).forEach((n) => { const r = rows[n].radios.find((x) => x.value === 'present'); r.checked = true; }); paint(); }));

@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=37" />
+  <link rel="stylesheet" href="./demo.css?v=42" />
 </head>
 <body>
   <header class="bar">
@@ -28,13 +28,13 @@
     <div class="vcols">
         <section class="vcol" aria-labelledby="st-h">
           <h2 id="st-h">Short term</h2><p class="vcol__sub">One-off sessions and holiday weeks</p>
-          <article class="vcard" data-role="PSLE revision morning" data-dates="2027-02-06" data-at="Kampong Ubi Community Club, Ubi">
-            <p class="vcard__top"><span>Kampong Ubi Community Club, Ubi</span><span class="vcard__left">6 places left</span></p>
+          <article class="vcard" data-role="PSLE revision morning" data-left="1" data-dates="2027-02-06" data-at="Kampong Ubi Community Club, Ubi">
+            <p class="vcard__top"><span>Kampong Ubi Community Club, Ubi</span><span class="vcard__left">1 place left</span></p>
             <div class="vcard__title"><p class="tile" aria-hidden="true"><small>Sat</small>6 Feb</p><h3>PSLE revision morning</h3></div>
             <p class="vcard__w">Go through past-year questions with small groups of Primary 6 children before their prelims.</p>
             <dl class="vcard__dl"><div><dt>When</dt><dd>Saturday 6 Feb, 9 am to 12 pm</dd></div><div><dt>How long</dt><dd>One session</dd></div><div><dt>Children</dt><dd>Primary 6</dd></div><div><dt>Subjects</dt><dd>Maths, Science</dd></div></dl>
             <div class="vcard__go"><button type="button" class="btn btn--primary btn--small" data-apply>Apply</button><span class="vcard__age">Aged 15 and up</span></div>
-          </article><article class="vcard" data-role="Holiday reading week" data-dates="2027-03-15,2027-03-16,2027-03-17,2027-03-18,2027-03-19" data-at="Kampong Ubi Community Club, Ubi">
+          </article><article class="vcard" data-role="Holiday reading week" data-left="0" data-dates="2027-03-15,2027-03-16,2027-03-17,2027-03-18,2027-03-19" data-at="Kampong Ubi Community Club, Ubi">
             <p class="vcard__top"><span>Kampong Ubi Community Club, Ubi</span><span class="vcard__left">4 places left</span></p>
             <div class="vcard__title"><p class="tile" aria-hidden="true"><small>Mar</small>15–19</p><h3>Holiday reading week</h3></div>
             <p class="vcard__w">Run short reading circles during the March school holidays. Come for any of the five days.</p>
@@ -44,13 +44,13 @@
         </section>
         <section class="vcol" aria-labelledby="lt-h">
           <h2 id="lt-h">Long term</h2><p class="vcol__sub">Every week, for a whole school term</p>
-          <article class="vcard" data-role="Homework club helpers" data-dates="2027-01-13,2027-01-20,2027-01-27,2027-02-03,2027-02-10,2027-02-17,2027-02-24,2027-03-03,2027-03-10,2027-03-17" data-at="Kampong Ubi Community Club, Ubi">
+          <article class="vcard" data-role="Homework club helpers" data-mine data-time="3 pm to 5 pm" data-dates="2027-01-13,2027-01-20,2027-01-27,2027-02-03,2027-02-10,2027-02-17,2027-02-24,2027-03-03,2027-03-10,2027-03-17" data-at="Kampong Ubi Community Club, Ubi">
             <p class="vcard__top"><span>Kampong Ubi Community Club, Ubi</span><span class="vcard__left">4 places left</span></p>
             <div class="vcard__title"><p class="tile" aria-hidden="true"><small>Weekly</small>Wed</p><h3>Homework club helpers</h3></div>
             <p class="vcard__w">Sit with Primary 3 to 6 children while they do their school homework. Explain what they're stuck on; don't do it for them.</p>
             <dl class="vcard__dl"><div><dt>When</dt><dd>Wednesdays, 3 to 5 pm</dd></div><div><dt>How long</dt><dd>From 13 Jan, for the term</dd></div><div><dt>Children</dt><dd>Primary 3 to 6</dd></div><div><dt>Subjects</dt><dd>English, Maths</dd></div></dl>
             <div class="vcard__go"><button type="button" class="btn btn--primary btn--small" data-apply>Apply</button><span class="vcard__age">Aged 13 and up</span></div>
-          </article><article class="vcard" data-role="Reading buddies" data-dates="2027-01-09,2027-01-16,2027-01-23,2027-01-30,2027-02-06,2027-02-13,2027-02-20,2027-02-27,2027-03-06,2027-03-13" data-at="Kampong Ubi Community Club, Ubi">
+          </article><article class="vcard" data-role="Reading buddies" data-left="5" data-dates="2027-01-09,2027-01-16,2027-01-23,2027-01-30,2027-02-06,2027-02-13,2027-02-20,2027-02-27,2027-03-06,2027-03-13" data-at="Kampong Ubi Community Club, Ubi">
             <p class="vcard__top"><span>Kampong Ubi Community Club, Ubi</span><span class="vcard__left">5 places left</span></p>
             <div class="vcard__title"><p class="tile" aria-hidden="true"><small>Weekly</small>Sat</p><h3>Reading buddies</h3></div>
             <p class="vcard__w">Read picture books and short chapters one to one with Primary 1 and 2 children, then talk about the story.</p>
@@ -59,11 +59,16 @@
           </article>
         </section>
     </div>
+    <section class="vhours vsess" aria-labelledby="sess-h" data-sessions hidden>
+      <h2 id="sess-h">Your sessions</h2>
+      <p class="board__lead">Can't go to a session? Tap <strong>Can't make it</strong> so the organisation knows. It marks you Absent, so you get no hours for that session. You can also just tell the organisation.</p>
+      <ul class="vsess__list" data-sesslist></ul>
+    </section>
     <section class="vhours" aria-labelledby="hours-h">
       <h2 id="hours-h">Your hours</h2>
       <p class="board__lead">Hours come from what the organisation approves after each session. See them, who you served and your reflections in your <a href="./portfolio.html">portfolio</a>.</p>
     </section>
-    <p class="demo-note">This is a demo. Applying shows the next screen, but nothing is sent or saved.</p>
+    <p class="demo-note">This is a demo. Applying holds a place and a full role closes, but nothing is sent or saved. You are shown as accepted on Homework club helpers and on any role posted in this tab.</p>
   </main>
   <dialog class="apply" aria-labelledby="apply-h">
     <form method="dialog" novalidate>
@@ -75,6 +80,15 @@
       <div class="step__nav"><button type="submit" class="btn btn--primary" value="apply">Apply</button><button type="button" class="btn btn--quiet" data-cancel>Cancel</button></div>
     </form>
   </dialog>
-  <script type="module" src="./roles.js?v=31"></script>
+  <dialog class="apply" data-cant aria-labelledby="cant-h">
+    <form method="dialog" novalidate>
+      <p class="apply__at" data-cwhen></p>
+      <h2 id="cant-h">Can't make it?</h2>
+      <p class="cant__lead">We'll tell <span data-corg></span>. You'll be marked Absent for this session, so it gives no hours.</p>
+      <div class="q"><label class="q__l" for="cantwhy">Reason (optional)<small>For example, school exam or feeling unwell</small></label><input id="cantwhy" name="why" type="text" autocomplete="off" maxlength="120" /></div>
+      <div class="step__nav"><button type="submit" class="btn btn--primary">Tell the organisation</button><button type="button" class="btn btn--quiet" data-ccancel>Cancel</button></div>
+    </form>
+  </dialog>
+  <script type="module" src="./roles.js?v=32"></script>
 </body>
 </html>
