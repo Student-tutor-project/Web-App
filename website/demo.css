@@ -853,3 +853,4 @@ dialog.pf__dlg{border-top-color:#c2412d!important;max-height:calc(100dvh - 24px)
 .pf__type input{min-height:46px;padding:0 12px;font:inherit;font-size:17px;letter-spacing:.08em;border:1px solid var(--edge);background:#fff;color:#14213d}
 .pf__final{color:#fff!important}.pf__final:before{background:#c2412d!important}.pf__final:disabled{color:#5d6b80!important;cursor:not-allowed;transform:none}.pf__final:disabled:before{background:#e4e8ec!important}
 @media print{.pf__del,.pf__gone,dialog.pf__dlg{display:none!important}}
+@media (min-width:1200px){.safe .rules{grid-template-columns:repeat(5,minmax(0,1fr))}}
