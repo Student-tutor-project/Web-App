@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
   <link rel="stylesheet" href="./demo.css?v=32" />
-  <link rel="stylesheet" href="./account.css?v=2" />
+  <link rel="stylesheet" href="./account.css?v=3" />
 </head>
 <body>
   <header class="bar">
@@ -67,13 +67,24 @@
 
       <form class="view" data-view="enrol" hidden novalidate>
         <h2 tabindex="-1">Turn on 2FA</h2>
-        <p>Admin accounts need a second check. Open Google Authenticator (or any authenticator app) on your phone, add an account, and scan this code.</p>
+        <p data-enrolwhy>Each time you log in, you'll also type a 6-digit code from your phone, so a stolen password isn't enough.</p>
+        <p>Open Google Authenticator (or any authenticator app) on your phone, add an account, and scan this code.</p>
         <div class="acct__qr" data-qr></div>
         <p class="acct__secret">Can't scan? Type this key into the app instead: <code data-secret></code></p>
         <div class="q"><label class="q__l" for="e-code">The 6-digit code the app shows</label><input id="e-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required /></div>
         <p class="acct__err" role="alert" hidden></p>
-        <div class="step__nav"><button type="submit" class="btn btn--primary">Turn on 2FA</button><button type="button" class="btn btn--quiet" data-signout>Log out</button></div>
+        <div class="step__nav"><button type="submit" class="btn btn--primary">Turn on 2FA</button><button type="button" class="btn btn--quiet" data-enrolcancel>Not now</button></div>
       </form>
+
+      <section class="view" data-view="codes" hidden>
+        <h2 tabindex="-1">Save your backup codes</h2>
+        <p>If you lose your phone, one of these codes gets you back in. Each works once. Keep them somewhere safe, away from your phone. We can't show them again.</p>
+        <ol class="acct__codes" data-codes></ol>
+        <div class="step__nav"><button type="button" class="btn btn--quiet btn--small" data-copycodes>Copy them</button><button type="button" class="btn btn--quiet btn--small" data-savecodes>Download as a file</button></div>
+        <label class="acct__check"><input type="checkbox" data-saved /> I've saved my backup codes</label>
+        <p class="acct__err" role="alert" hidden></p>
+        <div class="step__nav"><button type="button" class="btn btn--primary" data-codesdone>Done</button></div>
+      </section>
 
       <form class="view" data-view="verify" hidden novalidate>
         <h2 tabindex="-1">Enter your 2FA code</h2>
@@ -81,6 +92,16 @@
         <div class="q"><label class="q__l" for="v-code">6-digit code</label><input id="v-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required /></div>
         <p class="acct__err" role="alert" hidden></p>
         <div class="step__nav"><button type="submit" class="btn btn--primary">Continue</button><button type="button" class="btn btn--quiet" data-signout>Log out</button></div>
+        <p class="acct__alt">Lost your phone? <button type="button" class="link-btn" data-go="backup">Use a backup code</button></p>
+      </form>
+
+      <form class="view" data-view="backup" hidden novalidate>
+        <h2 tabindex="-1">Use a backup code</h2>
+        <p>Type one of the backup codes you saved when you turned on 2FA. This turns 2FA off, so you can set it up again on your new phone.</p>
+        <div class="q"><label class="q__l" for="b-code">Backup code<small>Like k7m2-q9xp-4tnw</small></label><input id="b-code" name="code" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" required /></div>
+        <p class="acct__err" role="alert" hidden></p>
+        <div class="step__nav"><button type="submit" class="btn btn--primary">Use this code</button><button type="button" class="btn btn--quiet" data-go="verify">Back</button></div>
+        <p class="acct__note">No backup codes either? Email us from the address on your account and we'll check it's you.</p>
       </form>
 
       <section class="view" data-view="account" hidden>
@@ -88,6 +109,17 @@
         <p>You're signed in as <strong data-email></strong>.</p>
         <div class="acct__org" data-org hidden><p><strong data-orgname></strong> <span class="tag" data-orgstate></span></p><p class="acct__note" data-orgsay></p><div class="step__nav"><a class="btn btn--primary" href="./centre.html" data-orggo>Open My roles</a></div></div>
         <p class="acct__note" data-plain>Student accounts aren't open yet. We'll let you know when they are.</p>
+        <p class="acct__ok" role="status" data-flash hidden></p>
+        <div class="acct__2fa" data-2fa hidden>
+          <div class="admin__head"><h3 class="admin__h3">Two-step log in (2FA)</h3><span class="tag" data-2fastate></span></div>
+          <p class="acct__note" data-2fasay></p>
+          <p class="acct__err" role="alert" hidden></p>
+          <div class="step__nav">
+            <button type="button" class="btn btn--primary btn--small" data-2faon>Turn on 2FA</button>
+            <button type="button" class="btn btn--quiet btn--small" data-2fanew>Make new backup codes</button>
+            <button type="button" class="btn btn--quiet btn--small" data-2faoff>Turn off 2FA</button>
+          </div>
+        </div>
         <div class="step__nav"><button type="button" class="btn btn--quiet" data-signout>Log out</button></div>
 
         <div class="admin" data-admin hidden>
@@ -109,6 +141,6 @@
     </div>
   </main>
   <script src="./vendor/supabase-2.120.1.js"></script>
-  <script type="module" src="./account.js?v=3"></script>
+  <script type="module" src="./account.js?v=4"></script>
 </body>
 </html>
