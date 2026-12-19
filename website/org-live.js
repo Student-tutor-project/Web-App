@@ -103,6 +103,9 @@ function signUp() {
 async function start() {
   const { data: { session } } = await sb.auth.getSession();
   if (!session) { if (OPEN) signUp(); return; }
+  // 2FA turned on but no code typed yet this session: the account page asks for it, then links back here.
+  const { data: lvl } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (lvl?.nextLevel === 'aal2' && lvl.currentLevel !== 'aal2') { location.href = './account.html'; return; }
   let h = await home();
   const ask = session.user.user_metadata?.org_apply;
   if (!h && ask?.name) { await sb.rpc('apply_organisation', { p_name: ask.name, p_contact: ask.contact || '', p_phone: ask.phone || '' }); h = await home(); }

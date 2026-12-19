@@ -1,4 +1,5 @@
-// Your account: a real log in (Supabase), 2FA for admins, and a "For admins" section.
+// Your account: a real log in (Supabase), 2FA (admins must, everyone else can opt in),
+// backup codes for a lost phone, and a "For admins" section.
 // The page only decides what to draw. The database decides what anyone may do:
 // every admin function checks is_admin(), which needs the account on the admins list
 // AND a session that passed 2FA (see supabase/migrations/20261217000000_admin_2fa.sql).
@@ -23,20 +24,25 @@ async function busy(form, fn) {
   try { await fn(); } finally { btns.forEach((b) => { b.disabled = false; }); }
 }
 
-let recovering = false, pendingPass = null;
+let recovering = false, pendingPass = null, isAdmin = false, flash = "";
+
+const totp = async () => ((await sb.auth.mfa.listFactors()).data?.totp || []).find((x) => x.status === "verified");
 
 // Work out which screen to show from the current session.
 async function route() {
   if (recovering) return show("newpass");
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return show("login");
+  // Anyone with 2FA on types their code before anything else (the database checks this too).
+  const { data: lvl } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (lvl?.nextLevel === "aal2" && lvl.currentLevel !== "aal2") {
+    const f = await totp();
+    if (f) { verifyFactor = f.id; return show("verify"); }
+  }
   const { data: st, error } = await sb.rpc("admin_account_status");
-  if (error || !st?.listed) return showAccount(session, false);
-  if (st.aal === "aal2") return showAccount(session, true);
-  const { data: f } = await sb.auth.mfa.listFactors();
-  const verified = (f?.totp || []).find((x) => x.status === "verified");
-  if (verified) { verifyFactor = verified.id; return show("verify"); }
-  return startEnrol();
+  isAdmin = !error && !!st?.listed;
+  if (isAdmin && lvl?.currentLevel !== "aal2") return startEnrol();   // admins must have 2FA
+  return showAccount(session, isAdmin);
 }
 
 async function showAccount(session, admin) {
@@ -44,8 +50,28 @@ async function showAccount(session, admin) {
   const org = await myOrg(session);
   $("[data-plain]").hidden = admin || !!org;
   $("[data-admin]").hidden = !admin;
+  const fl = $("[data-flash]");
   show("account");
+  fl.textContent = flash; fl.hidden = !flash; flash = "";
+  await draw2fa();
   if (admin) await loadOrgs();
+}
+
+// The 2FA box on the account page: off (turn on) or on (new backup codes, turn off).
+async function draw2fa() {
+  const box = $("[data-2fa]"), f = await totp();
+  $(".acct__err", box).hidden = true;
+  box.hidden = false;
+  $("[data-2fastate]").textContent = f ? "On" : "Off";
+  $("[data-2fastate]").classList.toggle("tag--ok", !!f);
+  $("[data-2faon]").hidden = !!f;
+  $("[data-2fanew]").hidden = !f;
+  $("[data-2faoff]").hidden = !f || isAdmin;
+  $("[data-2faoff]").textContent = "Turn off 2FA";
+  if (!f) { $("[data-2fasay]").textContent = "Add a 6-digit code from your phone each time you log in, so a stolen password isn't enough. Optional, and you can turn it off later."; return; }
+  const { data: left } = await sb.rpc("mfa_backup_left");
+  $("[data-2fasay]").textContent = `You type a code from your authenticator app each time you log in. Backup codes left: ${left ?? 0} of 8.`
+    + (isAdmin ? " Admins must keep 2FA on." : "");
 }
 
 // Organisations: finish an application made at sign-up (if any), then show where it stands.
@@ -140,7 +166,7 @@ $('[data-view="newpass"]').addEventListener("submit", (e) => {
 });
 
 // ---- 2FA: set up once, then a code every log in ----
-let enrolFactor = null, verifyFactor = null;
+let enrolFactor = null, verifyFactor = null, enrolling = false;
 
 async function startEnrol() {
   // Clear any half-finished set-up first, so there is only ever one pending QR code.
@@ -148,8 +174,14 @@ async function startEnrol() {
   for (const x of (f?.all || []).filter((x) => x.factor_type === "totp" && x.status !== "verified")) {
     await sb.auth.mfa.unenroll({ factorId: x.id });
   }
-  const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Rung admin" });
+  $("[data-enrolwhy]").textContent = isAdmin
+    ? "Admin accounts need a second check. Each time you log in, you'll also type a 6-digit code from your phone."
+    : "Each time you log in, you'll also type a 6-digit code from your phone, so a stolen password isn't enough.";
+  const cancel = $("[data-enrolcancel]");
+  cancel.textContent = isAdmin ? "Log out" : "Not now";
+  const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: `Rung ${Date.now().toString(36)}` });
   show("enrol");
+  enrolling = true;
   if (error) return fail($('[data-view="enrol"]'), `2FA set-up didn't start: ${error.message}`);
   enrolFactor = data.id;
   const img = new Image(200, 200);
@@ -171,10 +203,81 @@ async function checkCode(form, factorId) {
     if (e2) { show("newpass"); return fail($('[data-view="newpass"]'), e2.message); }
     recovering = false;
   }
+  if (enrolling) { enrolling = false; return showCodes(); }  // just turned on: hand out backup codes
   await route();
 }
 $('[data-view="enrol"]').addEventListener("submit", (e) => { e.preventDefault(); busy(e.target, () => checkCode(e.target, enrolFactor)); });
 $('[data-view="verify"]').addEventListener("submit", (e) => { e.preventDefault(); busy(e.target, () => checkCode(e.target, verifyFactor)); });
+$("[data-enrolcancel]").addEventListener("click", async () => {
+  enrolling = false;
+  if (enrolFactor) await sb.auth.mfa.unenroll({ factorId: enrolFactor }).catch(() => {});
+  enrolFactor = null;
+  if (isAdmin) { await sb.auth.signOut(); return show("login"); }
+  await route();
+});
+
+// Backup codes: made right after 2FA is turned on, or on request. Shown once.
+let codeText = "";
+async function showCodes() {
+  const v = $('[data-view="codes"]');
+  const { data, error } = await sb.rpc("mfa_new_backup_codes");
+  show("codes");
+  $("[data-saved]").checked = false;
+  if (error) { $("[data-codes]").replaceChildren(); return fail(v, `Backup codes didn't load: ${error.message}. Make new ones from your account page.`); }
+  $("[data-codes]").innerHTML = data.map((c) => `<li>${esc(c)}</li>`).join("");
+  codeText = `Rung backup codes for ${(await sb.auth.getUser()).data.user?.email || "your account"}\nEach works once. Made ${fDay.format(new Date())}.\n\n${data.join("\n")}\n`;
+}
+$("[data-copycodes]").addEventListener("click", async (e) => {
+  try { await navigator.clipboard.writeText(codeText); e.target.textContent = "Copied"; }
+  catch { getSelection().selectAllChildren($("[data-codes]")); e.target.textContent = "Select and copy them"; }
+});
+$("[data-savecodes]").addEventListener("click", () => {
+  const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([codeText], { type: "text/plain" })), download: "rung-backup-codes.txt" });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$("[data-codesdone]").addEventListener("click", async () => {
+  const v = $('[data-view="codes"]');
+  if ($("[data-codes]").children.length && !$("[data-saved]").checked) return fail(v, "Tick the box once you've saved them. Without them, a lost phone locks you out.");
+  codeText = ""; $("[data-codes]").replaceChildren();
+  flash = "2FA is on. You'll type a code from your phone each time you log in.";
+  await route();
+});
+
+// Lost phone: a backup code turns 2FA off, then they can set it up again.
+$('[data-view="backup"]').addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = e.target;
+  busy(f, async () => {
+    const code = f.code.value.trim();
+    if (code.replace(/[^a-z0-9]/gi, "").length !== 12) return fail(f, "Backup codes have 12 letters and numbers, like k7m2-q9xp-4tnw.");
+    const { data: ok, error } = await sb.rpc("mfa_use_backup_code", { p_code: code });
+    if (error) return fail(f, error.message.replace(/^.*exception:\s*/i, ""));
+    if (!ok) return fail(f, "That code didn't work. Check it, or try another one.");
+    f.reset();
+    await sb.auth.refreshSession();
+    flash = "That worked. 2FA is now off, and your other backup codes no longer work. Turn it on again with your new phone.";
+    await route();
+  });
+});
+
+// Account page buttons for 2FA.
+$("[data-2fa]").addEventListener("click", async (e) => {
+  const box = $("[data-2fa]"), b = e.target.closest("button");
+  if (!b) return;
+  if (b.matches("[data-2faon]")) return startEnrol();
+  if (b.matches("[data-2fanew]")) return showCodes();
+  if (b.matches("[data-2faoff]")) {
+    if (b.textContent !== "Yes, turn it off") { b.textContent = "Yes, turn it off"; $("[data-2fasay]").textContent = "Turn off 2FA? Your password alone will log you in again, and your backup codes stop working."; return; }
+    b.disabled = true;
+    const f = await totp();
+    const { error } = f ? await sb.auth.mfa.unenroll({ factorId: f.id }) : { error: null };
+    b.disabled = false;
+    if (error) { const er = $(".acct__err", box); er.textContent = `That didn't work: ${error.message}`; er.hidden = false; return; }
+    await sb.auth.refreshSession();
+    flash = "2FA is off.";
+    await route();
+  }
+});
 
 // ---- Small buttons ----
 document.addEventListener("click", async (e) => {
