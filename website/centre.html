@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=42" />
+  <link rel="stylesheet" href="./demo.css?v=43" />
 </head>
 <body>
   <header class="bar">
@@ -69,6 +69,7 @@
       <div class="mytabs" role="tablist" aria-label="My roles">
         <button type="button" role="tab" id="tab-posted" aria-controls="pane-posted" aria-selected="true" data-tab="posted">Posted roles <span class="mytabs__n" data-count>0</span></button>
         <button type="button" role="tab" id="tab-new" aria-controls="pane-new" aria-selected="false" tabindex="-1" data-tab="new">Post a role</button>
+        <button type="button" role="tab" id="tab-hours" aria-controls="pane-hours" aria-selected="false" tabindex="-1" data-tab="hours">Hours</button>
       </div>
       <section class="mypane" id="pane-posted" role="tabpanel" aria-labelledby="tab-posted">
         <p class="post__done" data-done hidden>Posted. Volunteers can see it on the <a href="./roles.html">Volunteer page</a>.</p>
@@ -99,6 +100,7 @@
           </section>
         </form>
       </section>
+      <section class="mypane hrs" id="pane-hours" role="tabpanel" aria-labelledby="tab-hours" hidden></section>
       <p class="demo-note" data-demo>This is a demo. Roles stay in this browser tab, and nothing is sent or saved.</p>
     </div>
   </main>
@@ -107,6 +109,7 @@
   <script type="module" src="./join.js?v=30"></script>
   <script type="module" src="./post.js?v=8"></script>
   <script type="module" src="./orgcal.js?v=8"></script>
+  <script type="module" src="./hours.js?v=1"></script>
   <script type="module" src="./upload.js?v=1"></script>
 </body>
 </html>
