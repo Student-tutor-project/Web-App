@@ -1,4 +1,7 @@
 // Volunteer page: pick short- or long-term roles, apply alone or as a group. Demo only: nothing is sent or saved.
+// A role closes when every place is taken (no waitlist) and reopens if someone leaves.
+// "Your sessions" lists the student's upcoming sessions with a "Can't make it" button for each.
+import { ME, cantMake, setCantMake, undoCantMake } from './absence.js';
 let me = null;
 try { me = JSON.parse(sessionStorage.getItem('profile') || 'null'); } catch { /* no profile */ }
 const who = document.querySelector('[data-who]');
@@ -16,7 +19,8 @@ posted.forEach((r) => {
     const [a, z] = [r.dates[0], r.dates.at(-1)];
     const short = r.weeks ? r.weeks <= 2 : (day(z) - day(a)) / 864e5 <= 14;
     const c = el('article', 'vcard is-new');
-    Object.assign(c.dataset, { role: r.title, at: r.at, dates: r.dates.join(',') });
+    // Demo: the student is first on every roster, so they show as accepted on a role posted in this tab.
+    Object.assign(c.dataset, { role: r.title, at: r.at, dates: r.dates.join(','), time: r.time || '', mine: '', left: r.need });
     const top = el('p', 'vcard__top'); top.append(el('span', '', r.where ? `${r.at}, ${r.where}` : r.at), el('span', 'vcard__left', `${r.need} places left`));
     const head = el('div', 'vcard__title'), tile = el('p', 'tile');
     tile.setAttribute('aria-hidden', 'true');
@@ -85,14 +89,90 @@ f.addEventListener('submit', (e) => {
   if (bad) return bad.querySelector('input').focus();
   const way = f.elements.group.value;
   const go = card.querySelector('.vcard__go');
+  if (+card.dataset.left === 0) { dlg.close(); return label(card); } // filled while the form was open
+  card.dataset.left = +card.dataset.left - 1; // applying holds a place; a decline or leaving gives it back
   const tag = Object.assign(document.createElement('span'), { className: 'tag', textContent: 'Waiting for the centre' });
   const note = document.createElement('span');
   if (way === 'Start a group') {
     const code = Array.from({ length: 6 }, (_, i) => (i < 3 ? 'ABCDEFGHJKLMNPQRSTUVWXYZ' : '23456789')[Math.floor(Math.random() * (i < 3 ? 24 : 8))]).join('');
     note.append('Group code ', Object.assign(document.createElement('strong'), { textContent: code }), '. Share it with your class or CCA.');
   } else note.textContent = way === 'On my own' ? 'The centre replies to you here.' : "You're in the group. The centre answers all of you at once.";
-  go.replaceChildren(tag, note);
-  card.classList.add('is-applied');
+  const leave = Object.assign(el('button', 'link-btn', 'Leave this role'), { type: 'button' });
+  leave.addEventListener('click', () => {
+    card.dataset.left = +card.dataset.left + 1;
+    card.classList.remove('is-applied'); go.replaceChildren(...card.orig); label(card);
+    go.querySelector('[data-apply]')?.focus();
+  });
+  go.replaceChildren(tag, note, leave);
+  card.classList.add('is-applied'); label(card);
   dlg.close();
   tag.setAttribute('tabindex', '-1'); tag.focus();
 });
+
+/* Places left: "N places left", or "Full" with Apply closed until someone leaves. */
+function label(c) {
+  const n = +c.dataset.left, top = c.querySelector('.vcard__left'), go = c.querySelector('.vcard__go');
+  top.textContent = n ? `${n} place${n === 1 ? '' : 's'} left` : 'Full';
+  top.classList.toggle('is-full', !n);
+  if (c.classList.contains('is-applied') || c.hasAttribute('data-mine')) return;
+  c.classList.toggle('is-full', !n);
+  if (!n) go.replaceChildren(el('span', 'tag tag--full', 'Closed'), el('span', '', 'All places are taken. It reopens if someone drops out.'));
+  else if (go.querySelector('.tag--full')) go.replaceChildren(...c.orig);
+}
+document.querySelectorAll('.vcard').forEach((c) => {
+  const go = c.querySelector('.vcard__go');
+  c.orig = [...go.childNodes];
+  if (c.dataset.left == null) c.dataset.left = parseInt(c.querySelector('.vcard__left').textContent, 10) || 0;
+  if (c.hasAttribute('data-mine')) {
+    go.replaceChildren(el('span', 'tag', "You're in"), el('span', '', c.classList.contains('is-new') ? 'Just posted by you (demo). See Your sessions below.' : 'Accepted. See Your sessions below.'));
+    c.classList.add('is-applied');
+  }
+  label(c);
+});
+
+/* Your sessions: next upcoming dates of roles the student is accepted on. */
+const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+const sess = document.querySelector('[data-sessions]'), slist = document.querySelector('[data-sesslist]');
+const cdlg = document.querySelector('dialog[data-cant]'), cform = cdlg.querySelector('form');
+let pick = null;
+function sessions() {
+  const all = [...document.querySelectorAll('.vcard[data-mine]')].flatMap((c) => c.dataset.dates.split(',').filter((k) => k && k >= today)
+    .map((k) => ({ k, title: c.dataset.role, org: c.dataset.at.split(',')[0], time: c.dataset.time }))).sort((a, b) => a.k.localeCompare(b.k)).slice(0, 6);
+  sess.hidden = !me || !all.length;
+  slist.replaceChildren(...all.map((x) => {
+    const li = el('li', 'vsess__row'), tile = el('p', 'tile');
+    tile.setAttribute('aria-hidden', 'true');
+    tile.append(el('small', '', fmt(x.k, { weekday: 'short' })), fmt(x.k, { day: 'numeric', month: 'short' }));
+    const info = el('div', 'vsess__info');
+    info.append(el('strong', '', x.title), el('span', '', `${fmt(x.k, { weekday: 'long', day: 'numeric', month: 'short' })}${x.time ? `, ${x.time}` : ''}`), el('span', '', x.org));
+    const act = el('div', 'vsess__act'), said = cantMake(x.title, x.k)[ME];
+    if (said) {
+      const undo = Object.assign(el('button', 'link-btn', 'Undo'), { type: 'button' });
+      undo.setAttribute('aria-label', `Undo can't make it for ${x.title} on ${fmt(x.k, { day: 'numeric', month: 'short' })}`);
+      undo.addEventListener('click', () => { undoCantMake(x.title, x.k, ME); sessions(); [...slist.querySelectorAll('[data-k]')].find((n) => n.dataset.k === `${x.title}|${x.k}`)?.focus(); });
+      act.append(el('span', 'tag tag--out', "Can't make it"), el('span', 'vsess__said', `${x.org} has been told${said.why ? `: "${said.why}"` : '.'}`), undo);
+      li.classList.add('is-out');
+    } else {
+      const b = Object.assign(el('button', 'btn btn--quiet btn--small', "Can't make it"), { type: 'button' });
+      b.dataset.k = `${x.title}|${x.k}`;
+      b.setAttribute('aria-label', `Can't make it to ${x.title} on ${fmt(x.k, { weekday: 'long', day: 'numeric', month: 'short' })}`);
+      b.addEventListener('click', () => {
+        pick = x; cform.reset();
+        cdlg.querySelector('[data-cwhen]').textContent = `${x.title}, ${fmt(x.k, { weekday: 'long', day: 'numeric', month: 'short' })}`;
+        cdlg.querySelector('[data-corg]').textContent = x.org;
+        cdlg.showModal();
+      });
+      act.append(b);
+    }
+    li.append(tile, info, act);
+    return li;
+  }));
+}
+cdlg.querySelector('[data-ccancel]').addEventListener('click', () => cdlg.close());
+cform.addEventListener('submit', (e) => {
+  e.preventDefault();
+  setCantMake(pick.title, pick.k, ME, cform.elements.why.value);
+  cdlg.close(); sessions();
+  slist.querySelector('.is-out .link-btn')?.focus();
+});
+sessions();
