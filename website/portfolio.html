@@ -10,9 +10,10 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3ClinearGradient id='rung-tile' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop stop-color='%233F43A3'/%3E%3Cstop offset='1' stop-color='%23282A68'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' rx='48' fill='url(%23rung-tile)'/%3E%3Cpath d='M168.5 41H81a18 18 0 0 0 0 36H168.5a2.5 2.5 0 0 0 2.5-2.5v-3a2.5 2.5 0 0 0-2.5-2.5H81a10 10 0 0 1 0-20H168.5a2.5 2.5 0 0 0 2.5-2.5v-3a2.5 2.5 0 0 0-2.5-2.5z' fill='%23FFB020'/%3E%3Cpath d='M82 52H165v14H82a7 7 0 0 1 0-14z' fill='%23FFE3AE'/%3E%3Cpath d='M151.5 82H64a18 18 0 0 0 0 36H151.5a2.5 2.5 0 0 0 2.5-2.5v-3a2.5 2.5 0 0 0-2.5-2.5H64a10 10 0 0 1 0-20H151.5a2.5 2.5 0 0 0 2.5-2.5v-3a2.5 2.5 0 0 0-2.5-2.5z' fill='%23FFFFFF'/%3E%3Cpath d='M65 93H148v14H65a7 7 0 0 1 0-14z' fill='%23CDE9E4'/%3E%3Cpath d='M134.5 123H47a18 18 0 0 0 0 36H134.5a2.5 2.5 0 0 0 2.5-2.5v-3a2.5 2.5 0 0 0-2.5-2.5H47a10 10 0 0 1 0-20H134.5a2.5 2.5 0 0 0 2.5-2.5v-3a2.5 2.5 0 0 0-2.5-2.5z' fill='%234FC7B8'/%3E%3Cpath d='M48 134H131v14H48a7 7 0 0 1 0-14z' fill='%23A5E3DB'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
   <link rel="stylesheet" href="./demo.css?v=61" />
+  <link rel="stylesheet" href="./record.css?v=1" />
 </head>
 <body>
   <header class="bar">
@@ -60,6 +61,7 @@
       <p>Your hours, roles and portfolio have been removed.</p>
       <button type="button" class="link-btn" data-undo>Undo (demo only)</button>
     </section>
+    <article class="rec" data-record aria-hidden="true"></article>
     <p class="demo-note" data-demo>This is a demo. It shows Aisha T., the first sample volunteer on an organisation's attendance sheet. Nothing is saved outside this browser tab.</p>
   </main>
 
@@ -79,6 +81,8 @@
       <fieldset class="edme__cols" data-cols><legend>Colour behind your initial</legend></fieldset>
       <div class="edme__f"><label for="me-name">Name</label><input id="me-name" maxlength="40" autocomplete="nickname" aria-describedby="me-nerr" /><p class="q__err" id="me-nerr" role="alert" hidden>Add a name.</p></div>
       <div class="edme__f"><label for="me-about">About you (optional)</label><textarea id="me-about" rows="2" maxlength="140" aria-describedby="me-ah"></textarea><p class="pf__fine" id="me-ah">Anyone with your shared link sees this. Leave out your school, phone number and address.</p></div>
+      <div class="edme__f"><label for="me-school">School (optional)</label><input id="me-school" maxlength="80" autocomplete="organization" aria-describedby="me-sh" /><p class="pf__fine" id="me-sh">Only shown on your printed record, not on your shared link.</p></div>
+      <div class="edme__f"><label for="me-level">Level (optional)</label><input id="me-level" maxlength="40" placeholder="For example, Secondary 3" aria-describedby="me-lh" /><p class="pf__fine" id="me-lh">Only shown on your printed record.</p></div>
       <div class="edme__f"><label for="me-goal">VIA hours goal (optional)</label><input id="me-goal" type="number" min="1" max="500" step="1" inputmode="numeric" aria-describedby="me-gh me-gerr" /><p class="pf__fine" id="me-gh">Only you see your goal.</p><p class="q__err" id="me-gerr" role="alert" hidden>Use a whole number from 1 to 500.</p></div>
       <div class="edme__go"><button type="submit" class="btn btn--primary btn--small">Save profile</button><button type="button" class="btn btn--quiet btn--small" data-ecancel>Cancel</button></div>
     </form>
@@ -95,6 +99,6 @@
       <div class="step__nav"><button type="button" class="btn pf__final" data-final disabled>Delete my account</button><button type="button" class="btn btn--quiet" data-dcancel>Keep my account</button></div>
     </form>
   </dialog>
-  <script type="module" src="./portfolio.js?v=7"></script>
+  <script type="module" src="./portfolio.js?v=8"></script>
 </body>
 </html>

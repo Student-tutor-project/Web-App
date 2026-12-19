@@ -2,6 +2,7 @@
 // Absences never show. Demo: data comes from this tab's attendance sheets.
 import { testimonials } from './attendance.js';
 import { ME, read, day, hrs, myHours } from './via.js';
+import { renderRecord } from './record.js?v=2';
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const fmt = (s, o = { day: 'numeric', month: 'short', year: 'numeric' }) => day(s).toLocaleDateString('en-SG', o);
@@ -12,7 +13,9 @@ const shared = !!params.get('share') && params.get('share') === code; // someone
 const pic = { get: () => sessionStorage.getItem('pfpic') || '', show: () => sessionStorage.getItem('pfpicshow') === '1' };
 // What the student chose to show: name, a line about them, avatar colour, goal. Hours stay tied to the attendance name (ME).
 const COLS = [['Teal', '#0b7f74'], ['Navy', '#1f3a5f'], ['Green', '#4d7c0f'], ['Coral', '#b8492f'], ['Grey', '#475569']];
-const prof = () => ({ name: ME, about: '', col: 0, goal: 0, ...read('pfme', '{}') });
+const prof = () => ({ name: ME, about: '', col: 0, goal: 0, school: '', level: read('profile', '{}').level || '', ...read('pfme', '{}') });
+// The printed record (record.js): rebuilt whenever the data behind it changes. Photo only if the student ticked it.
+const record = () => renderRecord($('[data-record]'), { mine, prof: prof(), photo: pic.show() ? pic.get() : '', shared });
 const face = (box, src, name, col) => {
   const img = box.querySelector('img'), init = box.querySelector('span');
   img.hidden = !src; if (src) img.src = src; else img.removeAttribute('src');
@@ -61,7 +64,7 @@ function render() {
       const l = el('label', 'pf__edit'), t = Object.assign(document.createElement('textarea'), { rows: 3, maxLength: 600, value: refl[r.title] || '', placeholder: 'What did you learn? (optional)' });
       l.append('Your reflection', t); li.append(l);
       const pr = el('p', 'pf__print', refl[r.title] || ''); li.append(pr);
-      t.addEventListener('input', () => { pr.textContent = t.value.trim(); const n = read('reflections', '{}'); if (t.value.trim()) n[r.title] = t.value.trim(); else delete n[r.title]; try { sessionStorage.setItem('reflections', JSON.stringify(n)); } catch { /* demo only */ } });
+      t.addEventListener('input', () => { pr.textContent = t.value.trim(); const n = read('reflections', '{}'); if (t.value.trim()) n[r.title] = t.value.trim(); else delete n[r.title]; try { sessionStorage.setItem('reflections', JSON.stringify(n)); } catch { /* demo only */ } record(); });
     }
     list.append(li);
   });
@@ -74,6 +77,7 @@ function render() {
     });
   } else $('[data-empty]').hidden = false;
   if (roles.size) stats();
+  record();
   if (shared) { $('[data-demo]').hidden = true; $('[data-sub]').textContent = 'Hours approved by organisations, and who they served.'; }
   else if (roles.size) {
     $('[data-tools]').hidden = false;
@@ -131,7 +135,7 @@ if (!closed) {
 
 // Edit profile: nothing changes until Save.
 function editFlow() {
-  const dlg = $('[data-edlg]'), form = $('[data-edform]'), name = $('#me-name'), about = $('#me-about'), aim = $('#me-goal'), cols = $('[data-cols]');
+  const dlg = $('[data-edlg]'), form = $('[data-edform]'), name = $('#me-name'), about = $('#me-about'), school = $('#me-school'), level = $('#me-level'), aim = $('#me-goal'), cols = $('[data-cols]');
   let src = '', col = 0, round = 0; // round: ignore a picture that finishes loading after the editor is reopened
   const bad = (id, input, on) => { $(id).hidden = !on; input.setAttribute('aria-invalid', on); };
   const err = (m) => { const e = $('[data-picerr]'); e.textContent = m; e.hidden = !m; };
@@ -147,7 +151,7 @@ function editFlow() {
   });
   openEdit = (focus) => {
     const p = prof(); round += 1;
-    src = pic.get(); col = p.col; name.value = p.name; about.value = p.about; aim.value = p.goal || ''; $('[data-show]').checked = pic.show();
+    src = pic.get(); col = p.col; name.value = p.name; about.value = p.about; school.value = p.school; level.value = p.level; aim.value = p.goal || ''; $('[data-show]').checked = pic.show();
     cols.querySelectorAll('input').forEach((r, i) => { r.checked = i === col; });
     err(''); bad('#me-nerr', name, false); bad('#me-gerr', aim, false); draw(); dlg.showModal();
     if (focus) $(focus).focus();
@@ -182,9 +186,9 @@ function editFlow() {
     try {
       if (src) { sessionStorage.setItem('pfpic', src); sessionStorage.setItem('pfpicshow', $('[data-show]').checked ? '1' : '0'); }
       else { sessionStorage.removeItem('pfpic'); sessionStorage.removeItem('pfpicshow'); }
-      sessionStorage.setItem('pfme', JSON.stringify({ name: n, about: about.value.trim(), col, goal: g }));
+      sessionStorage.setItem('pfme', JSON.stringify({ name: n, about: about.value.trim(), school: school.value.trim().replace(/\s+/g, ' '), level: level.value.trim().replace(/\s+/g, ' '), col, goal: g }));
     } catch { return err('That picture could not be saved.'); }
-    paintMe(false); if (mine.roles.length) goal();
+    paintMe(false); if (mine.roles.length) { goal(); record(); }
     dlg.close(); $('[data-editme]').focus();
   });
 }
