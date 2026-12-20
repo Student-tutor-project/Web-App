@@ -1241,3 +1241,31 @@ dialog.pf__edme{border:0!important;border-radius:var(--card);padding:24px;box-sh
 .q .tick input~span,.q .tick input:checked~span{color:#33445a;background:none}
 @media (min-width:1200px){.begin__head .btn{display:none}}
 main.vol.par .par__say{padding-top:calc(64px + clamp(40px,8vh,88px))}
+
+/* Home illustrations + rhythm (flat SVG, logo palette; no new motion) */
+.art{display:block;height:auto}
+.sec.begin{border-top:0}
+.climb li{position:relative}
+.climb__art{position:absolute;top:18px;right:18px;width:clamp(52px,4.6vw,68px);height:auto}
+.sec.ways{background:#fff;border-top:1px solid var(--line)}
+.ways__head{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr;column-gap:40px;align-items:start}
+.ways__head h2,.ways__head p{grid-column:1}
+.art--board{grid-column:2;grid-row:1/span 2;width:clamp(240px,24vw,340px);margin-right:var(--gutter,24px);align-self:end}
+.ask__side{display:grid;align-content:start;gap:32px}
+.art--desk{width:100%;max-width:380px}
+.last.band{grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:48px}
+.last.band h2,.last.band .last__go{grid-column:1}
+.art--books{grid-column:2;grid-row:1/span 2;width:clamp(260px,26vw,380px)}
+@media (max-width:899px){
+  .ways__head{grid-template-columns:minmax(0,1fr)}
+  .art--board{grid-column:1;grid-row:auto;width:min(260px,70vw);margin:28px 24px 0}
+  .art--desk{max-width:260px}
+  .ask__side{gap:20px}
+  .last.band{grid-template-columns:minmax(0,1fr)}
+  .art--books{grid-column:1;grid-row:auto;width:min(240px,64vw);margin-top:8px}
+}
+@media (max-width:759px){
+  .climb li,.climb li:nth-child(n){padding-right:72px}
+  .climb__art{top:50%;right:16px;width:44px;transform:translateY(-50%)}
+}
+.ways .duo article{box-shadow:0 0 0 1px var(--line)}
