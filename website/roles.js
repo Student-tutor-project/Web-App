@@ -3,6 +3,7 @@
 // "Your sessions" lists the student's upcoming sessions with a "Can't make it" button for each.
 import { ME, cantMake, setCantMake, undoCantMake } from './absence.js';
 import { consent, mayApply, askAgain, parentLink, onDay } from './consent.js';
+import { isOnline, webLink, badge, joinLink } from './online.js';
 let me = null;
 try { me = JSON.parse(sessionStorage.getItem('profile') || 'null'); } catch { /* no profile */ }
 const who = document.querySelector('[data-who]');
@@ -21,8 +22,8 @@ posted.forEach((r) => {
     const short = r.weeks ? r.weeks <= 2 : (day(z) - day(a)) / 864e5 <= 14;
     const c = el('article', 'vcard is-new');
     // Demo: the student is first on every roster, so they show as accepted on a role posted in this tab.
-    Object.assign(c.dataset, { role: r.title, at: r.at, dates: r.dates.join(','), time: r.time || '', mine: '', left: r.need });
-    const top = el('p', 'vcard__top'); top.append(el('span', '', r.where ? `${r.at}, ${r.where}` : r.at), el('span', 'vcard__left', `${r.need} places left`));
+    Object.assign(c.dataset, { role: r.title, at: r.at, dates: r.dates.join(','), time: r.time || '', mine: '', left: r.need, where: r.where || '', link: webLink(r.link) });
+    const top = el('p', 'vcard__top'); top.append(el('span', '', r.where && !isOnline(r.where) ? `${r.at}, ${r.where}` : r.at), el('span', 'vcard__left', `${r.need} places left`));
     const head = el('div', 'vcard__title'), tile = el('p', 'tile');
     tile.setAttribute('aria-hidden', 'true');
     tile.append(el('small', '', r.dates.length > 1 ? `${r.dates.length} dates` : fmt(a, { weekday: 'short' })), fmt(a, { day: 'numeric', month: 'short' }));
@@ -37,6 +38,22 @@ posted.forEach((r) => {
     document.querySelector(short ? '#st-h' : '#lt-h').parentElement.querySelector('.vcol__sub').after(c);
   }
 });
+
+/* Online roles: a badge on the card, and a filter above the columns */
+document.querySelectorAll('.vcard').forEach((c) => { if (isOnline(c.dataset.where)) c.querySelector('.vcard__left').before(badge()); });
+const filter = document.querySelector('[data-filter]');
+function sift() {
+  const want = filter.querySelector(':checked').value;
+  document.querySelectorAll('.vcol').forEach((col) => {
+    const all = [...col.querySelectorAll('.vcard')];
+    all.forEach((c) => { c.hidden = want !== 'all' && (want === 'online') !== isOnline(c.dataset.where); });
+    const none = col.querySelector('.vcol__none');
+    none.hidden = all.some((c) => !c.hidden);
+    none.textContent = `No ${want === 'online' ? 'online' : 'in-person'} roles here right now.`;
+  });
+}
+filter.addEventListener('change', sift);
+sift(); // a reload can bring back the last choice
 
 document.querySelectorAll('.vcard[data-dates]').forEach((c) => {
   const all = c.dataset.dates.split(',').filter(Boolean);
@@ -154,14 +171,15 @@ const cdlg = document.querySelector('dialog[data-cant]'), cform = cdlg.querySele
 let pick = null;
 function sessions() {
   const all = [...document.querySelectorAll('.vcard[data-mine]')].flatMap((c) => c.dataset.dates.split(',').filter((k) => k && k >= today)
-    .map((k) => ({ k, title: c.dataset.role, org: c.dataset.at.split(',')[0], time: c.dataset.time }))).sort((a, b) => a.k.localeCompare(b.k)).slice(0, 6);
+    .map((k) => ({ k, title: c.dataset.role, org: c.dataset.at.split(',')[0], time: c.dataset.time, where: c.dataset.where, link: c.dataset.link }))).sort((a, b) => a.k.localeCompare(b.k)).slice(0, 6);
   sess.hidden = !me || !all.length;
   slist.replaceChildren(...all.map((x) => {
     const li = el('li', 'vsess__row'), tile = el('p', 'tile');
     tile.setAttribute('aria-hidden', 'true');
     tile.append(el('small', '', fmt(x.k, { weekday: 'short' })), fmt(x.k, { day: 'numeric', month: 'short' }));
     const info = el('div', 'vsess__info');
-    info.append(el('strong', '', x.title), el('span', '', `${fmt(x.k, { weekday: 'long', day: 'numeric', month: 'short' })}${x.time ? `, ${x.time}` : ''}`), el('span', '', x.org));
+    info.append(el('strong', '', x.title), el('span', '', `${fmt(x.k, { weekday: 'long', day: 'numeric', month: 'short' })}${x.time ? `, ${x.time}` : ''}`), el('span', '', isOnline(x.where) ? `${x.org}. ${x.where}` : x.org));
+    if (webLink(x.link)) info.lastChild.append(' ', joinLink(x.link, x.title));
     const act = el('div', 'vsess__act'), said = cantMake(x.title, x.k)[ME];
     if (said) {
       const undo = Object.assign(el('button', 'link-btn', 'Undo'), { type: 'button' });
