@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Volunteer tutoring in Singapore | VIA hours | Rung</title>
-  <meta name="description" content="Rung is where Singapore students find tuition volunteering. Homework clubs and reading buddies at community centres near you, free to join." />
+  <meta name="description" content="Rung is where Singapore students find tuition volunteering. Homework clubs and reading buddies with organisations near you, free to join." />
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#0C141D" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cdefs%3E%3ClinearGradient id='rung-tile' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop stop-color='%233F43A3'/%3E%3Cstop offset='1' stop-color='%23282A68'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='200' rx='48' fill='url(%23rung-tile)'/%3E%3Cpath d='M168.5 41H81a18 18 0 0 0 0 36H168.5a2.5 2.5 0 0 0 2.5-2.5v-3a2.5 2.5 0 0 0-2.5-2.5H81a10 10 0 0 1 0-20H168.5a2.5 2.5 0 0 0 2.5-2.5v-3a2.5 2.5 0 0 0-2.5-2.5z' fill='%23FFB020'/%3E%3Cpath d='M82 52H165v14H82a7 7 0 0 1 0-14z' fill='%23FFE3AE'/%3E%3Cpath d='M151.5 82H64a18 18 0 0 0 0 36H151.5a2.5 2.5 0 0 0 2.5-2.5v-3a2.5 2.5 0 0 0-2.5-2.5H64a10 10 0 0 1 0-20H151.5a2.5 2.5 0 0 0 2.5-2.5v-3a2.5 2.5 0 0 0-2.5-2.5z' fill='%23FFFFFF'/%3E%3Cpath d='M65 93H148v14H65a7 7 0 0 1 0-14z' fill='%23CDE9E4'/%3E%3Cpath d='M134.5 123H47a18 18 0 0 0 0 36H134.5a2.5 2.5 0 0 0 2.5-2.5v-3a2.5 2.5 0 0 0-2.5-2.5H47a10 10 0 0 1 0-20H134.5a2.5 2.5 0 0 0 2.5-2.5v-3a2.5 2.5 0 0 0-2.5-2.5z' fill='%234FC7B8'/%3E%3Cpath d='M48 134H131v14H48a7 7 0 0 1 0-14z' fill='%23A5E3DB'/%3E%3C/svg%3E" />
@@ -36,7 +36,7 @@
       <a href="./guidelines-students.html">Guidelines</a>
       <a href="#tutors">Volunteer</a>
       <a href="./chat.html">Messages</a>
-      <a href="#ways">For centres</a>
+      <a href="#ways">For organisations</a>
       <button type="button" class="bar__login" data-account="login">Log in</button>
       <a class="btn btn--primary btn--small" href="./volunteer.html" data-seat="teach">Sign up to volunteer</a>
     </nav>
@@ -58,7 +58,7 @@
       <div class="field" data-only="signup">
         <span class="field__label" id="role-l">I am a</span>
         <div class="chips" role="radiogroup" aria-labelledby="role-l" data-name="role">
-          <button type="button" class="chip" role="radio" aria-checked="true" data-value="parent">Centre</button>
+          <button type="button" class="chip" role="radio" aria-checked="true" data-value="parent">Organisation</button>
           <button type="button" class="chip" role="radio" aria-checked="false" data-value="tutor">Student volunteer</button>
         </div>
       </div>
@@ -91,7 +91,7 @@
     <p class="demo-note">Accounts are switched off in this demo. Please don't type a real password.</p>
   </dialog>
 
-  <nav class="rail" aria-label="Story"><a href="#top" aria-label="Help a child with their homework. Earn your VIA hours."></a><a href="#story-2" aria-label="Pick a role that fits your week."></a><a href="#story-3" aria-label="Bring your CCA or class."></a><a href="#story-4" aria-label="The centre signs off your hours."></a><a href="#story-5" aria-label="Help a child who needs it."></a></nav>
+  <nav class="rail" aria-label="Story"><a href="#top" aria-label="Help a child with their homework. Earn your VIA hours."></a><a href="#story-2" aria-label="Pick a role that fits your week."></a><a href="#story-3" aria-label="Bring your CCA or class."></a><a href="#story-4" aria-label="The organisation signs off your hours."></a><a href="#story-5" aria-label="Help a child who needs it."></a></nav>
   <div class="leave" aria-hidden="true"></div>
 
   <main id="page">
@@ -114,11 +114,11 @@
             <p class="via__sum"><strong data-vtotal></strong><span data-vmore></span></p>
             <div class="stack stack--mini" data-vstack aria-hidden="true"></div>
           </div>
-          <p class="via__note" data-vnote hidden>Sample hours until a centre approves yours.</p>
+          <p class="via__note" data-vnote hidden>Sample hours until an organisation approves yours.</p>
         </section>
         <div class="seats" role="group" aria-label="Take a seat">
           <button type="button" class="sign" data-choice="tutor"><span class="sign__card"><span class="sign__title">Volunteer's chair</span><span class="sign__sub">Sign up as a student</span></span></button>
-          <button type="button" class="sign" data-choice="student"><span class="sign__card"><span class="sign__title">Centre's chair</span><span class="sign__sub">For community centres</span></span></button>
+          <button type="button" class="sign" data-choice="student"><span class="sign__card"><span class="sign__title">Organisation's chair</span><span class="sign__sub">For organisations</span></span></button>
           <button type="button" class="sign" data-choice="laptop" data-account="login"><span class="sign__card"><span class="sign__title">Laptop</span><span class="sign__sub">Log in</span></span></button>
         </div>
       </div>
@@ -133,13 +133,13 @@
         <p class="fact"><strong>1</strong><span>code for your whole group</span></p>
       </div>
       <div class="beat beat--right" id="story-4">
-        <h2>The centre signs off your hours.</h2>
+        <h2>The organisation signs off your hours.</h2>
         <p>They mark attendance. You get the hours.</p>
         <p class="fact"><strong>1</strong><span>tap to confirm each session</span></p>
       </div>
       <div class="beat beat--right" id="story-5">
         <h2>Help a child who needs it.</h2>
-        <p>Centres pick the children. You bring the time.</p>
+        <p>Organisations pick the children. You bring the time.</p>
         <p class="fact"><strong>S$0</strong><span>for you and the children</span></p>
       </div>
     </section>
@@ -155,17 +155,17 @@
       <ol class="climb">
         <li><svg class="climb__art" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="18" y="4" width="28" height="56" rx="7" fill="#14213d"/><rect x="22" y="11" width="20" height="40" rx="3" fill="#fff"/><circle cx="32" cy="30" r="8" fill="#0b7f74"/><path d="M28.5 30l2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>Sign up</strong><span>Two minutes. 13 and up.</span></li>
         <li><svg class="climb__art" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect x="8" y="12" width="44" height="44" rx="7" fill="#fff"/><rect x="15" y="22" width="24" height="6" rx="3" fill="#14213d"/><rect x="15" y="33" width="30" height="4" rx="2" fill="#CDE9E4"/><rect x="15" y="42" width="16" height="8" rx="4" fill="#0b7f74"/><circle cx="30" cy="12" r="5" fill="#FFB020"/></svg><strong>Pick a role</strong><span>Alone or with your CCA.</span></li>
-        <li><svg class="climb__art" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M6 18q13-7 26 0v34q-13-7-26 0z" fill="#fff"/><path d="M32 18q13-7 26 0v34q-13-7-26 0z" fill="#A5E3DB"/><circle cx="50" cy="48" r="10" fill="#FFB020"/><path d="M50 42v6l4 3" fill="none" stroke="#14213d" stroke-width="2.2" stroke-linecap="round"/></svg><strong>Teach</strong><span>The centre records your hours.</span></li>
+        <li><svg class="climb__art" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path d="M6 18q13-7 26 0v34q-13-7-26 0z" fill="#fff"/><path d="M32 18q13-7 26 0v34q-13-7-26 0z" fill="#A5E3DB"/><circle cx="50" cy="48" r="10" fill="#FFB020"/><path d="M50 42v6l4 3" fill="none" stroke="#14213d" stroke-width="2.2" stroke-linecap="round"/></svg><strong>Teach</strong><span>The organisation records your hours.</span></li>
       </ol>
     </section>
 
     <section class="sec count" id="guidelines" aria-labelledby="trust-h">
       <div class="count__say">
-        <h2 id="trust-h">You teach. The centre counts the hours.</h2>
+        <h2 id="trust-h">You teach. The organisation counts the hours.</h2>
         <ul>
-          <li>Something wrong? Tell the centre within <strong>14 days</strong>.</li>
+          <li>Something wrong? Tell the organisation within <strong>14 days</strong>.</li>
           <li>Under 18? A <strong>parent agrees</strong> first.</li>
-          <li><strong>Centre staff</strong> are in every chat.</li>
+          <li><strong>The organisation's staff</strong> are in every chat.</li>
         </ul>
         <a class="btn btn--quiet" href="./guidelines-students.html">Read the guidelines</a>
       </div>
@@ -176,12 +176,12 @@
           <tr><th scope="row">30 minutes late</th><td>1.5 hours</td></tr>
           <tr><th scope="row">Absent</th><td>0 hours</td></tr>
         </tbody>
-        <tfoot><tr><td colspan="2">Approved by the centre</td></tr></tfoot>
+        <tfoot><tr><td colspan="2">Approved by the organisation</td></tr></tfoot>
       </table>
     </section>
 
     <section class="sec ways" id="ways" aria-labelledby="ways-h">
-      <div class="ways__head"><h2 id="ways-h">Run a community centre? Post a role.</h2><p>Free for centres. You choose who comes, and you confirm their hours.</p><svg class="art art--board" viewBox="0 0 320 220" aria-hidden="true" focusable="false"><rect x="10" y="10" width="300" height="200" rx="16" fill="#0b5c55"/><rect x="24" y="24" width="272" height="172" rx="10" fill="#0b7f74"/><g transform="rotate(-3 109 99)"><rect x="44" y="44" width="130" height="112" rx="8" fill="#fff"/><rect x="58" y="62" width="72" height="10" rx="5" fill="#14213d"/><rect x="58" y="84" width="98" height="7" rx="3.5" fill="#CDE9E4"/><rect x="58" y="98" width="80" height="7" rx="3.5" fill="#CDE9E4"/><rect x="58" y="122" width="50" height="18" rx="9" fill="#A5E3DB"/><rect x="114" y="122" width="40" height="18" rx="9" fill="#FFE3AE"/><circle cx="109" cy="47" r="7" fill="#FFB020"/></g><rect x="192" y="52" width="92" height="98" rx="8" fill="#fff"/><path d="M200 52h76a8 8 0 0 1 8 8v16h-92v-16a8 8 0 0 1 8-8z" fill="#FFE3AE"/><g fill="#CDE9E4"><rect x="204" y="88" width="18" height="16" rx="4"/><rect x="229" y="88" width="18" height="16" rx="4"/><rect x="254" y="88" width="18" height="16" rx="4"/><rect x="204" y="112" width="18" height="16" rx="4"/><rect x="254" y="112" width="18" height="16" rx="4"/></g><rect x="229" y="112" width="18" height="16" rx="4" fill="#0b7f74"/><circle cx="238" cy="52" r="7" fill="#4FC7B8"/><g transform="rotate(5 244 178)"><rect x="214" y="160" width="62" height="38" rx="4" fill="#FFB020"/><rect x="224" y="172" width="38" height="5" rx="2.5" fill="#14213d" opacity=".55"/><rect x="224" y="183" width="26" height="5" rx="2.5" fill="#14213d" opacity=".55"/></g></svg></div>
+      <div class="ways__head"><h2 id="ways-h">Run an organisation? Post a role.</h2><p>Free for organisations. You choose who comes, and you confirm their hours.</p><svg class="art art--board" viewBox="0 0 320 220" aria-hidden="true" focusable="false"><rect x="10" y="10" width="300" height="200" rx="16" fill="#0b5c55"/><rect x="24" y="24" width="272" height="172" rx="10" fill="#0b7f74"/><g transform="rotate(-3 109 99)"><rect x="44" y="44" width="130" height="112" rx="8" fill="#fff"/><rect x="58" y="62" width="72" height="10" rx="5" fill="#14213d"/><rect x="58" y="84" width="98" height="7" rx="3.5" fill="#CDE9E4"/><rect x="58" y="98" width="80" height="7" rx="3.5" fill="#CDE9E4"/><rect x="58" y="122" width="50" height="18" rx="9" fill="#A5E3DB"/><rect x="114" y="122" width="40" height="18" rx="9" fill="#FFE3AE"/><circle cx="109" cy="47" r="7" fill="#FFB020"/></g><rect x="192" y="52" width="92" height="98" rx="8" fill="#fff"/><path d="M200 52h76a8 8 0 0 1 8 8v16h-92v-16a8 8 0 0 1 8-8z" fill="#FFE3AE"/><g fill="#CDE9E4"><rect x="204" y="88" width="18" height="16" rx="4"/><rect x="229" y="88" width="18" height="16" rx="4"/><rect x="254" y="88" width="18" height="16" rx="4"/><rect x="204" y="112" width="18" height="16" rx="4"/><rect x="254" y="112" width="18" height="16" rx="4"/></g><rect x="229" y="112" width="18" height="16" rx="4" fill="#0b7f74"/><circle cx="238" cy="52" r="7" fill="#4FC7B8"/><g transform="rotate(5 244 178)"><rect x="214" y="160" width="62" height="38" rx="4" fill="#FFB020"/><rect x="224" y="172" width="38" height="5" rx="2.5" fill="#14213d" opacity=".55"/><rect x="224" y="183" width="26" height="5" rx="2.5" fill="#14213d" opacity=".55"/></g></svg></div>
       <div class="duo duo--one">
         <article>
           <dl>
@@ -199,9 +199,9 @@
       <div class="ask__side"><h2 id="faq-h">Questions</h2><svg class="art art--desk" viewBox="0 0 400 300" aria-hidden="true" focusable="false"><circle cx="200" cy="150" r="138" fill="#eaf4f2"/><rect x="24" y="262" width="352" height="12" rx="6" fill="#CDE9E4"/><rect x="200" y="22" width="84" height="46" rx="12" fill="#fff"/><path d="M222 66l-6 16 20-16z" fill="#fff"/><rect x="214" y="36" width="34" height="7" rx="3.5" fill="#0b7f74"/><rect x="214" y="49" width="54" height="7" rx="3.5" fill="#CDE9E4"/><path d="M106 178v-58a38 38 0 0 1 76 0v58z" fill="#0b7f74"/><circle cx="144" cy="64" r="22" fill="#F2C9A0"/><path d="M122 62a22 22 0 0 1 44 0c-10-8-24-10-44 0z" fill="#14213d"/><path d="M170 128l26 34" stroke="#0b7f74" stroke-width="14" stroke-linecap="round"/><path d="M228 178v-40a26 26 0 0 1 52 0v40z" fill="#FFB020"/><circle cx="254" cy="94" r="17" fill="#F2C9A0"/><path d="M237 94a17 17 0 0 1 34 0c-4-10-22-14-34 0z" fill="#14213d"/><path d="M236 140l-18 22" stroke="#FFB020" stroke-width="11" stroke-linecap="round"/><path d="M176 170q20-10 38 0q18-10 38 0v6h-76z" fill="#fff"/><rect x="213" y="164" width="2" height="12" fill="#CDE9E4"/><rect x="290" y="156" width="56" height="10" rx="3" fill="#FFB020"/><rect x="294" y="146" width="48" height="10" rx="3" fill="#4FC7B8"/><rect x="288" y="136" width="54" height="10" rx="3" fill="#0b5c55"/><rect x="56" y="176" width="288" height="14" rx="5" fill="#14213d"/><rect x="78" y="190" width="10" height="72" fill="#14213d"/><rect x="312" y="190" width="10" height="72" fill="#14213d"/></svg></div>
       <div>
         <details><summary>How old do I need to be to volunteer?</summary><p>13 or older. Under 18? A parent agrees first.</p></details>
-        <details><summary>Where do the sessions happen?</summary><p>At the community centre, with staff around.</p></details>
+        <details><summary>Where do the sessions happen?</summary><p>At the organisation's venue, with staff around.</p></details>
         <details><summary>What if something goes wrong?</summary><p>Press Report in the chat. If a child may be in danger, call 999 first.</p></details>
-        <details><summary>How do VIA hours work?</summary><p>The centre marks attendance and approves your hours. They then show in <a href="./portfolio.html">My portfolio</a>.</p></details>
+        <details><summary>How do VIA hours work?</summary><p>The organisation marks attendance and approves your hours. They then show in <a href="./portfolio.html">My portfolio</a>.</p></details>
       </div>
     </section>
 
@@ -209,7 +209,7 @@
       <h2 id="cta-h">Find a role for this term.</h2>
       <div class="last__go">
         <a class="btn btn--primary" href="./volunteer.html" data-seat="teach">See open roles</a>
-        <a class="btn btn--quiet" href="./centre.html" data-seat="centre">For centres</a>
+        <a class="btn btn--quiet" href="./centre.html" data-seat="centre">For organisations</a>
       </div>
       <svg class="art art--books" viewBox="0 0 360 230" aria-hidden="true" focusable="false"><rect x="16" y="210" width="328" height="8" rx="4" fill="#0b5c55"/><rect x="40" y="164" width="240" height="46" rx="12" fill="#fff"/><rect x="58" y="176" width="210" height="22" rx="6" fill="#CDE9E4"/><rect x="72" y="118" width="226" height="46" rx="12" fill="#FFB020"/><rect x="90" y="130" width="196" height="22" rx="6" fill="#FFE3AE"/><rect x="104" y="72" width="212" height="46" rx="12" fill="#0b5c55"/><rect x="122" y="84" width="182" height="22" rx="6" fill="#4FC7B8"/><rect x="262" y="14" width="5" height="58" rx="2.5" fill="#14213d"/><path d="M267 16h42l-12 13 12 13h-42z" fill="#fff"/></svg>
     </section>
@@ -217,11 +217,11 @@
     <footer class="footer">
       <div class="footer__brand"><svg class="brand__mark" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="rung-tile" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3F43A3"/><stop offset="1" stop-color="#282A68"/></linearGradient></defs><rect width="200" height="200" rx="48" fill="url(#rung-tile)"/><path d="M168.5 41H81a18 18 0 0 0 0 36H168.5a2.5 2.5 0 0 0 2.5-2.5v-3a2.5 2.5 0 0 0-2.5-2.5H81a10 10 0 0 1 0-20H168.5a2.5 2.5 0 0 0 2.5-2.5v-3a2.5 2.5 0 0 0-2.5-2.5z" fill="#FFB020"/><path d="M82 52H165v14H82a7 7 0 0 1 0-14z" fill="#FFE3AE"/><path d="M151.5 82H64a18 18 0 0 0 0 36H151.5a2.5 2.5 0 0 0 2.5-2.5v-3a2.5 2.5 0 0 0-2.5-2.5H64a10 10 0 0 1 0-20H151.5a2.5 2.5 0 0 0 2.5-2.5v-3a2.5 2.5 0 0 0-2.5-2.5z" fill="#FFFFFF"/><path d="M65 93H148v14H65a7 7 0 0 1 0-14z" fill="#CDE9E4"/><path d="M134.5 123H47a18 18 0 0 0 0 36H134.5a2.5 2.5 0 0 0 2.5-2.5v-3a2.5 2.5 0 0 0-2.5-2.5H47a10 10 0 0 1 0-20H134.5a2.5 2.5 0 0 0 2.5-2.5v-3a2.5 2.5 0 0 0-2.5-2.5z" fill="#4FC7B8"/><path d="M48 134H131v14H48a7 7 0 0 1 0-14z" fill="#A5E3DB"/></svg>
         <p class="footer__name">rung</p>
-        <p>Volunteer tutoring at community centres.</p>
+        <p>Volunteer tutoring with local organisations.</p>
       </div>
       <nav class="footer__links" aria-label="Footer">
         <a href="./volunteer.html">Volunteer</a>
-        <a href="./centre.html">For centres</a>
+        <a href="./centre.html">For organisations</a>
         <a href="./guidelines-students.html">Guidelines</a>
         <a href="./account.html">Log in</a>
       </nav>
@@ -229,6 +229,6 @@
     </footer>
     </div>
   </main>
-  <script type="module" src="./demo.js?v=34"></script>
+  <script type="module" src="./demo.js?v=35"></script>
 </body>
 </html>
