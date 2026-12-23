@@ -105,9 +105,8 @@ function totals(rows) {
 /* CSV for Excel: UTF-8 BOM, every field quoted, CRLF lines, formulas defused */
 function csv(cols, rows) {
   const q = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`; return `"${s.replace(/"/g, '""')}"`; };
-  const use = cols;
   const val = (c, r) => (typeof c.csv === 'function' ? c.csv(r) : r[c.key]);
-  return '\uFEFF' + [use.map((c) => q(c.head)), ...rows.map((r) => use.map((c) => q(val(c, r))))].map((l) => l.join(',')).join('\r\n') + '\r\n';
+  return '\uFEFF' + [cols.map((c) => q(c.head)), ...rows.map((r) => cols.map((c) => q(val(c, r))))].map((l) => l.join(',')).join('\r\n') + '\r\n';
 }
 function save(name, text) {
   const a = el('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' })); a.download = name;
@@ -119,13 +118,13 @@ const fileName = (what) => {
 };
 
 function table(cols, rows, label) {
-  const use = cols, wrap = el('div', 'hrs__scroll'), t = el('table', 'hrs__table');
+  const wrap = el('div', 'hrs__scroll'), t = el('table', 'hrs__table');
   wrap.tabIndex = 0; wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', label);
-  const head = el('tr'); use.forEach((c) => { const th = el('th', '', c.head); th.scope = 'col'; head.append(th); });
+  const head = el('tr'); cols.forEach((c) => { const th = el('th', '', c.head); th.scope = 'col'; head.append(th); });
   const body = el('tbody');
   rows.forEach((r) => {
     const tr = el('tr'); if (r.status === 'Absent') tr.className = 'is-absent';
-    use.forEach((c, i) => { const v = c.show ? c.show(r) : String(r[c.key] ?? ''); const td = el(c.key === 'student' ? 'th' : 'td', c.key === 'hours' ? 'hrs__num' : '', v); if (c.key === 'student') td.scope = 'row'; else td.dataset.label = c.head; tr.append(td); });
+    cols.forEach((c) => { const v = c.show ? c.show(r) : String(r[c.key] ?? ''); const td = el(c.key === 'student' ? 'th' : 'td', c.key === 'hours' ? 'hrs__num' : '', v); if (c.key === 'student') td.scope = 'row'; else td.dataset.label = c.head; tr.append(td); });
     body.append(tr);
   });
   const thead = el('thead'); thead.append(head); t.append(thead, body);
