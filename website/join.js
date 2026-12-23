@@ -1,5 +1,4 @@
 // Step-by-step sign-up. Demo: answers stay in this tab and are never sent or saved.
-import { askParent, clearConsent, parentLink } from './consent.js';
 const form = document.querySelector('form.join__form');
 const steps = [...form.querySelectorAll('.step')], bars = [...form.querySelectorAll('.bars i')];
 const where = form.querySelector('.where'), review = steps.at(-1);
@@ -17,7 +16,6 @@ const fault = (q) => {
   if (!v) return q.dataset.need || '';
   if (f.type === 'tel' && !/^(\+?65)?[3689]\d{7}$/.test(v.replace(/[\s-]/g, ''))) return 'Enter an 8-digit Singapore number, like 9123 4567.';
   if (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Enter an email address like name@example.com.';
-  if (f.name === 'pemail' && v.toLowerCase() === form.elements.email.value.trim().toLowerCase()) return "Use your parent or guardian's email, not yours.";
   return '';
 };
 const mark = (q, msg) => {
@@ -111,16 +109,6 @@ form.addEventListener('submit', (e) => {
   const pick = (n) => [...form.querySelectorAll(`[name=${n}]:checked`)].map((x) => x.value).join(', ');
   const me = { name: form.elements.name.value.trim().split(/\s+/)[0], level: pick('mylevel'), kids: pick('level'), subjects: pick('subjects'), age: pick('age') };
   if (form.querySelector('[name=mylevel]')) try { sessionStorage.setItem('profile', JSON.stringify(me)); } catch { /* demo only */ }
-  if (form.elements.pname) {
-    const young = me.age === 'Under 18';
-    if (young) {
-      const c = askParent(me.name, form.elements.pname.value.trim(), form.elements.pemail.value.trim());
-      done.querySelector('[data-pname]').textContent = c.parent;
-      done.querySelector('[data-plink]').href = parentLink(c);
-    } else clearConsent();
-    done.querySelectorAll('[data-next18],[data-plink]').forEach((n) => { n.hidden = !young; });
-    done.querySelectorAll('[data-nextall],[data-home]').forEach((n) => { n.hidden = young; });
-  }
   const prof = done.querySelector('[data-profile]');
   if (prof) prof.replaceChildren(...[['Name', me.name], ['Your level', me.level], ['Children', me.kids], ['Subjects', me.subjects], ['Age', me.age]].map(([k, v]) => {
     const d = document.createElement('div'); d.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v })); return d;

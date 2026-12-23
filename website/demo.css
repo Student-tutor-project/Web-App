@@ -1225,22 +1225,13 @@ dialog.pf__edme{border:0!important;border-radius:var(--card);padding:24px;box-sh
   .climb li:first-child{border-radius:var(--card) var(--card) 4px 4px}.climb li:last-child{border-radius:4px 4px var(--card) var(--card)}
 }
 
-/* Parent consent */
+/* Consent form reminder on the Volunteer page */
 .ok18{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:16px 20px;margin:0 0 28px;border-radius:var(--card);background:#fff6e3;color:var(--ink)}
 .ok18[hidden]{display:none}.ok18.is-ok{background:var(--tint)}.ok18 p{margin:0;font-size:16.5px;line-height:1.45;max-width:none}
-.par__say h1{font-size:clamp(28px,4vw,40px);line-height:1.15;letter-spacing:-.025em;margin:0 0 12px;outline:0}
-.par__say p{margin:0;font-size:18px;line-height:1.5;color:var(--text-2)}.par__say .step__nav{margin-top:24px}
-.par>*{max-width:640px;margin-inline:auto}
-.par__facts{margin-block:28px;border-top:1px solid var(--line)}.par__facts[hidden]{display:none}
-.par__facts div{display:grid;grid-template-columns:150px 1fr;gap:4px 20px;padding:14px 0;border-bottom:1px solid var(--line);font-size:16.5px;line-height:1.45}
-.par__facts dt{color:var(--text-2)}.par__facts dd{margin:0;color:var(--ink)}
-.par__form{display:grid;gap:22px}.par__form[hidden]{display:none}.par__fine{margin:0;font-size:15px;color:var(--text-2)}
-@media (max-width:520px){.par__facts div{grid-template-columns:1fr}}
 .stack--mini{gap:3px;width:132px}
 .stack--mini i{height:calc(var(--h)*4.5px);border:0;background:var(--cover)}
 .q .tick input~span,.q .tick input:checked~span{color:#33445a;background:none}
 @media (min-width:1200px){.begin__head .btn{display:none}}
-main.vol.par .par__say{padding-top:calc(64px + clamp(40px,8vh,88px))}
 
 /* Home illustrations + rhythm (flat SVG, logo palette; no new motion) */
 .art{display:block;height:auto}
