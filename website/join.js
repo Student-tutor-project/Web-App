@@ -15,6 +15,7 @@ const fault = (q) => {
   const v = answer(q), f = inputs(q)[0];
   if (!v) return q.dataset.need || '';
   if (f.type === 'tel' && !/^(\+?65)?[3689]\d{7}$/.test(v.replace(/[\s-]/g, ''))) return 'Enter an 8-digit Singapore number, like 9123 4567.';
+  if (f.type === 'password' && v.length < f.minLength) return `Use at least ${f.minLength} characters.`;
   if (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Enter an email address like name@example.com.';
   return '';
 };
@@ -97,15 +98,10 @@ form.addEventListener('submit', (e) => {
     if (bad) return bad.querySelector('input:not([type=hidden]), button').focus();
     return show(editing ? steps.length - 1 : at + 1);
   }
-  try { sessionStorage.removeItem('seat'); } catch { /* ignore */ }
   const done = document.querySelector('.join__done');
   form.hidden = true;
   done.hidden = false;
   scrollTo({ top: 0 });
-  const way = form.querySelector('[name=group]:checked')?.value;
-  done.querySelectorAll('[data-show]').forEach((p) => { p.hidden = p.dataset.show !== way; });
-  const code = done.querySelector('[data-code]');
-  if (code) code.textContent = Array.from({ length: 6 }, (_, i) => (i < 3 ? 'ABCDEFGHJKLMNPQRSTUVWXYZ' : '23456789')[Math.floor(Math.random() * (i < 3 ? 24 : 8))]).join('');
   const pick = (n) => [...form.querySelectorAll(`[name=${n}]:checked`)].map((x) => x.value).join(', ');
   const me = { name: form.elements.name.value.trim().split(/\s+/)[0], level: pick('mylevel'), kids: pick('level'), subjects: pick('subjects'), age: pick('age') };
   if (form.querySelector('[name=mylevel]')) try { sessionStorage.setItem('profile', JSON.stringify(me)); } catch { /* demo only */ }
@@ -116,35 +112,5 @@ form.addEventListener('submit', (e) => {
   done.querySelector('h2').focus();
 });
 
-/* After sign-up: apply for a role, and log hours for the centre to confirm (demo only) */
-document.querySelectorAll('[data-apply]').forEach((b) => b.addEventListener('click', () => {
-  b.textContent = 'Waiting for the centre'; b.disabled = true;
-}));
-const log = document.querySelector('.log');
-log?.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const date = log.elements.date, hours = log.elements.hours;
-  if (!date.value) { date.setAttribute('aria-invalid', 'true'); return date.focus(); }
-  date.removeAttribute('aria-invalid');
-  const day = new Date(date.value).toLocaleDateString('en-SG', { day: 'numeric', month: 'short' });
-  const li = document.createElement('li');
-  li.append(Object.assign(document.createElement('span'), { textContent: `${log.elements.role.value}, ${day}, ${hours.value} h` }), Object.assign(document.createElement('em'), { textContent: 'Not confirmed' }));
-  document.querySelector('.log__list').prepend(li);
-  li.title = 'Logged. The centre confirms it, then it counts towards your VIA hours.';
-  log.reset();
-});
-
-/* Carry over the seat picked in the room, so only contact details are left */
-let begin = 0;
-try {
-  const seat = JSON.parse(sessionStorage.getItem('seat') || 'null');
-  if (seat && location.pathname.includes(seat.page)) {
-    Object.entries(seat.answers).forEach(([name, value]) => {
-      const box = [...form.querySelectorAll(`[name="${name}"]`)].find((x) => x.value === value);
-      if (box) box.checked = true;
-    });
-    if (open(0).every((q) => !fault(q))) begin = 1;
-  }
-} catch { /* nothing carried over: start from the first question */ }
 depend(); fit();
-show(begin, false);
+show(0, false);

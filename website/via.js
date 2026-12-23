@@ -20,7 +20,7 @@ export function myHours() {
   const group = (att) => {
     const roles = new Map();
     Object.entries(att).forEach(([k, rec]) => {
-      const date = k.split('|')[1], row = rec.rows?.[ME], i = rec.info;
+      const date = k.slice(k.lastIndexOf('|') + 1), row = rec.rows?.[ME], i = rec.info;
       if (!rec.approved || !i || !row) return;
       const h = hoursFor(row, i.hours);
       if (h <= 0) return;
