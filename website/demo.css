@@ -1269,13 +1269,3 @@ main.vol.par .par__say{padding-top:calc(64px + clamp(40px,8vh,88px))}
   .climb__art{top:50%;right:16px;width:44px;transform:translateY(-50%)}
 }
 .ways .duo article{box-shadow:0 0 0 1px var(--line)}
-
-/* Online roles */
-.onl{display:inline-block;padding:3px 10px;border-radius:6px;background:var(--teal);color:#fff;font:600 14px/1.45 var(--display);letter-spacing:0;white-space:nowrap;vertical-align:middle}
-.vcard__top>span:first-child{margin-right:auto}
-.onl__join{justify-self:start;color:var(--teal);font-weight:600;text-decoration:underline}
-.vfilter{border:0;margin:0 0 32px;padding:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
-.vfilter legend{float:left;padding:0;font-weight:600}
-.vcard[hidden],.vcol__none[hidden]{display:none}
-.vcol__none{margin:0;color:var(--text-2)}
-.vfilter .opt input:not(:checked)+span::before{background:#fff}
