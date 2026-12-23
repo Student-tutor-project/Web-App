@@ -2,7 +2,7 @@
 // A role closes when every place is taken (no waitlist) and reopens if someone leaves.
 // "Your sessions" lists the student's upcoming sessions with a "Can't make it" button for each.
 import { ME, cantMake, setCantMake, undoCantMake } from './absence.js';
-import { consent, mayApply, askAgain, parentLink, onDay } from './consent.js';
+import { formOf, mayStart } from './consent.js';
 let me = null;
 try { me = JSON.parse(sessionStorage.getItem('profile') || 'null'); } catch { /* no profile */ }
 const who = document.querySelector('[data-who]');
@@ -55,20 +55,17 @@ document.querySelectorAll('.vcard[data-dates]').forEach((c) => {
   c.querySelector('.vcard__dl').after(box);
 });
 
-/* Under 18: applying stays locked until a parent agrees */
+/* Under 18: anyone can apply, but nobody starts until the organisation approves their signed consent form */
 const okBox = document.querySelector('[data-ok18]');
 if (me?.age === 'Under 18') {
-  const c = consent(), s = c?.state, say = okBox.querySelector('p'), act = okBox.querySelector('div');
-  const go = (text, href) => act.append(Object.assign(el('a', 'btn btn--quiet btn--small', text), { href }));
-  const line = { sent: [`Waiting for ${c?.parent} to agree.`, 'You can apply once they do.'], agreed: [`${c?.by} agreed`, `on ${s === 'agreed' ? onDay(c) : ''}.`],
-    declined: [`${c?.parent} said no.`, 'Talk to them, then ask again.'], withdrawn: [`${c?.parent} withdrew consent.`, 'Talk to them, then ask again.'] }[s] || ['A parent has to agree first.', 'Add their details to your sign-up.'];
-  say.append(el('strong', '', line[0]), ` ${line[1]}`);
-  if (s === 'sent' || s === 'agreed') go('See what they see (demo)', parentLink(c));
-  else if (c) { const b = Object.assign(el('button', 'btn btn--primary btn--small', 'Ask again'), { type: 'button' }); b.addEventListener('click', () => { askAgain(); location.reload(); }); act.append(b); }
-  else go('Add a parent', './volunteer.html');
-  okBox.classList.toggle('is-ok', s === 'agreed'); okBox.hidden = false;
-  if (!mayApply(me)) document.querySelectorAll('.vcard[data-mine]').forEach((x) => x.removeAttribute('data-mine'));
+  const s = formOf('me').state;
+  const [head, rest, link] = { signed: ['Your consent form is in.', 'You can start once the organisation approves it.', 'Open Messages'], approved: ['Your consent form is approved.', 'You can start.', ''],
+    returned: ['Your consent form was sent back.', 'Upload a new signed copy in Messages.', 'Open Messages'] }[s] || ['A parent needs to sign a consent form before you start.', 'The organisation sends it to you in Messages. You can apply now.', 'Open Messages'];
+  okBox.querySelector('p').append(el('strong', '', head), ` ${rest}`);
+  if (link) okBox.querySelector('div').append(Object.assign(el('a', 'btn btn--quiet btn--small', link), { href: './chat.html' }));
+  okBox.classList.toggle('is-ok', s === 'approved'); okBox.hidden = false;
 }
+const cleared = mayStart(me);
 
 const dlg = document.querySelector('dialog.apply'), f = dlg.querySelector('form');
 let card = null;
@@ -87,7 +84,6 @@ const err = (q, on) => {
 
 document.querySelectorAll('[data-apply]').forEach((b) => b.addEventListener('click', () => {
   if (!me) { location.href = './volunteer.html'; return; }
-  if (!mayApply(me)) { okBox.scrollIntoView({ block: 'center' }); okBox.focus({ preventScroll: true }); return; }
   card = b.closest('.vcard');
   dlg.querySelector('[data-title]').textContent = card.dataset.role;
   dlg.querySelector('[data-at]').textContent = card.dataset.at;
@@ -141,7 +137,8 @@ document.querySelectorAll('.vcard').forEach((c) => {
   c.orig = [...go.childNodes];
   if (c.dataset.left == null) c.dataset.left = parseInt(c.querySelector('.vcard__left').textContent, 10) || 0;
   if (c.hasAttribute('data-mine')) {
-    go.replaceChildren(el('span', 'tag', "You're in"), el('span', '', c.classList.contains('is-new') ? 'Just posted by you (demo). See Your sessions below.' : 'Accepted. See Your sessions below.'));
+    if (!cleared) go.replaceChildren(el('span', 'tag tag--full', 'Consent form needed'), el('span', '', "You're accepted. You can start once your form is approved."));
+    else go.replaceChildren(el('span', 'tag', "You're in"), el('span', '', c.classList.contains('is-new') ? 'Just posted by you (demo). See Your sessions below.' : 'Accepted. See Your sessions below.'));
     c.classList.add('is-applied');
   }
   label(c);
@@ -155,7 +152,7 @@ let pick = null;
 function sessions() {
   const all = [...document.querySelectorAll('.vcard[data-mine]')].flatMap((c) => c.dataset.dates.split(',').filter((k) => k && k >= today)
     .map((k) => ({ k, title: c.dataset.role, org: c.dataset.at.split(',')[0], time: c.dataset.time }))).sort((a, b) => a.k.localeCompare(b.k)).slice(0, 6);
-  sess.hidden = !me || !all.length;
+  sess.hidden = !me || !cleared || !all.length;
   slist.replaceChildren(...all.map((x) => {
     const li = el('li', 'vsess__row'), tile = el('p', 'tile');
     tile.setAttribute('aria-hidden', 'true');

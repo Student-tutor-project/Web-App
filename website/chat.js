@@ -2,9 +2,10 @@
 // Rules shown here match the real chat design: logged-in only, no strangers, a centre chat always
 // includes every staff member, one-to-one chats only within an age band, groups need 3+, no contact details.
 import { contactProblem } from './chat-filter.js';
+import { forms, formOf, setPerson, sendForm, startOver, fileProblem } from './consent.js';
 
 const STAFF = [['Mrs Tan', 'Centre manager'], ['Mr Lim', 'Programme officer'], ['Ms Devi', 'Volunteer coordinator']];
-const PEOPLE = { Aisha: 'minor', Ben: 'minor', Marcus: 'adult', Priya: 'adult' };
+const PEOPLE = { Aisha: 'minor', Ben: 'minor', Chloe: 'minor', Marcus: 'adult', Priya: 'adult' };
 const CENTRE = 'Kampong Ubi Community Club';
 const DAY = 864e5;
 const links = {};   // code -> { chat | sample, on, expires }
@@ -29,7 +30,16 @@ const COLOURS = ['#b45309', '#0f766e', '#6d28d9', '#be123c', '#1d4ed8', '#4d7c0f
 const colour = (name) => COLOURS[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % COLOURS.length];
 const TICK = (status) => `<svg class="ctick ctick--${status}" viewBox="0 0 16 11" aria-label="${status}" role="img"><path d="M1 6l3.2 3.2L10 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>${status === 'sent' ? '' : '<path d="M6.5 8.5l.7.7L14 2.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>'}</svg>`;
 
-let band = 'minor', chats = [], open = null, n = 0;
+let profile = null;
+try { profile = JSON.parse(sessionStorage.getItem('profile') || 'null'); } catch { /* no profile */ }
+const STUDENT = profile?.name || 'Sam';   // what staff see the student as
+let role = 'student';                     // demo: whose screen this is, the student's or Mrs Tan's
+const viewer = () => (role === 'staff' ? STAFF[0][0] : 'me');
+const nameOf = (who) => (who === 'me' && role === 'staff' ? STUDENT : who);
+const sees = (m) => !m.only || role === 'staff' || m.only === 'me';   // a signed form shows only to its student and staff
+const titleOf = (c) => (role === 'staff' && c.kind === 'centre' ? STUDENT : c.title);
+
+let band = profile?.age === '18 or over' ? 'adult' : 'minor', chats = [], open = null, n = 0;
 const chatEl = $('.chat'), list = $('[data-list]'), box = $('[data-box]'), empty = $('[data-empty]'), msgs = $('[data-msgs]');
 const err = $('[data-err]'), form = $('[data-send]');
 
@@ -39,34 +49,40 @@ function seed() {
   chats = [
     { id: ++n, kind: 'centre', title: CENTRE, sub: 'Staff: ' + STAFF.map((s) => s[0]).join(', '), members: STAFF.map((s) => s[0]), blocked: 0,
       unread: 1, msgs: [{ who: 'me', text: 'Hi, I applied for Homework club helpers.', ts: ago(1, 16, 5), st: 'read' }, { who: 'Mrs Tan', text: 'Hi! Thanks for applying to Homework club helpers. Do you have any questions before Wednesday?', ts: ago(0, 9, 12) }] },
-    { id: ++n, kind: 'group', title: 'Homework club helpers', sub: `You, ${peers.join(', ')} and all centre staff`, members: [...peers, ...STAFF.map((s) => s[0])], staff: true, blocked: 0, band,
+    { id: ++n, kind: 'group', title: 'Homework club helpers', sub: `You, ${peers.join(', ')} and all centre staff`, members: [...peers, ...STAFF.map((s) => s[0])], staff: true, forms: band === 'minor', blocked: 0, band,
       unread: 2, msgs: [{ who: 'Ms Devi', text: 'Welcome to the Homework club group, everyone.', ts: ago(2, 11, 30) }, { who: peers[0], text: 'See you all at 3 pm on Wednesday?', ts: ago(0, 10, 40) }] },
     { id: ++n, kind: 'direct', title: peers[1], sub: 'One to one, same age band', members: [peers[1]], blocked: 0, unread: 0, msgs: [{ who: peers[1], text: 'Which subject are you taking?', ts: ago(1, 18, 2) }, { who: 'me', text: 'Maths and English. You?', ts: ago(1, 18, 20), st: 'read' }] },
     { id: ++n, kind: 'group', title: 'Reading buddies (ended)', sub: 'This role has ended', members: [...peers, ...STAFF.map((s) => s[0])], staff: true, closed: true, blocked: 0,
       unread: 0, msgs: [{ who: 'Ms Devi', text: 'Thank you all for a great term!', ts: ago(9, 17, 0) }] },
   ];
+  if (band === 'minor') {   // rebuild the consent messages from what is kept in this tab
+    const s = forms(), g = chats[1], mine = formOf('me');
+    if (s.form) g.msgs.splice(1, 0, { who: 'Ms Devi', kind: 'form', text: s.form.name, ts: ago(2, 11, 32) });
+    if (mine.file) g.msgs.push({ who: 'me', kind: 'signed', only: 'me', text: mine.file, ts: new Date(mine.at), st: 'read' });
+  }
   newLink(chats[1]);
   open = null;
 }
 
 const lastTs = (c) => c.msgs.filter((m) => m.ts).at(-1)?.ts || new Date(0);
 const preview = (c) => {
-  const m = c.msgs.filter((x) => !x.sys).at(-1);
+  const m = c.msgs.filter((x) => !x.sys && sees(x)).at(-1);
   if (!m) return el('small', { textContent: 'No messages yet' });
   const sm = el('small');
-  if (m.who === 'me') sm.insertAdjacentHTML('beforeend', TICK(m.st || 'sent'));
-  sm.append((m.who === 'me' ? '' : c.kind === 'direct' ? '' : m.who + ': ') + m.text);
+  const me = m.who === viewer();
+  if (me) sm.insertAdjacentHTML('beforeend', TICK(m.st || 'sent'));
+  sm.append((me || c.kind === 'direct' ? '' : nameOf(m.who) + ': ') + m.text);
   return sm;
 };
 function renderList() {
   const q = $('[data-q]').value.trim().toLowerCase();
-  const rows = chats.filter((c) => !q || c.title.toLowerCase().includes(q) || c.msgs.some((m) => m.text.toLowerCase().includes(q)))
+  const rows = chats.filter((c) => role !== 'staff' || c.members.some(isStaff)).filter((c) => !q || titleOf(c).toLowerCase().includes(q) || c.msgs.some((m) => sees(m) && m.text.toLowerCase().includes(q)))
     .sort((a, b) => lastTs(b) - lastTs(a));
   list.replaceChildren(...(rows.length ? rows : [el('li', { textContent: 'No chats found', style: 'padding:16px;color:#4b5b69' })]).map((c) => {
     if (!c.id) return c;
     const b = el('button', { type: 'button', className: 'row' },
-      el('span', { className: 'avatar', textContent: initials(c.title) }),
-      el('b', { textContent: c.title }),
+      el('span', { className: 'avatar', textContent: initials(titleOf(c)) }),
+      el('b', { textContent: titleOf(c) }),
       el('time', { textContent: c.msgs.some((m) => m.ts) ? listTime(lastTs(c)) : '' }),
       preview(c),
       c.unread ? el('span', { className: 'badge', textContent: c.unread, ariaLabel: `${c.unread} unread` }) : el('span'));
@@ -80,15 +96,15 @@ $('[data-q]').addEventListener('input', renderList);
 function renderMsgs() {
   const out = [];
   let day = '';
-  open.msgs.forEach((m) => {
+  open.msgs.filter(sees).forEach((m) => {
     if (m.ts && dayKey(m.ts) !== day) { day = dayKey(m.ts); out.push(el('li', { className: 'cday', textContent: dayLabel(m.ts) })); }
     if (m.sys) return out.push(el('li', { className: 'sys', textContent: m.text }));
-    const me = m.who === 'me', group = open.kind !== 'direct' && !me;
+    const me = m.who === viewer(), group = open.kind !== 'direct' && !me;
     const meta = el('span', { className: 'meta' }, hhmm(m.ts));
     if (me) meta.insertAdjacentHTML('beforeend', TICK(m.st || 'sent'));
     const li = el('li', { className: `bub ${me ? 'bub--me' : 'bub--them'}` });
-    if (group) li.append(Object.assign(el('cite', { textContent: m.who }), { style: `color:${colour(m.who)}` }));
-    li.append(el('p', { textContent: m.text }), meta);
+    if (group) li.append(Object.assign(el('cite', { textContent: nameOf(m.who) }), { style: `color:${colour(nameOf(m.who))}` }));
+    li.append(m.kind ? formCard(m) : el('p', { textContent: m.text }), meta);
     out.push(li);
   });
   msgs.replaceChildren(...out);
@@ -101,10 +117,10 @@ function show(c) {
   c.unread = 0;
   empty.hidden = true; box.hidden = false;
   chatEl.classList.add('in-thread');
-  $('[data-title]').textContent = c.title;
-  $('[data-avatar]').textContent = initials(c.title);
+  $('[data-title]').textContent = titleOf(c);
+  $('[data-avatar]').textContent = initials(titleOf(c));
   const vols = c.members.filter((m) => !isStaff(m));
-  $('[data-sub]').textContent = c.kind === 'centre' ? c.sub : c.kind === 'direct' ? 'One to one' : `You${vols.length ? ', ' + vols.join(', ') : ''}${c.members.some(isStaff) ? ' + centre staff' : ''}`;
+  $('[data-sub]').textContent = role === 'staff' ? (c.kind === 'centre' ? 'Student, and all centre staff' : `You, ${[STUDENT, ...vols].join(', ')} + centre staff`) : c.kind === 'centre' ? c.sub : c.kind === 'direct' ? 'One to one' : `You${vols.length ? ', ' + vols.join(', ') : ''}${c.members.some(isStaff) ? ' + centre staff' : ''}`;
   const safe = $('[data-safe]');
   safe.textContent = c.kind === 'direct'
     ? 'One-to-one chats are only between two under-18s or two adults. Our safety team can check any chat.'
@@ -119,7 +135,7 @@ function show(c) {
   w.textContent = `Waiting for people to join (${volunteers(c)} of ${need(c)}). Open Invite link to share the link; the chat starts when everyone is in.`;
   form.hidden = !!c.closed || waiting;
   err.hidden = true;
-  renderMsgs(); renderList();
+  renderConsent(); renderMsgs(); renderList();
   if (!c.closed && !waiting) $('#m').focus({ preventScroll: true });
 }
 
@@ -135,13 +151,13 @@ form.addEventListener('submit', (e) => {
     return;
   }
   err.hidden = true;
-  const c = open, mine = { who: 'me', text, ts: new Date(), st: 'sent' };
+  const c = open, mine = { who: viewer(), text, ts: new Date(), st: 'sent' };
   c.msgs.push(mine);
   form.reset(); renderMsgs(); renderList();
   const set = (st) => { mine.st = st; if (open === c) renderMsgs(); renderList(); };
   setTimeout(() => set('delivered'), 700);
   setTimeout(() => set('read'), 2400);
-  if (c.kind === 'centre') setTimeout(() => { c.msgs.push({ who: c.members[0], text: 'Thanks, noted. A staff member will reply in this chat shortly.', ts: new Date() }); if (open === c) renderMsgs(); else c.unread = (c.unread || 0) + 1; renderList(); }, 2800);
+  if (c.kind === 'centre' && role === 'student') setTimeout(() => { c.msgs.push({ who: c.members[0], text: 'Thanks, noted. A staff member will reply in this chat shortly.', ts: new Date() }); if (open === c) renderMsgs(); else c.unread = (c.unread || 0) + 1; renderList(); }, 2800);
 });
 
 function report(auto) {
@@ -237,7 +253,111 @@ $('[data-join]').addEventListener('click', () => {
   dlgNew.close(); show(r.chat);
 });
 
-$('[data-age]').addEventListener('change', (e) => { band = e.target.value; seed(); box.hidden = true; empty.hidden = false; chatEl.classList.remove('in-thread'); renderList(); });
+/* Consent forms: staff send one form, each under-18 uploads a signed copy, staff tick each one */
+const cons = $('[data-cons]'), cbody = $('[data-cbody]'), filePick = $('[data-file]'), dlgForm = $('[data-dlg-form]');
+const urls = {};   // files chosen in this tab: 'form' or a person -> object URL
+let onFile = null;
+const btn = (text, cls, fn, label) => { const b = el('button', { type: 'button', className: cls, textContent: text }); if (label) b.setAttribute('aria-label', label); b.addEventListener('click', fn); return b; };
+const pickFile = (fn) => { onFile = fn; filePick.value = ''; filePick.click(); };
+filePick.addEventListener('change', () => {
+  const f = filePick.files[0];
+  if (!f || !onFile) return;
+  const bad = fileProblem(f);
+  err.textContent = bad; err.hidden = !bad;
+  if (!bad) onFile(f);
+});
+const keepUrl = (key, f) => { if (urls[key]) URL.revokeObjectURL(urls[key]); urls[key] = f && URL.createObjectURL(f); };
+function view(key, name) {   // a file picked in this tab opens in a new one; sample files show a stand-in
+  if (urls[key]) return void window.open(urls[key], '_blank', 'noopener');
+  $('#f-h').textContent = name;
+  $('[data-fkid]').textContent = key === 'form' ? '________' : nameOf(key) === 'me' ? 'you' : nameOf(key);
+  $('[data-fsign]').textContent = key === 'form' ? '' : 'Signed';
+  dlgForm.showModal();
+}
+const redraw = () => { if (open) { renderConsent(); renderMsgs(); } renderList(); };
+const formChat = () => chats.find((c) => c.forms);
+const under18 = (c) => ['me', ...c.members.filter((m) => PEOPLE[m] === 'minor')];
+
+function formCard(m) {
+  const card = el('div', { className: 'fcard' }), mine = formOf('me').state, acts = el('div', { className: 'fcard__go' });
+  card.append(el('b', { textContent: m.text }));
+  if (m.kind === 'signed') {
+    card.append(el('span', { textContent: role === 'staff' ? 'Signed form. Only this student and staff can see it.' : 'Your signed form. Only you and staff can see it.' }));
+    acts.append(btn('View', 'textbtn', () => view('me', m.text), `View ${m.text}`));
+  } else {
+    card.append(el('span', { textContent: 'Under 18? Ask a parent or guardian to sign this, then upload it here. A clear photo is fine.' }));
+    acts.append(btn('Open form', 'textbtn', () => view('form', m.text)));
+    if (role === 'student') {
+      const now = { signed: 'Sent. Waiting for staff to approve it.', approved: 'Approved. You can start.', returned: 'Staff sent your form back. Upload a new signed copy.' }[mine];
+      if (now) card.append(el('strong', { textContent: now }));
+      if (mine !== 'approved') acts.prepend(btn(mine === 'signed' ? 'Replace signed form' : 'Upload signed form', mine === 'signed' ? 'textbtn' : 'cbtn', () => pickFile(uploadSigned)));
+    }
+  }
+  card.append(acts);
+  return card;
+}
+function uploadSigned(f) {
+  const c = formChat();
+  keepUrl('me', f);
+  setPerson('me', { state: 'signed', file: f.name, at: Date.now() });
+  c.msgs = c.msgs.filter((m) => m.kind !== 'signed');
+  c.msgs.push({ who: 'me', kind: 'signed', only: 'me', text: f.name, ts: new Date(), st: 'delivered' });
+  redraw();
+}
+function sendOut(name, f) {
+  const c = formChat();
+  keepUrl('form', f); sendForm(name);
+  c.msgs = c.msgs.filter((m) => m.kind !== 'form');
+  c.msgs.push({ who: viewer(), kind: 'form', text: name, ts: new Date(), st: 'delivered' });
+  redraw();
+  // Demo: two students send theirs back
+  ['Aisha', 'Ben'].forEach((p, i) => setTimeout(() => {
+    if (forms().form && formOf(p).state === 'none') { setPerson(p, { state: 'signed', file: `${p.toLowerCase()}-signed.pdf` }); if (open === c) renderConsent(); }
+  }, 1500 * (i + 1)));
+}
+function decide(p, state) {
+  setPerson(p, { state });
+  const text = { approved: "'s consent form is approved. They can start.", signed: "'s approval was taken back.", returned: "'s consent form was sent back. They need to upload a new one." }[state];
+  // Only this student and staff see the result
+  if (p === 'me') formChat().msgs.push({ sys: true, only: 'me', get text() { return role === 'staff' ? STUDENT + text : { approved: 'Your consent form is approved. You can start.', signed: 'Your approval was taken back. Ask staff why.', returned: 'Your consent form was sent back. Upload a new signed copy.' }[state]; } });
+  redraw();
+}
+function renderConsent() {
+  const c = open;
+  cons.hidden = !(role === 'staff' && c?.forms && !c.closed);
+  if (cons.hidden) return;
+  const held = document.activeElement?.closest?.('[data-p]')?.dataset.p;   // keep keyboard focus across the redraw
+  const all = under18(c), done = all.filter((p) => formOf(p).state === 'approved').length;
+  $('[data-ccount]').textContent = forms().form ? `${done} of ${all.length} approved` : 'Not sent yet';
+  if (!forms().form) {
+    cbody.replaceChildren(el('p', { textContent: 'Send your own consent form to this chat. Students under 18 return it signed by a parent or guardian.' }),
+      el('div', { className: 'cons__go' }, btn('Choose your form', 'cbtn', () => pickFile((f) => sendOut(f.name, f))), btn('Use a sample form (demo)', 'textbtn', () => sendOut('Consent form.pdf'))));
+    return;
+  }
+  const ul = el('ul');
+  all.forEach((p) => {
+    const f = formOf(p), who = nameOf(p), li = el('li');
+    li.dataset.p = p;
+    const box = el('input', { type: 'checkbox', checked: f.state === 'approved', disabled: !['signed', 'approved'].includes(f.state) });
+    box.setAttribute('aria-label', `Approve ${who}'s consent form`);
+    box.addEventListener('change', () => decide(p, box.checked ? 'approved' : 'signed'));
+    li.append(el('label', {}, box, el('b', { textContent: who }), el('span', { textContent: { signed: 'Signed, check it', approved: 'Approved, can start', returned: 'Sent back' }[f.state] || 'Not signed yet' })));
+    if (f.file && f.state !== 'returned') li.append(btn('View', 'textbtn', () => view(p, f.file), `View ${who}'s form`));
+    if (f.state === 'signed') li.append(btn('Send back', 'textbtn textbtn--warn', () => decide(p, 'returned'), `Send back ${who}'s form`));
+    ul.append(li);
+  });
+  cbody.replaceChildren(ul, el('p', { textContent: done === all.length ? 'All approved. Everyone can start.' : 'View each form, then tick to approve. Each student can start once theirs is ticked.' }));
+  if (held) (cbody.querySelector(`[data-p="${held}"] input:not(:disabled)`) || $('summary', cons)).focus();
+}
+$('[data-restart]').addEventListener('click', () => { startOver(); Object.keys(urls).forEach((k) => keepUrl(k)); seed(); show(formChat()); });
+
+$('[data-age]').value = band;
+$('[data-age]').addEventListener('change', (e) => {
+  const was = band, v = e.target.value;
+  role = v === 'staff' ? 'staff' : 'student'; band = v === 'adult' ? 'adult' : 'minor';
+  $('[data-restart]').hidden = role !== 'staff'; $('[data-new]').hidden = role === 'staff';
+  if (band !== was) seed();
+  open = null; box.hidden = true; empty.hidden = false; chatEl.classList.remove('in-thread'); renderList(); });
 seed(); renderList();
 // opened from an invite link: ?join=CODE
 const pre = new URLSearchParams(location.search).get('join');

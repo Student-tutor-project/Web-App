@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=65" />
+  <link rel="stylesheet" href="./demo.css?v=69" />
 </head>
 <body>
   <header class="bar">
@@ -24,7 +24,7 @@
       <div class="join__words">
         <h1>Volunteer at a community centre</h1>
         <p>Help children whose families can't pay for tuition. Go alone, or bring your class or CCA.</p>
-        <ul class="join__next"><li>The centre confirms your VIA hours</li><li>Open to students aged 13 and up</li><li>Under 18? A parent agrees first</li></ul>
+        <ul class="join__next"><li>The centre confirms your VIA hours</li><li>Open to students aged 13 and up</li><li>Under 18? A parent signs a form before you start</li></ul>
       </div>
     </div>
     <form class="join__form" novalidate>
@@ -43,9 +43,7 @@
         <fieldset class="q" data-name="Your level" data-need="Choose your level."><legend>Your level</legend><div class="chips"><label class="opt"><input type="radio" name="mylevel" value="Secondary 1 or 2" /><span>Secondary 1 or 2</span></label><label class="opt"><input type="radio" name="mylevel" value="Secondary 3 to 5" /><span>Secondary 3 to 5</span></label><label class="opt"><input type="radio" name="mylevel" value="JC or MI" /><span>JC or MI</span></label><label class="opt"><input type="radio" name="mylevel" value="Poly or ITE" /><span>Poly or ITE</span></label><label class="opt"><input type="radio" name="mylevel" value="University" /><span>University</span></label></div></fieldset>
         <fieldset class="q" data-name="Children" data-need="Choose a level."><legend>Which children could you help?</legend><div class="chips"><label class="opt"><input type="radio" name="level" value="Primary 1 and 2" /><span>Primary 1 and 2</span></label><label class="opt"><input type="radio" name="level" value="Primary 3 to 6" /><span>Primary 3 to 6</span></label><label class="opt"><input type="radio" name="level" value="Secondary 1 and 2" /><span>Secondary 1 and 2</span></label><label class="opt"><input type="radio" name="level" value="Secondary 3 and 4" /><span>Secondary 3 and 4</span></label></div></fieldset>
         <fieldset class="q" data-name="Subjects" data-need="Choose at least one subject."><legend>Which subjects could you help with?<small>The subjects children take at that level in MOE schools</small></legend><div class="chips"><label class="opt" data-for="Primary 1 and 2|Primary 3 to 6|Secondary 1 and 2|Secondary 3 and 4"><input type="checkbox" name="subjects" value="English" /><span>English</span></label><label class="opt" data-for="Primary 1 and 2|Primary 3 to 6|Secondary 1 and 2|Secondary 3 and 4"><input type="checkbox" name="subjects" value="Maths" /><span>Maths</span></label><label class="opt" data-for="Secondary 3 and 4"><input type="checkbox" name="subjects" value="Additional Maths" /><span>Additional Maths</span></label><label class="opt" data-for="Primary 3 to 6|Secondary 1 and 2|Secondary 3 and 4"><input type="checkbox" name="subjects" value="Science" /><span>Science</span></label><label class="opt" data-for="Secondary 3 and 4"><input type="checkbox" name="subjects" value="Physics" /><span>Physics</span></label><label class="opt" data-for="Secondary 3 and 4"><input type="checkbox" name="subjects" value="Chemistry" /><span>Chemistry</span></label><label class="opt" data-for="Secondary 3 and 4"><input type="checkbox" name="subjects" value="Biology" /><span>Biology</span></label><label class="opt" data-for="Primary 1 and 2|Primary 3 to 6|Secondary 1 and 2|Secondary 3 and 4"><input type="checkbox" name="subjects" value="Chinese" /><span>Chinese</span></label><label class="opt" data-for="Primary 1 and 2|Primary 3 to 6|Secondary 1 and 2|Secondary 3 and 4"><input type="checkbox" name="subjects" value="Malay" /><span>Malay</span></label><label class="opt" data-for="Primary 1 and 2|Primary 3 to 6|Secondary 1 and 2|Secondary 3 and 4"><input type="checkbox" name="subjects" value="Tamil" /><span>Tamil</span></label><label class="opt" data-for="Secondary 1 and 2|Secondary 3 and 4"><input type="checkbox" name="subjects" value="Geography" /><span>Geography</span></label><label class="opt" data-for="Secondary 1 and 2|Secondary 3 and 4"><input type="checkbox" name="subjects" value="History" /><span>History</span></label><label class="opt" data-for="Secondary 1 and 2|Secondary 3 and 4"><input type="checkbox" name="subjects" value="Literature" /><span>Literature</span></label><label class="opt" data-for="Secondary 3 and 4"><input type="checkbox" name="subjects" value="Principles of Accounts" /><span>Principles of Accounts</span></label></div></fieldset>
-        <fieldset class="q" data-name="Age" data-need="Choose your age."><legend>How old are you?<small>Under 18? A parent has to agree before you can apply</small></legend><div class="chips"><label class="opt"><input type="radio" name="age" value="18 or over" /><span>18 or over</span></label><label class="opt"><input type="radio" name="age" value="Under 18" /><span>Under 18</span></label></div></fieldset>
-        <div class="q" data-if="age=Under 18" data-name="Parent or guardian" data-need="Enter your parent or guardian's name." hidden><label class="q__l" for="pname">Parent or guardian's name</label><input id="pname" name="pname" type="text" autocomplete="off" maxlength="80" /></div>
-        <div class="q" data-if="age=Under 18" data-name="Their email" data-need="Enter your parent or guardian's email." hidden><label class="q__l" for="pemail">Their email<small>We send them a link to agree. Demo: nothing is sent</small></label><input id="pemail" name="pemail" type="email" autocomplete="off" maxlength="120" /></div>
+        <fieldset class="q" data-name="Age" data-need="Choose your age."><legend>How old are you?<small>Under 18? You can apply now. A parent signs a form before you start</small></legend><div class="chips"><label class="opt"><input type="radio" name="age" value="18 or over" /><span>18 or over</span></label><label class="opt"><input type="radio" name="age" value="Under 18" /><span>Under 18</span></label></div></fieldset>
         <div class="q" data-need="Tick the box to agree."><label class="tick"><input type="checkbox" name="ok" value="Yes" /><span>I'll teach for free, and never share my phone number or social media with a child.</span></label></div>
         <div class="step__nav"><button type="submit" class="btn btn--primary" data-next>Continue</button><button type="button" class="btn btn--quiet" data-back>Back</button></div>
       </section>
@@ -58,13 +56,12 @@
     </form>
     <div class="join__form join__done" hidden>
       <h2 tabindex="-1">Your profile is ready</h2>
-      <p data-next18 hidden>Next, <strong data-pname></strong> has to agree. They get a link by email. You can look at roles while you wait.</p>
-      <p data-nextall>Next, choose some volunteering work.</p>
+      <p>Next, choose some volunteering work.</p>
       <dl class="prof" data-profile></dl>
-      <div class="step__nav"><a class="btn btn--primary" href="./roles.html">Find volunteering</a><a class="btn btn--quiet" data-plink hidden>See what your parent sees (demo)</a><a class="btn btn--quiet" data-home href="./index.html">Back to the room</a></div>
+      <div class="step__nav"><a class="btn btn--primary" href="./roles.html">Find volunteering</a><a class="btn btn--quiet" href="./index.html">Back to the room</a></div>
       <p class="demo-note">This was a demo, so nothing was sent or saved.</p>
     </div>
   </main>
-  <script type="module" src="./join.js?v=31"></script>
+  <script type="module" src="./join.js?v=32"></script>
 </body>
 </html>
