@@ -67,7 +67,7 @@ if (me?.age === 'Under 18') {
 }
 const cleared = mayStart(me);
 
-const dlg = document.querySelector('dialog.apply'), f = dlg.querySelector('form');
+const dlg = document.querySelector('dialog.apply:not([data-liveapply])'), f = dlg.querySelector('form');
 let card = null;
 
 const depend = () => f.querySelectorAll('[data-if]').forEach((q) => {
@@ -101,26 +101,40 @@ f.addEventListener('submit', (e) => {
   });
   if (bad) return bad.querySelector('input').focus();
   const way = f.elements.group.value;
-  const go = card.querySelector('.vcard__go');
   if (+card.dataset.left === 0) { dlg.close(); return label(card); } // filled while the form was open
+  const code = way === 'Start a group' ? Array.from({ length: 6 }, (_, i) => (i < 3 ? 'ABCDEFGHJKLMNPQRSTUVWXYZ' : '23456789')[Math.floor(Math.random() * (i < 3 ? 24 : 8))]).join('') : '';
+  keep(card, { way, code });
+  const tag = applied(card, { way, code });
+  dlg.close();
+  tag.setAttribute('tabindex', '-1'); tag.focus();
+});
+
+/* Applications stay in this tab, so a refresh or a visit to another page keeps them. */
+function mine() { try { return JSON.parse(sessionStorage.getItem('applied') || '{}'); } catch { return {}; } }
+function keep(c, how) {
+  const all = mine(), k = `${c.dataset.at}|${c.dataset.role}`;
+  if (how) all[k] = how; else delete all[k];
+  try { sessionStorage.setItem('applied', JSON.stringify(all)); } catch { /* demo only */ }
+}
+function applied(card, { way, code }) {
+  const go = card.querySelector('.vcard__go');
   card.dataset.left = +card.dataset.left - 1; // applying holds a place; a decline or leaving gives it back
   const tag = Object.assign(document.createElement('span'), { className: 'tag', textContent: 'Waiting for the centre' });
   const note = document.createElement('span');
   if (way === 'Start a group') {
-    const code = Array.from({ length: 6 }, (_, i) => (i < 3 ? 'ABCDEFGHJKLMNPQRSTUVWXYZ' : '23456789')[Math.floor(Math.random() * (i < 3 ? 24 : 8))]).join('');
     note.append('Group code ', Object.assign(document.createElement('strong'), { textContent: code }), '. Share it with your class or CCA.');
   } else note.textContent = way === 'On my own' ? 'The centre replies to you here.' : "You're in the group. The centre answers all of you at once.";
   const leave = Object.assign(el('button', 'link-btn', 'Leave this role'), { type: 'button' });
   leave.addEventListener('click', () => {
+    keep(card, null);
     card.dataset.left = +card.dataset.left + 1;
     card.classList.remove('is-applied'); go.replaceChildren(...card.orig); label(card);
     go.querySelector('[data-apply]')?.focus();
   });
   go.replaceChildren(tag, note, leave);
   card.classList.add('is-applied'); label(card);
-  dlg.close();
-  tag.setAttribute('tabindex', '-1'); tag.focus();
-});
+  return tag;
+}
 
 /* Places left: "N places left", or "Full" with Apply closed until someone leaves. */
 function label(c) {
@@ -142,6 +156,8 @@ document.querySelectorAll('.vcard').forEach((c) => {
     c.classList.add('is-applied');
   }
   label(c);
+  const how = me && !c.hasAttribute('data-mine') && +c.dataset.left > 0 && mine()[`${c.dataset.at}|${c.dataset.role}`];
+  if (how) applied(c, how);
 });
 
 /* Your sessions: next upcoming dates of roles the student is accepted on. */

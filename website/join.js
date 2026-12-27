@@ -14,6 +14,7 @@ const answer = (q) => {
 const fault = (q) => {
   const v = answer(q), f = inputs(q)[0];
   if (!v) return q.dataset.need || '';
+  if (f.name === 'birthyear') { const y = new Date().getFullYear(); if (!/^\d{4}$/.test(v) || +v < y - 99 || +v > y) return 'Enter a year like 2010.'; if (y - v < 13) return 'You need to be 13 or older to volunteer.'; }
   if (f.type === 'tel' && !/^(\+?65)?[3689]\d{7}$/.test(v.replace(/[\s-]/g, ''))) return 'Enter an 8-digit Singapore number, like 9123 4567.';
   if (f.type === 'password' && v.length < f.minLength) return `Use at least ${f.minLength} characters.`;
   if (f.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return 'Enter an email address like name@example.com.';

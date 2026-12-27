@@ -215,7 +215,7 @@ function deleteFlow() {
   });
   final.addEventListener('click', () => {
     if (type.value.trim() !== 'DELETE') return;
-    ['pfpic', 'pfpicshow', 'pfme', 'reflections', 'pfshare', 'forms'].forEach((k) => sessionStorage.removeItem(k));
+    ['pfpic', 'pfpicshow', 'pfme', 'reflections', 'pfshare', 'forms', 'applied'].forEach((k) => sessionStorage.removeItem(k));
     sessionStorage.setItem('pfdeleted', '1');
     location.reload();
   });

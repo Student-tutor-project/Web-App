@@ -70,6 +70,7 @@ async function myRoles(h, email) {
   post.querySelector('[data-org]').textContent = h.name;
   post.querySelector('[data-signout]').hidden = false;
   document.dispatchEvent(new Event('role-posted')); // draw the saved roles
+  (await import('./applicants.js?v=1')).applicants(sb);
 }
 
 // Real sign-up (only with ?test): make the account, then the application. It waits for an admin's yes.

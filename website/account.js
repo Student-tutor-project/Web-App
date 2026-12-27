@@ -54,7 +54,10 @@ async function route() {
 async function showAccount(session, admin) {
   $("[data-email]").textContent = session.user.email;
   const org = await myOrg(session);
-  $("[data-plain]").hidden = admin || !!org;
+  const { data: via } = org ? {} : await sb.rpc("my_via");
+  const student = !!(via?.profile || session.user.user_metadata?.volunteer);
+  $("[data-student]").hidden = !student;
+  $("[data-plain]").hidden = admin || !!org || student;
   $("[data-admin]").hidden = !admin;
   const fl = $("[data-flash]");
   show("account");

@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=70" />
+  <link rel="stylesheet" href="./demo.css?v=71" />
 </head>
 <body>
   <header class="bar">
@@ -76,6 +76,12 @@
         <p class="post__done" data-done hidden>Posted. Volunteers can see it on the <a href="./roles.html">Volunteer page</a>.</p>
         <div class="post__empty" data-empty><p>You haven't posted a role yet.</p><button type="button" class="btn btn--primary" data-go="new">Post your first role</button></div>
         <ul class="myrole-list" aria-label="Roles you've posted"></ul>
+        <section class="appl" data-appl aria-labelledby="appl-h" hidden>
+          <h3 class="appl__h" id="appl-h">Applicants</h3>
+          <p class="q__err" role="alert" hidden></p>
+          <p data-none>Nobody has applied yet. Students who apply show here.</p>
+          <ul class="myrole-list"></ul>
+        </section>
       </section>
       <section class="mypane" id="pane-new" role="tabpanel" aria-labelledby="tab-new" hidden>
         <form class="step post__form" novalidate>
@@ -106,8 +112,8 @@
     </div>
   </main>
   <script src="./vendor/supabase-2.120.1.js"></script>
-  <script type="module" src="./org-live.js?v=3"></script>
-  <script type="module" src="./join.js?v=33"></script>
+  <script type="module" src="./org-live.js?v=4"></script>
+  <script type="module" src="./join.js?v=34"></script>
   <script type="module" src="./post.js?v=9"></script>
   <script type="module" src="./orgcal.js?v=9"></script>
   <script type="module" src="./hours.js?v=2"></script>

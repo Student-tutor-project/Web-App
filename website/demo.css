@@ -1058,3 +1058,17 @@ dialog.pf__edme{border:0!important;border-radius:var(--card);padding:24px;box-sh
   .climb__art{top:50%;right:16px;width:44px;transform:translateY(-50%)}
 }
 .ways .duo article{box-shadow:0 0 0 1px var(--line)}
+
+/* Real student accounts: groups, hours and applicants */
+.vlive__ok{padding:12px 16px;margin:0 0 20px;border-radius:var(--card);background:var(--tint);color:#0b5c55;font-weight:600}
+.vlive__none{color:var(--text-2);margin:0}.vlive__total{font:700 24px/1.2 var(--display);margin:0 0 8px}.vlive__list{margin:0;padding-left:20px;line-height:1.7}
+.vlive__forms{display:grid;grid-template-columns:1fr 1fr;gap:20px 28px;margin-top:20px}
+.vlive__forms form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 10px;align-items:center}.vlive__forms label,.vlive__forms .q__err{grid-column:1/-1;margin:0}
+.vlive__forms input{min-width:0;min-height:48px;padding:0 14px;border:1px solid #b9c4d0;border-radius:var(--card);background:#fff;font:inherit;color:inherit}
+.appl{margin-top:36px}.appl__h{margin:0 0 12px;font:700 22px/1.2 var(--display)}.appl .step__nav{margin-top:10px}.appl__ok{margin-top:10px}
+@media (max-width:640px){.vlive__forms{grid-template-columns:1fr}}
+
+/* Safety and privacy page */
+.safe__s{max-width:44em;margin:0 0 32px}.safe__s h2{margin:0 0 10px;font:700 24px/1.2 var(--display)}.safe__s ul{margin:0;padding-left:20px;display:grid;gap:8px}.safe__s li,.safe__s p{line-height:1.55;margin-top:0}
+.safe__draft{max-width:44em;padding:14px 18px;margin:0 0 32px;border-radius:var(--card);background:#fff6e3;color:var(--ink)}
+.vlive .board__lead{margin-bottom:16px}.appl .q__err{margin:0 0 12px}.safe__s p{margin-bottom:8px}

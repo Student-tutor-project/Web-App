@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=70" />
+  <link rel="stylesheet" href="./demo.css?v=71" />
 </head>
 <body>
   <header class="bar">
@@ -26,6 +26,7 @@
       <p class="vol__first" data-first hidden>You need a profile to apply. <a href="./volunteer.html">Sign up first</a>, it takes two minutes.</p>
     </div>
     <section class="ok18" data-ok18 aria-label="Consent form" hidden><p></p><div></div></section>
+    <p data-livesay role="status" tabindex="-1" hidden></p>
     <div class="vcols">
         <section class="vcol" aria-labelledby="st-h">
           <h2 id="st-h">Short term</h2><p class="vcol__sub">One-off sessions and holiday weeks</p>
@@ -65,11 +66,24 @@
       <p class="board__lead">Can't go? Tap <strong>Can't make it</strong> and the organisation is told. You get no hours for that session.</p>
       <ul class="vsess__list" data-sesslist></ul>
     </section>
-    <section class="vhours" aria-labelledby="hours-h">
+    <section class="vhours vlive" data-groups aria-labelledby="grp-h" hidden>
+      <h2 id="grp-h">Your groups</h2>
+      <p class="board__lead">Going with friends, a class or a CCA? One person makes the group and shares its code.</p>
+      <ul class="myrole-list" data-grouplist></ul>
+      <div class="vlive__forms">
+        <form data-newgroup novalidate><label class="q__l" for="g-name">Make a group</label><input id="g-name" type="text" maxlength="60" autocomplete="off" placeholder="Group name" /><button type="submit" class="btn btn--quiet btn--small">Make group</button><p class="q__err" role="alert" hidden></p></form>
+        <form data-joingroup novalidate><label class="q__l" for="g-code">Join with a code</label><input id="g-code" type="text" maxlength="9" autocomplete="off" placeholder="ABC-234" /><button type="submit" class="btn btn--quiet btn--small">Join group</button><p class="q__err" role="alert" hidden></p></form>
+      </div>
+    </section>
+    <section class="vhours vlive" data-live aria-labelledby="lh-h" hidden>
+      <h2 id="lh-h">Your approved hours</h2>
+      <div data-livehours></div>
+    </section>
+    <section class="vhours" data-demo aria-labelledby="hours-h">
       <h2 id="hours-h">Your hours</h2>
       <p class="board__lead">The organisation approves them after each session. See them in your <a href="./portfolio.html">portfolio</a>.</p>
     </section>
-    <p class="demo-note">This is a demo. Applying holds a place and a full role closes, but nothing is sent or saved. You are shown as accepted on Homework club helpers and on any role posted in this tab.</p>
+    <p class="demo-note" data-demo>This is a demo. Applying holds a place and a full role closes, but nothing is sent or saved. You are shown as accepted on Homework club helpers and on any role posted in this tab.</p>
   </main>
   <dialog class="apply" aria-labelledby="apply-h">
     <form method="dialog" novalidate>
@@ -81,6 +95,16 @@
       <div class="step__nav"><button type="submit" class="btn btn--primary" value="apply">Apply</button><button type="button" class="btn btn--quiet" data-cancel>Cancel</button></div>
     </form>
   </dialog>
+  <dialog class="apply" data-liveapply aria-labelledby="la-h">
+    <form method="dialog" novalidate>
+      <p class="apply__at" data-at></p>
+      <h2 id="la-h" data-title></h2>
+      <fieldset class="q"><legend>Who is applying?<small data-grouphint></small></legend><div class="chips"></div></fieldset>
+      <div class="q"><label class="q__l" for="la-note">Note to the organisation (optional)<small>Leave out phone numbers and social media</small></label><input id="la-note" name="note" type="text" maxlength="300" autocomplete="off" /></div>
+      <p class="q__err" role="alert" hidden></p>
+      <div class="step__nav"><button type="submit" class="btn btn--primary">Apply</button><button type="button" class="btn btn--quiet" data-cancel>Cancel</button></div>
+    </form>
+  </dialog>
   <dialog class="apply" data-cant aria-labelledby="cant-h">
     <form method="dialog" novalidate>
       <p class="apply__at" data-cwhen></p>
@@ -90,6 +114,6 @@
       <div class="step__nav"><button type="submit" class="btn btn--primary">Tell the organisation</button><button type="button" class="btn btn--quiet" data-ccancel>Cancel</button></div>
     </form>
   </dialog>
-  <script type="module" src="./roles.js?v=36"></script>
+  <script type="module" src="./roles-boot.js?v=1"></script>
 </body>
 </html>

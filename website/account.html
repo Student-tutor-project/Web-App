@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=70" />
+  <link rel="stylesheet" href="./demo.css?v=71" />
   <link rel="stylesheet" href="./account.css?v=3" />
 </head>
 <body>
@@ -109,6 +109,7 @@
         <p>You're signed in as <strong data-email></strong>.</p>
         <div class="acct__org" data-org hidden><p><strong data-orgname></strong> <span class="tag" data-orgstate></span></p><p class="acct__note" data-orgsay></p><div class="step__nav"><a class="btn btn--primary" href="./centre.html" data-orggo>Open My roles</a></div></div>
         <p class="acct__note" data-plain>Student accounts aren't open yet. We'll let you know when they are.</p>
+        <div class="acct__org" data-student hidden><p>Find roles, apply and see your approved hours.</p><div class="step__nav"><a class="btn btn--primary" href="./roles.html">Find volunteering</a></div></div>
         <p class="acct__ok" role="status" data-flash hidden></p>
         <div class="acct__2fa" data-2fa hidden>
           <div class="admin__head"><h3 class="admin__h3">Two-step log in (2FA)</h3><span class="tag" data-2fastate></span></div>
@@ -141,6 +142,6 @@
     </div>
   </main>
   <script src="./vendor/supabase-2.120.1.js"></script>
-  <script type="module" src="./account.js?v=5"></script>
+  <script type="module" src="./account.js?v=6"></script>
 </body>
 </html>
