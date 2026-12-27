@@ -46,10 +46,12 @@ function addSignout(panel) {
 document.addEventListener('click', async (e) => {
   if (!e.target.closest('[data-signout]')) return;
   await sb.auth.signOut();
+  try { sessionStorage.removeItem('org'); } catch { /* private mode */ }
   location.href = './account.html';
 });
 
 async function myRoles(h, email) {
+  try { sessionStorage.setItem('org', h.name); } catch { /* private mode */ } // names the attendance records and downloads
   window.orgRoles = h.roles.map(card);
   window.orgLive = {
     async post(role) {
@@ -96,7 +98,7 @@ function signUp() {
     }
     const { error: e2 } = await sb.rpc('apply_organisation', { p_name: name, p_contact: contact, p_phone: phone });
     if (e2) { err.textContent = `Your account is made, but the application didn't save: ${says(e2)}. Log in to try again.`; return; }
-    waiting(await home(), email);
+    waiting((await home()) || { name, status: 'pending' }, email);
   }, true);
 }
 

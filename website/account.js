@@ -5,6 +5,8 @@
 // AND a session that passed 2FA (see supabase/migrations/20261217000000_admin_2fa.sql).
 const SUPABASE_URL = "https://jyznsezzathcxoutpglt.supabase.co";
 const SUPABASE_KEY = "sb_publishable_UO-oEjStXmfdChhePoDyiQ_de7VTTZM"; // publishable: safe in the page
+// Read the emailed link before the client clears it from the address bar.
+const fromLink = new URLSearchParams(location.hash.slice(1));
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -24,15 +26,19 @@ async function busy(form, fn) {
   try { await fn(); } finally { btns.forEach((b) => { b.disabled = false; }); }
 }
 
-let recovering = false, pendingPass = null, isAdmin = false, flash = "";
+let recovering = fromLink.get("type") === "recovery", pendingPass = null, isAdmin = false, flash = "";
 
 const totp = async () => ((await sb.auth.mfa.listFactors()).data?.totp || []).find((x) => x.status === "verified");
 
 // Work out which screen to show from the current session.
 async function route() {
-  if (recovering) return show("newpass");
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) return show("login");
+  if (!session) {
+    show("login");
+    if (fromLink.has("error")) { fromLink.delete("error"); fail($('[data-view="login"]'), "That email link has expired or was already used. Ask for a new one."); }
+    return;
+  }
+  if (recovering) return show("newpass");
   // Anyone with 2FA on types their code before anything else (the database checks this too).
   const { data: lvl } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
   if (lvl?.nextLevel === "aal2" && lvl.currentLevel !== "aal2") {
@@ -112,7 +118,13 @@ $('[data-view="login"]').addEventListener("submit", (e) => {
 });
 
 // Log in with a one-time emailed code (no password). Only existing accounts get a code.
-$('[data-view="codelogin"]').addEventListener("submit", (e) => {
+const codeForm = $('[data-view="codelogin"]');
+function resetCode() {
+  codeForm.code.value = ""; $("[data-codebox]").hidden = true; $("[data-codebtn]").textContent = "Email me a code";
+  $$(".acct__err, .acct__ok", codeForm).forEach((x) => { x.hidden = true; });
+}
+$("[data-resend]").addEventListener("click", () => { resetCode(); codeForm.requestSubmit(); });
+codeForm.addEventListener("submit", (e) => {
   e.preventDefault();
   const f = e.target, box = $("[data-codebox]", f), btn = $("[data-codebtn]", f);
   busy(f, async () => {
@@ -282,8 +294,8 @@ $("[data-2fa]").addEventListener("click", async (e) => {
 // ---- Small buttons ----
 document.addEventListener("click", async (e) => {
   const go = e.target.closest("[data-go]");
-  if (go) return show(go.dataset.go);
-  if (e.target.closest("[data-signout]")) { await sb.auth.signOut(); show("login"); }
+  if (go) { if (go.dataset.go === "codelogin") resetCode(); return show(go.dataset.go); }
+  if (e.target.closest("[data-signout]")) { recovering = enrolling = false; pendingPass = null; await sb.auth.signOut(); show("login"); }
 });
 
 // ---- For admins: access codes and organisations ----

@@ -168,7 +168,7 @@ const err = (q, msg) => {
   p.textContent = msg;
 };
 const answer = (q) => { const x = [...q.querySelectorAll('input')]; return /radio|checkbox/.test(x[0].type) ? x.find((i) => i.checked)?.value || '' : x[0].value.trim(); };
-[form].forEach((f) => f.addEventListener('input', (e) => { const q = e.target.closest('.q'); if (q?.querySelector('.q__err') && answer(q)) err(q, ''); }));
+form.addEventListener('input', (e) => { const q = e.target.closest('.q'); if (q?.querySelector('.q__err') && answer(q)) err(q, ''); });
 /* Post a role in 3 short steps: What, When, Who and where. Each step is checked before the next. */
 const psteps = [...form.querySelectorAll('.pstep')], pbars = [...form.querySelectorAll('.bars i')], pwhere = form.querySelector('[data-pwhere]');
 const PNAMES = ['What', 'When', 'Who and where'];

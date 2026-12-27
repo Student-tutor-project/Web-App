@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=69" />
+  <link rel="stylesheet" href="./demo.css?v=70" />
 </head>
 <body>
   <header class="bar">
@@ -35,7 +35,7 @@
         <h2 tabindex="-1">Create an account</h2>
         <div class="q" data-name="Your name" data-need="Enter your name."><label class="q__l" for="name">Your name<small>Centres only see your first name</small></label><input id="name" name="name" type="text" autocomplete="name" maxlength="120" /></div>
         <div class="q" data-name="Email" data-need="Enter your email address."><label class="q__l" for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" /></div>
-        <div class="q" data-name="Password" data-need="Enter a password of at least 8 characters."><label class="q__l" for="password">Password<small>At least 8 characters. This is a demo, so please don't use a real password</small></label><input id="password" name="password" type="password" autocomplete="new-password" maxlength="120" /></div>
+        <div class="q" data-name="Password" data-need="Enter a password of at least 8 characters."><label class="q__l" for="password">Password<small>At least 8 characters. This is a demo, so please don't use a real password</small></label><input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="120" /></div>
         <div class="step__nav"><button type="submit" class="btn btn--primary" data-next>Continue</button></div>
       </section>
       <section class="step" hidden>
@@ -62,6 +62,6 @@
       <p class="demo-note">This was a demo, so nothing was sent or saved.</p>
     </div>
   </main>
-  <script type="module" src="./join.js?v=32"></script>
+  <script type="module" src="./join.js?v=33"></script>
 </body>
 </html>

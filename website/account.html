@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" crossorigin href="./assets/style-DfSl7PMd.css">
-  <link rel="stylesheet" href="./demo.css?v=69" />
+  <link rel="stylesheet" href="./demo.css?v=70" />
   <link rel="stylesheet" href="./account.css?v=3" />
 </head>
 <body>
@@ -43,7 +43,7 @@
         <h2 tabindex="-1">Log in with a code</h2>
         <p>We'll email you a one-time code. Type it here to log in.</p>
         <div class="q"><label class="q__l" for="c-email">Email</label><input id="c-email" name="email" type="email" autocomplete="username" maxlength="120" required /></div>
-        <div class="q" data-codebox hidden><label class="q__l" for="c-code">The code in the email<small>It works once, for a few minutes</small></label><input id="c-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" /></div>
+        <div class="q" data-codebox hidden><label class="q__l" for="c-code">The code in the email<small>It works once, for a few minutes</small></label><input id="c-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" /><button type="button" class="link-btn" data-resend>Send a new code</button></div>
         <p class="acct__err" role="alert" hidden></p>
         <p class="acct__ok" role="status" hidden>Code sent. Check your inbox (and spam).</p>
         <div class="step__nav"><button type="submit" class="btn btn--primary" data-codebtn>Email me a code</button><button type="button" class="btn btn--quiet" data-go="login">Use a password instead</button></div>
@@ -141,6 +141,6 @@
     </div>
   </main>
   <script src="./vendor/supabase-2.120.1.js"></script>
-  <script type="module" src="./account.js?v=4"></script>
+  <script type="module" src="./account.js?v=5"></script>
 </body>
 </html>

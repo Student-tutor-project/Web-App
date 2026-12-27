@@ -45,6 +45,7 @@ const err = $('[data-err]'), form = $('[data-send]');
 
 function seed() {
   n = 0;
+  Object.keys(links).filter((k) => links[k].chat).forEach((k) => { links[k].on = false; });   // links to the chats being replaced
   const peers = Object.keys(PEOPLE).filter((p) => PEOPLE[p] === band);
   chats = [
     { id: ++n, kind: 'centre', title: CENTRE, sub: 'Staff: ' + STAFF.map((s) => s[0]).join(', '), members: STAFF.map((s) => s[0]), blocked: 0,
@@ -93,7 +94,8 @@ function renderList() {
 }
 $('[data-q]').addEventListener('input', renderList);
 
-function renderMsgs() {
+// keep: something changed in the background, so leave someone who has scrolled up where they are
+function renderMsgs(keep = false) {
   const out = [];
   let day = '';
   open.msgs.filter(sees).forEach((m) => {
@@ -107,9 +109,9 @@ function renderMsgs() {
     li.append(m.kind ? formCard(m) : el('p', { textContent: m.text }), meta);
     out.push(li);
   });
+  const wrap = msgs.parentElement, top = wrap.scrollTop, stay = keep && wrap.scrollHeight - top - wrap.clientHeight > 80;
   msgs.replaceChildren(...out);
-  const wrap = msgs.parentElement;
-  wrap.scrollTop = wrap.scrollHeight;
+  wrap.scrollTop = stay ? top : wrap.scrollHeight;
 }
 
 function show(c) {
@@ -154,10 +156,10 @@ form.addEventListener('submit', (e) => {
   const c = open, mine = { who: viewer(), text, ts: new Date(), st: 'sent' };
   c.msgs.push(mine);
   form.reset(); renderMsgs(); renderList();
-  const set = (st) => { mine.st = st; if (open === c) renderMsgs(); renderList(); };
+  const set = (st) => { mine.st = st; if (open === c) renderMsgs(true); renderList(); };
   setTimeout(() => set('delivered'), 700);
   setTimeout(() => set('read'), 2400);
-  if (c.kind === 'centre' && role === 'student') setTimeout(() => { c.msgs.push({ who: c.members[0], text: 'Thanks, noted. A staff member will reply in this chat shortly.', ts: new Date() }); if (open === c) renderMsgs(); else c.unread = (c.unread || 0) + 1; renderList(); }, 2800);
+  if (c.kind === 'centre' && role === 'student') setTimeout(() => { c.msgs.push({ who: c.members[0], text: 'Thanks, noted. A staff member will reply in this chat shortly.', ts: new Date() }); if (open === c) renderMsgs(true); else c.unread = (c.unread || 0) + 1; renderList(); }, 2800);
 });
 
 function report(auto) {
@@ -213,10 +215,12 @@ function joinWith(person, code) {
   const l = links[code];
   if (!l || !l.on || l.expires <= Date.now()) return { ok: false, msg: 'That link isn\'t valid, or it has been turned off or expired.' };
   const c = l.chat;
+  const mine = person === 'me' && (c || chats.find((x) => x.from === code));
+  if (mine) return { ok: true, msg: "You're already in this chat.", chat: mine };
   if (!c) {   // a sample link from someone else
     if (person === 'me' && l.sample.band !== band && !l.sample.staff) return { ok: false, msg: 'That group is for people in a different age band. Adults and under-18s can\'t join the same group unless centre staff are in it.' };
     const g = l.sample;
-    chats.push({ id: ++n, kind: 'group', title: g.title, members: [...g.members], blocked: 0, band: g.band, staff: false, msgs: [{ sys: true, text: 'You joined this group.' }] });
+    chats.push({ id: ++n, from: code, kind: 'group', title: g.title, members: [...g.members], blocked: 0, band: g.band, staff: false, msgs: [{ sys: true, text: 'You joined this group.' }] });
     return { ok: true, msg: 'Joined.', chat: chats.at(-1) };
   }
   if (bandOf(person) !== c.band && !c.staff) return { ok: false, msg: `${person === 'me' ? 'You' : person} can't join: adults and under-18s can only be in a group together if centre staff are in it.` };
@@ -244,6 +248,7 @@ fNew.addEventListener('submit', (e) => {
   chats.push(c); newLink(c);
   dlgNew.close(); show(c); openLink();
 });
+fNew.elements.code.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('[data-join]').click(); } });   // Enter here means Join, not Start chat
 $('[data-join]').addEventListener('click', () => {
   const raw = fNew.elements.code.value.trim();
   const code = (raw.match(/[?&]join=([A-Za-z0-9]+)/)?.[1] || raw).toUpperCase();
