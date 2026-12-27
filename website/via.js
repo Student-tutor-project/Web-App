@@ -1,6 +1,6 @@
 // VIA hours shared by the home page and the portfolio. Approved sessions only.
 // Until an organisation approves attendance in this tab, the demo shows sample hours and says so.
-import { hoursFor } from './attendance.js';
+import { hoursFor, strengths } from './attendance.js';
 export const ME = 'Aisha T.'; // demo student: the first sample volunteer
 export const read = (k, d) => { try { return JSON.parse(sessionStorage.getItem(k) || d); } catch { return JSON.parse(d); } };
 export const day = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -15,6 +15,9 @@ const sample = () => {
   const rec = (info, date) => [`${info.title}|${date}`, { approved: true, info, rows: { [ME]: { s: 'present' } } }];
   return Object.fromEntries([rec(maths, at(6, 2)), rec(read2, at(5, 5)), rec(maths, at(4, 2)), rec(maths, at(2, 2)), rec(maths, at(1, 2)), rec(read2, at(1, 5))]);
 };
+
+// Sample feedback, shown only beside the sample hours.
+const SAMPLE_FB = [['Patient'], ['Encouraging', 'Patient'], ['Explains clearly', 'Patient'], ['Well prepared'], ['Patient', 'Explains clearly'], ['Encouraging']];
 
 export function myHours() {
   const group = (att) => {
@@ -32,8 +35,12 @@ export function myHours() {
   const own = group(read('attendance', '{}')), roles = own.length ? own : group(sample());
   const subjects = new Map();
   roles.forEach((r) => subjects.set(r.subject || 'Other', (subjects.get(r.subject || 'Other') || 0) + r.hours));
+  // Strengths organisations picked, counted over approved sessions the student attended. Most often first.
+  const all = strengths(), praise = new Map();
+  const got = own.length ? roles.flatMap((r) => r.dates.map((d) => all[`${r.title}|${d}|${ME}`] || [])) : SAMPLE_FB;
+  got.flat().forEach((s) => praise.set(s, (praise.get(s) || 0) + 1));
   return {
-    sample: !own.length, roles, subjects: new Map([...subjects].sort((a, b) => b[1] - a[1])),
+    praise: [...praise].sort((a, b) => b[1] - a[1]), sample: !own.length, roles, subjects: new Map([...subjects].sort((a, b) => b[1] - a[1])),
     total: roles.reduce((n, r) => n + r.hours, 0), sessions: roles.reduce((n, r) => n + r.dates.length, 0),
   };
 }

@@ -2,7 +2,7 @@
 // Absences never show. Demo: data comes from this tab's attendance sheets.
 import { testimonials } from './attendance.js';
 import { ME, books, cover, look, read, day, hrs, myHours } from './via.js';
-import { renderRecord } from './record.js?v=2';
+import { renderRecord } from './record.js?v=3';
 const $ = (s) => document.querySelector(s);
 const el = (tag, cls = '', text = '') => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
 const fmt = (s, o = { day: 'numeric', month: 'short', year: 'numeric' }) => day(s).toLocaleDateString('en-SG', o);
@@ -43,6 +43,9 @@ function render() {
   mine = myHours();
   const roles = new Map(mine.roles.map((r) => [r.title, r]));
   $('[data-sample]').hidden = !mine.sample;
+
+  $('[data-str]').hidden = !mine.praise.length;
+  $('[data-strlist]').replaceChildren(...mine.praise.map(([s, n]) => { const li = el('li'); li.append(el('strong', '', s), el('span', '', n === 1 ? 'once' : `${n} times`)); return li; }));
 
   const list = $('[data-list]');
   let total = 0, sessions = 0;

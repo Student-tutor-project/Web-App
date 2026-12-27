@@ -47,6 +47,7 @@
   .rec__table tfoot td{font-size:12pt}
   .rec__notes{margin-top:6mm}
   .rec__notes h2,.rec__verify h2{margin:0 0 3mm;font:600 8pt "Schibsted Grotesk",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#14213d;padding-bottom:1.5mm;border-bottom:.5pt solid #b9c4d0}
+  .rec__str{margin:0 0 4mm}
   .rec__note{break-inside:avoid;page-break-inside:avoid;margin:0 0 4mm}
   .rec__note h3{margin:0 0 1.5mm;font-size:10.5pt;font-weight:600}
   .rec__note blockquote{margin:0 0 2mm;padding:0 0 0 4mm;border-left:2pt solid #0b7f74}

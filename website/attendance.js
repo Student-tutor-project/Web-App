@@ -143,27 +143,47 @@ export function open(role, date, done = () => {}) {
   box.showModal();
 }
 
-// Testimonials: optional, written by the organisation for each volunteer once a role has approved sessions.
-const TKEY = 'testimonials';
-export const testimonials = () => { try { return JSON.parse(sessionStorage.getItem(TKEY) || '{}'); } catch { return {}; } };
-export function openTestimonials(role) {
-  const all = testimonials(), box = dialog(), form = el('form');
+// Feedback: optional, given by the organisation after an approved session. No scores and nothing negative:
+// up to 3 strengths per student per session, plus a few written lines (a testimonial) per role.
+const TKEY = 'testimonials', SKEY = 'strengths', MAX = 3;
+export const STRENGTHS = ['Patient', 'Well prepared', 'Explains clearly', 'Encouraging', 'Good listener', 'Works well in a team'];
+const load = (k) => { try { return JSON.parse(sessionStorage.getItem(k) || '{}'); } catch { return {}; } };
+export const testimonials = () => load(TKEY);
+export const strengths = () => load(SKEY); // "role|date|name" -> ['Patient', ...]
+export function openFeedback(role, date) {
+  const notes = testimonials(), picks = strengths(), rec = read()[keyOf(role, date)], box = dialog(), form = el('form');
   form.noValidate = true; form.method = 'dialog';
-  form.append(Object.assign(el('h2', '', `Testimonials: ${role.title}`), { id: 'att-h' }),
-    el('p', 'att__lead', 'Optional. A few lines about each student. They show on the student\'s portfolio with your organisation\'s name.'));
+  form.append(el('p', 'apply__at', `${day(date).toLocaleDateString('en-SG', { weekday: 'long', day: 'numeric', month: 'long' })}, ${role.time}`),
+    Object.assign(el('h2', '', `Feedback: ${role.title}`), { id: 'att-h' }),
+    el('p', 'att__lead', `Optional. Pick up to ${MAX} strengths you saw in this session. They show on the student's portfolio.`));
   const list = el('ul', 'att__list'), boxes = {};
-  roster(role).forEach((name) => {
-    const li = el('li', 'att__row'), l = el('label', 'att__reason'), t = Object.assign(document.createElement('textarea'), { rows: 3, maxLength: 400, value: all[`${role.title}|${name}`] || '' });
-    l.append(name, t); li.append(l); list.append(li); boxes[name] = t;
+  // Only students who came: absences never reach the portfolio, and nor does feedback for them.
+  roster(role).filter((name) => hoursFor(rec?.rows?.[name], length(role)) > 0).forEach((name) => {
+    const li = el('li', 'att__row att__fb'), f = el('fieldset', 'att__pick'), had = picks[`${keyOf(role, date)}|${name}`] || [];
+    f.append(el('legend', 'att__name', name));
+    const ticks = STRENGTHS.map((s) => {
+      const l = el('label', 'opt'), c = Object.assign(el('input'), { type: 'checkbox', value: s, checked: had.includes(s) });
+      l.append(c, el('span', '', s)); f.append(l); return c;
+    });
+    const cap = () => { const full = ticks.filter((c) => c.checked).length >= MAX; ticks.forEach((c) => { c.disabled = full && !c.checked; }); };
+    f.addEventListener('change', cap); cap();
+    const l = el('label', 'att__reason'), t = Object.assign(document.createElement('textarea'), { rows: 2, maxLength: 400, value: notes[`${role.title}|${name}`] || '' });
+    l.append(`A few lines about ${name} (optional)`, t); li.append(f, l); list.append(li); boxes[name] = { ticks, t };
   });
-  const nav = el('div', 'step__nav'), save = Object.assign(el('button', 'btn btn--primary', 'Save'), { type: 'submit' }), close = Object.assign(el('button', 'btn btn--quiet', 'Close'), { type: 'button' });
-  nav.append(save, close); form.append(list, nav);
+  const any = !!list.children.length;
+  const nav = el('div', 'step__nav'), save = Object.assign(el('button', 'btn btn--primary', 'Save feedback'), { type: 'submit' }), close = Object.assign(el('button', 'btn btn--quiet', 'Close'), { type: 'button' });
+  if (any) nav.append(save);
+  nav.append(close); form.append(any ? list : el('p', 'att__note', 'No students attended this session.'), nav);
   close.addEventListener('click', () => box.close());
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const next = testimonials();
-    Object.entries(boxes).forEach(([n, t]) => { const v = t.value.trim(), k = `${role.title}|${n}`; if (v) next[k] = v; else delete next[k]; });
-    try { sessionStorage.setItem(TKEY, JSON.stringify(next)); } catch { /* demo only */ }
+    const n = testimonials(), p = strengths();
+    Object.entries(boxes).forEach(([name, { ticks, t }]) => {
+      const v = t.value.trim(), k = `${role.title}|${name}`, sk = `${keyOf(role, date)}|${name}`, on = ticks.filter((c) => c.checked).map((c) => c.value);
+      if (v) n[k] = v; else delete n[k];
+      if (on.length) p[sk] = on; else delete p[sk];
+    });
+    try { sessionStorage.setItem(TKEY, JSON.stringify(n)); sessionStorage.setItem(SKEY, JSON.stringify(p)); } catch { /* demo only */ }
     box.close();
   });
   box.replaceChildren(form); box.showModal();

@@ -77,9 +77,10 @@ export function renderRecord(box, { mine, prof, photo, shared }) {
 
   // Testimonials and reflections, only where written
   const notes = roles.map((r, i) => ({ r, i, tm: tms[`${r.title}|${ME}`], rf: refl[r.title] })).filter((x) => x.tm || x.rf);
-  if (notes.length) {
+  if (notes.length || mine.praise.length) {
     const s = el('section', 'rec__notes');
-    s.append(el('h2', '', 'Testimonials and reflections'));
+    s.append(el('h2', '', 'Feedback and reflections'));
+    if (mine.praise.length) s.append(el('p', 'rec__str', `Strengths noted by organisations: ${mine.praise.map(([n, c]) => `${n} (${c === 1 ? 'once' : `${c} times`})`).join(', ')}.`));
     notes.forEach(({ r, i, tm, rf }) => {
       const a = el('article', 'rec__note');
       a.append(el('h3', '', `${i + 1}. ${r.title}, ${r.org}`));

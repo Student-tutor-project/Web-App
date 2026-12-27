@@ -1,6 +1,6 @@
 // My roles: a card per role posted (right), and a month calendar of every date (left, in place of the intro).
 // Reads the database roles when signed in (window.orgRoles), else this tab's demo roles.
-import { open as openSheet, openTestimonials, status as attStatus } from './attendance.js';
+import { open as openSheet, openFeedback, status as attStatus } from './attendance.js';
 import { cantMake } from './absence.js';
 const box = document.querySelector('[data-orgcal]');
 const grid = box.querySelector('.datecal__grid'), title = box.querySelector('.datecal__month'), out = box.querySelector('.orgcal__day');
@@ -87,7 +87,7 @@ function show() {
     const att = Object.assign(document.createElement('button'), { type: 'button', className: 'btn btn--quiet btn--small orgcal__att', textContent: st === 'approved' ? 'Attendance approved. View' : 'Take attendance', disabled: st === 'future' });
     att.addEventListener('click', () => openSheet(r, chosen, draw));
     li.append(att);
-    if (st === 'approved') { const tm = Object.assign(document.createElement('button'), { type: 'button', className: 'link-btn', textContent: 'Write testimonials (optional)' }); tm.addEventListener('click', () => openTestimonials(r)); li.append(tm); }
+    if (st === 'approved') { const tm = Object.assign(document.createElement('button'), { type: 'button', className: 'link-btn', textContent: 'Give feedback (optional)' }); tm.addEventListener('click', () => openFeedback(r, chosen)); li.append(tm); }
     if (st === 'future') li.append(t('orgcal__meta', 'Opens on the day'));
     list.append(li);
   });
