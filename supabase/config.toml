@@ -2,3 +2,7 @@
 [functions.centre-emails]
 # The database trigger calls this with a shared secret header instead of a user JWT.
 verify_jwt = false
+
+[functions.via-reminders]
+# The reminder timer calls this with a shared secret header instead of a user JWT.
+verify_jwt = false
