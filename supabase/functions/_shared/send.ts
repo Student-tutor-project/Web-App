@@ -5,10 +5,12 @@ export type Mail = {
   subject: string;
   html: string;
   text: string;
+  /** Resend drops a second email with the same key for 24 hours. */
+  key?: string;
 };
 
 const API_KEY = Deno.env.get("RESEND_API_KEY") ?? "";
-const FROM = Deno.env.get("EMAIL_FROM") ?? "Student Tutor <onboarding@resend.dev>";
+const FROM = Deno.env.get("EMAIL_FROM") ?? "Rung <onboarding@resend.dev>";
 const REPLY_TO = Deno.env.get("EMAIL_REPLY_TO") ?? undefined;
 
 export async function sendMail(m: Mail): Promise<void> {
@@ -23,7 +25,8 @@ export async function sendMail(m: Mail): Promise<void> {
   if (REPLY_TO) body.reply_to = REPLY_TO;
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${API_KEY}`, "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${API_KEY}`, "Content-Type": "application/json",
+      ...(m.key ? { "Idempotency-Key": m.key } : {}) },
     body: JSON.stringify(body),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
