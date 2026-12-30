@@ -1,7 +1,7 @@
 // Volunteer page: pick short- or long-term roles, apply alone or as a group. Demo only: nothing is sent or saved.
-// A role closes when every place is taken (no waitlist) and reopens if someone leaves.
-// "Your sessions" lists the student's upcoming sessions with a "Can't make it" button for each.
+// A full role takes a waitlist. "Your sign-ups" (signups.js) shows each request and its status.
 import { ME, cantMake, setCantMake, undoCantMake } from './absence.js';
+import { show, isLate } from './signups.js?v=1';
 import { formOf, mayStart } from './consent.js';
 let me = null;
 try { me = JSON.parse(sessionStorage.getItem('profile') || 'null'); } catch { /* no profile */ }
@@ -82,14 +82,15 @@ const err = (q, on) => {
   e.textContent = on ? q.dataset.need : ''; e.hidden = !on;
 };
 
-document.querySelectorAll('[data-apply]').forEach((b) => b.addEventListener('click', () => {
+document.querySelectorAll('[data-apply]').forEach((b) => b.addEventListener('click', () => askFor(b.closest('.vcard'))));
+function askFor(c) {
   if (!me) { location.href = './volunteer.html'; return; }
-  card = b.closest('.vcard');
+  card = c;
   dlg.querySelector('[data-title]').textContent = card.dataset.role;
   dlg.querySelector('[data-at]').textContent = card.dataset.at;
   f.reset(); depend(); f.querySelectorAll('.q').forEach((q) => err(q, false));
   dlg.showModal();
-}));
+}
 dlg.querySelector('[data-cancel]').addEventListener('click', () => dlg.close());
 
 f.addEventListener('submit', (e) => {
@@ -101,108 +102,95 @@ f.addEventListener('submit', (e) => {
   });
   if (bad) return bad.querySelector('input').focus();
   const way = f.elements.group.value;
-  if (+card.dataset.left === 0) { dlg.close(); return label(card); } // filled while the form was open
   const code = way === 'Start a group' ? Array.from({ length: 6 }, (_, i) => (i < 3 ? 'ABCDEFGHJKLMNPQRSTUVWXYZ' : '23456789')[Math.floor(Math.random() * (i < 3 ? 24 : 8))]).join('') : '';
   keep(card, { way, code });
-  const tag = applied(card, { way, code });
   dlg.close();
+  refresh();
+  const tag = card.querySelector('.su__pill');
   tag.setAttribute('tabindex', '-1'); tag.focus();
 });
 
-/* Applications stay in this tab, so a refresh or a visit to another page keeps them. */
-function mine() { try { return JSON.parse(sessionStorage.getItem('applied') || '{}'); } catch { return {}; } }
+/* Applications, drop-outs and the organisation's demo decisions stay in this tab. */
+const load = (k) => { try { return JSON.parse(sessionStorage.getItem(k) || '{}'); } catch { return {}; } };
+const save = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* demo only */ } };
+const keyOf = (c) => `${c.dataset.at}|${c.dataset.role}`;
 function keep(c, how) {
-  const all = mine(), k = `${c.dataset.at}|${c.dataset.role}`;
-  if (how) all[k] = how; else delete all[k];
-  try { sessionStorage.setItem('applied', JSON.stringify(all)); } catch { /* demo only */ }
+  const all = load('applied'), gone = load('dropped'), k = keyOf(c);
+  if (how) { all[k] = how; delete gone[k]; save('dropped', gone); } else delete all[k];
+  save('applied', all);
 }
-function applied(card, { way, code }) {
-  const go = card.querySelector('.vcard__go');
-  card.dataset.left = +card.dataset.left - 1; // applying holds a place; a decline or leaving gives it back
-  const tag = Object.assign(document.createElement('span'), { className: 'tag', textContent: 'Waiting for the centre' });
-  const note = document.createElement('span');
-  if (way === 'Start a group') {
-    note.append('Group code ', Object.assign(document.createElement('strong'), { textContent: code }), '. Share it with your class or CCA.');
-  } else note.textContent = way === 'On my own' ? 'The centre replies to you here.' : "You're in the group. The centre answers all of you at once.";
-  const leave = Object.assign(el('button', 'link-btn', 'Leave this role'), { type: 'button' });
-  leave.addEventListener('click', () => {
-    keep(card, null);
-    card.dataset.left = +card.dataset.left + 1;
-    card.classList.remove('is-applied'); go.replaceChildren(...card.orig); label(card);
-    go.querySelector('[data-apply]')?.focus();
-  });
-  go.replaceChildren(tag, note, leave);
-  card.classList.add('is-applied'); label(card);
-  return tag;
+/* approved | pending | waitlisted | declined | dropped, or '' when the student hasn't asked */
+function statusOf(c) {
+  const k = keyOf(c);
+  if (load('dropped')[k]) return 'dropped';
+  const asked = load('applied')[k], said = load('decisions')[`${c.dataset.role}|${ME}`];
+  const seeded = c.hasAttribute('data-seeded') && !asked;
+  if (!asked && !seeded) return '';
+  if (said && said !== 'waiting') return said;
+  if (seeded && !said) return 'approved';
+  return +c.dataset.left > 0 ? 'pending' : 'waitlisted';
 }
 
-/* Places left: "N places left", or "Full" with Apply closed until someone leaves. */
+/* One card per role: its places, and either Apply, Join waitlist or where the request stands. */
 function label(c) {
-  const n = +c.dataset.left, top = c.querySelector('.vcard__left'), go = c.querySelector('.vcard__go');
+  const n = +c.dataset.left, top = c.querySelector('.vcard__left'), go = c.querySelector('.vcard__go'), s = statusOf(c);
   top.textContent = n ? `${n} place${n === 1 ? '' : 's'} left` : 'Full';
   top.classList.toggle('is-full', !n);
-  if (c.classList.contains('is-applied') || c.hasAttribute('data-mine')) return;
-  c.classList.toggle('is-full', !n);
-  if (!n) go.replaceChildren(el('span', 'tag tag--full', 'Closed'), el('span', '', 'All places are taken. It reopens if someone drops out.'));
-  else if (go.querySelector('.tag--full')) go.replaceChildren(...c.orig);
+  const asked = !!s && s !== 'dropped';
+  c.classList.toggle('is-applied', asked);
+  c.classList.toggle('is-full', !n && !asked);
+  if (asked) {
+    const how = load('applied')[keyOf(c)];
+    go.replaceChildren(el('span', `su__pill su__pill--${s}`, { approved: 'Approved', pending: 'Pending', waitlisted: 'Waitlisted', declined: 'Not this time' }[s]),
+      Object.assign(el('a', 'link-btn', 'See your sign-ups'), { href: '#signups' }));
+    if (how?.way === 'Start a group') go.append(el('span', 'vcard__code', `Group code ${how.code}. Share it with your class or CCA.`));
+  } else {
+    go.replaceChildren(...c.orig);
+    const b = go.querySelector('[data-apply]');
+    if (b) b.textContent = n ? 'Apply' : 'Join waitlist';
+  }
 }
-document.querySelectorAll('.vcard').forEach((c) => {
+
+/* Your sign-ups */
+function item(c) {
+  const at = c.dataset.at.split(',')[0], dates = c.dataset.dates.split(',').filter(Boolean);
+  const text = c.dataset.time || c.querySelector('.vcard__dl dd').textContent;
+  const m = /(\d+)(?:[.:](\d+))?\s*(am|pm)?\s*to\s*(\d+)(?:[.:]\d+)?\s*(am|pm)/.exec(text);
+  const hour = m ? (+m[1] % 12) + ((m[3] || m[5]) === 'pm' ? 12 : 0) : 0;
+  const start = m ? `${String(hour).padStart(2, '0')}:${m[2] || '00'}` : '00:00';
+  const status = statusOf(c);
+  return { key: keyOf(c), card: c, title: c.dataset.role, org: at, dates, start, time: m ? m[0] : '', status, mine: true,
+    away: dates.filter((k) => cantMake(c.dataset.role, k)[ME]),
+    note: status === 'approved' && !cleared ? 'Send your signed consent form before you start.' : '' };
+}
+function refresh() {
+  cards.forEach(label);
+  const items = me ? cards.filter((c) => statusOf(c)).map(item).filter((x) => x.dates.some((k) => k >= today)) : [];
+  show(items, actions, !!me);
+}
+const actions = {
+  cancel(x) { keep(x.card, null); refresh(); },
+  leave(x) {
+    const late = isLate(x), c = x.card;
+    const gone = load('dropped'); gone[x.key] = { late }; save('dropped', gone);
+    keep(c, null);
+    if (!late) c.dataset.left = +c.dataset.left + 1;
+    refresh();
+  },
+  away(x, date, on, why) { if (on) setCantMake(x.title, date, ME, why); else undoCantMake(x.title, date, ME); refresh(); },
+};
+
+const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+const cards = [...document.querySelectorAll('.vcard')];
+cards.forEach((c) => {
   const go = c.querySelector('.vcard__go');
   c.orig = [...go.childNodes];
   if (c.dataset.left == null) c.dataset.left = parseInt(c.querySelector('.vcard__left').textContent, 10) || 0;
   if (c.hasAttribute('data-mine')) {
-    if (!cleared) go.replaceChildren(el('span', 'tag tag--full', 'Consent form needed'), el('span', '', "You're accepted. You can start once your form is approved."));
-    else go.replaceChildren(el('span', 'tag', "You're in"), el('span', '', c.classList.contains('is-new') ? 'Just posted by you (demo). See Your sessions below.' : 'Accepted. See Your sessions below.'));
-    c.classList.add('is-applied');
-  }
-  label(c);
-  const how = me && !c.hasAttribute('data-mine') && +c.dataset.left > 0 && mine()[`${c.dataset.at}|${c.dataset.role}`];
-  if (how) applied(c, how);
-});
-
-/* Your sessions: next upcoming dates of roles the student is accepted on. */
-const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
-const sess = document.querySelector('[data-sessions]'), slist = document.querySelector('[data-sesslist]');
-const cdlg = document.querySelector('dialog[data-cant]'), cform = cdlg.querySelector('form');
-let pick = null;
-function sessions() {
-  const all = [...document.querySelectorAll('.vcard[data-mine]')].flatMap((c) => c.dataset.dates.split(',').filter((k) => k && k >= today)
-    .map((k) => ({ k, title: c.dataset.role, org: c.dataset.at.split(',')[0], time: c.dataset.time }))).sort((a, b) => a.k.localeCompare(b.k)).slice(0, 6);
-  sess.hidden = !me || !cleared || !all.length;
-  slist.replaceChildren(...all.map((x) => {
-    const li = el('li', 'vsess__row'), tile = el('p', 'tile');
-    tile.setAttribute('aria-hidden', 'true');
-    tile.append(el('small', '', fmt(x.k, { weekday: 'short' })), fmt(x.k, { day: 'numeric', month: 'short' }));
-    const info = el('div', 'vsess__info');
-    info.append(el('strong', '', x.title), el('span', '', `${fmt(x.k, { weekday: 'long', day: 'numeric', month: 'short' })}${x.time ? `, ${x.time}` : ''}`), el('span', '', x.org));
-    const act = el('div', 'vsess__act'), said = cantMake(x.title, x.k)[ME];
-    if (said) {
-      const undo = Object.assign(el('button', 'link-btn', 'Undo'), { type: 'button' });
-      undo.setAttribute('aria-label', `Undo can't make it for ${x.title} on ${fmt(x.k, { day: 'numeric', month: 'short' })}`);
-      undo.addEventListener('click', () => { undoCantMake(x.title, x.k, ME); sessions(); [...slist.querySelectorAll('[data-k]')].find((n) => n.dataset.k === `${x.title}|${x.k}`)?.focus(); });
-      act.append(el('span', 'tag tag--out', "Can't make it"), el('span', 'vsess__said', `${x.org} has been told${said.why ? `: "${said.why}"` : '.'}`), undo);
-      li.classList.add('is-out');
-    } else {
-      const b = Object.assign(el('button', 'btn btn--quiet btn--small', "Can't make it"), { type: 'button' });
-      b.dataset.k = `${x.title}|${x.k}`;
-      b.setAttribute('aria-label', `Can't make it to ${x.title} on ${fmt(x.k, { weekday: 'long', day: 'numeric', month: 'short' })}`);
-      b.addEventListener('click', () => {
-        pick = x; cform.reset();
-        cdlg.querySelector('[data-cwhen]').textContent = `${x.title}, ${fmt(x.k, { weekday: 'long', day: 'numeric', month: 'short' })}`;
-        cdlg.querySelector('[data-corg]').textContent = x.org;
-        cdlg.showModal();
-      });
-      act.append(b);
+    c.setAttribute('data-seeded', '');
+    if (!go.querySelector('[data-apply]')) { // a role just posted in this tab: give it an Apply button for after you leave it
+      const b = Object.assign(el('button', 'btn btn--primary btn--small', 'Apply'), { type: 'button' }); b.dataset.apply = ''; b.addEventListener('click', () => askFor(c)); c.orig = [b];
     }
-    li.append(tile, info, act);
-    return li;
-  }));
-}
-cdlg.querySelector('[data-ccancel]').addEventListener('click', () => cdlg.close());
-cform.addEventListener('submit', (e) => {
-  e.preventDefault();
-  setCantMake(pick.title, pick.k, ME, cform.elements.why.value);
-  cdlg.close(); sessions();
-  slist.querySelector('.is-out .link-btn')?.focus();
+  }
 });
-sessions();
+refresh();

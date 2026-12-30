@@ -42,9 +42,9 @@ const depend = () => form.querySelectorAll('.q[data-if]').forEach((q) => {
   if (q.hidden) mark(q, '');
 });
 const fit = () => {
-  const level = form.querySelector('[name=level]:checked')?.value;
+  const levels = [...form.querySelectorAll('[name=level]:checked')].map((x) => x.dataset.group || x.value);
   form.querySelectorAll('.opt[data-for]').forEach((o) => {
-    o.hidden = !!level && !o.dataset.for.split('|').includes(level);
+    o.hidden = !!levels.length && !o.dataset.for.split('|').some((g) => levels.includes(g));
     if (o.hidden) o.querySelector('input').checked = false;
   });
 };

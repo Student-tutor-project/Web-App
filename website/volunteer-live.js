@@ -27,7 +27,7 @@ function real(me) {
     if (!err) { err = el('p', 'q__err'); err.setAttribute('role', 'alert'); review.querySelector('.step__nav').before(err); }
     err.textContent = '';
     const picked = (n) => [...form.querySelectorAll(`[name=${n}]:checked`)].map((x) => x.value);
-    const v = { first_name: f.name.value.trim().split(/\s+/)[0].slice(0, 40), level: picked('mylevel')[0], birth_year: Number(f.birthyear.value), subjects: picked('subjects') };
+    const v = { first_name: f.name.value.trim().split(/\s+/)[0].slice(0, 40), level: picked('mylevel')[0], birth_year: Number(f.birthyear.value), subjects: picked('subjects'), teaches: picked('level') };
     btn.disabled = true;
     try {
       const db = await client();
