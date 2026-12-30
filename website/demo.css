@@ -1079,3 +1079,19 @@ dialog.pf__edme{border:0!important;border-radius:var(--card);padding:24px;box-sh
 .pf__str[hidden]{display:none}.pf__str h2{margin:0;font-size:22px}.pf__str p{margin:4px 0 14px;color:var(--text-2);font-size:16px}
 .pf__str ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));column-gap:32px}
 .pf__str li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:16px}.pf__str li span{color:#0b5c55;font-weight:600;white-space:nowrap}
+/* Sign-up status, waitlist and drop-outs */
+.su__pill{display:inline-block;margin-left:10px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;vertical-align:middle;background:#eef1f4;color:#3d4f61;white-space:nowrap}
+.su__pill--approved{background:#d9f2e3;color:#14603a}.su__pill--pending{background:#fbefcf;color:#5c3f05}.su__pill--waitlisted{background:#e9e6f7;color:#3d3585}
+.vcard__go .su__pill{margin-left:0}.vcard__code{flex-basis:100%}
+.su__hint,.su__away{grid-column:1/-1;font-size:14px}.su__away{color:#8a3b2e}.su__away .link-btn,.vsess__act .link-btn{font-weight:600;text-decoration:underline}
+.su__none{margin:12px 0 0;color:var(--text-2)}.vhours.vsess{margin-top:0;margin-bottom:28px}
+.vsess__info>div:first-child strong{font-size:17px}
+.su--declined .tile,.su--dropped .tile{background:#eef1f4!important;color:#56687a!important}
+.su__how{display:grid;gap:8px}.cant__lead.is-late{padding:10px 14px;border-radius:var(--r);background:#fdf0ec;color:#7a2e1f;font-weight:600}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.appl__role{margin:22px 0 10px;font-size:17px}.appl__role span{font-weight:400;color:var(--text-2)}
+.appl__tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.appl__tags span{padding:3px 9px;border-radius:999px;background:#eaf4f2;font-size:13px}
+.appl__note{color:#8a3b2e}
+.lv__h{margin:10px 0 6px;font-size:14px;font-weight:700;color:var(--text-2)}
+.vsess__info>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.vsess__info .su__pill{margin-left:0}
+.su__how .opt,.su__how .opt span{width:100%;justify-content:center;text-align:center}.appl__role span{display:block;font-size:15px}

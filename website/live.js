@@ -44,4 +44,4 @@ export async function student() {
   if (via.profile && v) await db.auth.updateUser({ data: { volunteer: null } }).catch(() => {});
   return { db, session, via };
 }
-export const saveProfile = (db, v) => db.rpc('save_volunteer_profile', { p_first_name: v.first_name, p_level: v.level, p_birth_year: Number(v.birth_year), p_subjects: v.subjects });
+export const saveProfile = (db, v) => db.rpc('save_volunteer_profile', { p_first_name: v.first_name, p_level: v.level, p_birth_year: Number(v.birth_year), p_subjects: v.subjects, p_teaches: v.teaches || [] });

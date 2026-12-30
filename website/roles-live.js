@@ -1,13 +1,14 @@
 // Volunteer page for a signed-in student: real roles, groups, applications and approved hours.
 // The database checks every rule (age, group lead, one application each); this page only draws and asks.
 import { el, live, says } from './live.js';
+import { show } from './signups.js?v=1';
 const $ = (s, r = document) => r.querySelector(s);
 const day = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
 const fmt = (k, o = { day: 'numeric', month: 'short' }) => day(k).toLocaleDateString('en-SG', o);
 const clock = (hm) => { const [h, m] = hm.split(':').map(Number), H = h % 24; return `${H % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${H < 12 ? 'am' : 'pm'}`; };
 const button = (text, cls, fn) => { const b = Object.assign(el('button', cls, text), { type: 'button' }); b.addEventListener('click', () => fn(b)); return b; };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
-let db, via, roles = [], hours = [], isOrg = false;
+let db, via, roles = [], hours = [], signups = [], isOrg = false;
 
 export async function start(me) {
   ({ db, via } = me);
@@ -28,9 +29,9 @@ export async function start(me) {
 const say = (text, bad) => { const p = $('[data-livesay]'); p.textContent = text; p.className = bad ? 'q__err' : 'vlive__ok'; p.hidden = !text; if (text) p.focus(); };
 
 async function refresh() {
-  const [a, b, c] = await Promise.all([db.rpc('via_role_cards'), db.rpc('my_via'), db.rpc('my_via_hours')]);
-  if (a.error || b.error) return say("We couldn't load the roles. Refresh the page to try again.", true);
-  roles = a.data; via = b.data; hours = (c.data || []).filter((h) => h.status === 'confirmed');
+  const [a, b, c, d] = await Promise.all([db.rpc('via_role_cards'), db.rpc('my_via'), db.rpc('my_via_hours'), db.rpc('my_signups')]);
+  if (a.error || b.error || d.error) return say("We couldn't load the roles. Refresh the page to try again.", true);
+  roles = a.data; via = b.data; signups = d.data || []; hours = (c.data || []).filter((h) => h.status === 'confirmed');
   draw();
 }
 // Run one change, then show the saved result.
@@ -66,13 +67,13 @@ function card(r) {
     box.append(ul); c.append(box);
   }
   const go = el('div', 'vcard__go');
+  const see = () => Object.assign(el('a', 'link-btn', 'See your sign-ups'), { href: '#signups' });
   if (app) {
-    go.append(el('span', 'tag', app.status === 'accepted' ? "You're in" : 'Waiting for the organisation'), el('span', '', app.group ? `Applied with ${app.group}` : 'Applied on your own'));
-    if (app.mine) go.append(button('Leave this role', 'link-btn', (b) => { if (confirm(`Leave ${r.title}?${app.group ? ' This takes your whole group out.' : ''}`)) doIt(b, 'withdraw_via_application', { p_app: app.id }, `You've left ${r.title}.`); }));
-  } else if (no) go.append(el('span', 'tag tag--full', 'Not this time'), el('span', '', 'The organisation chose other volunteers for this role.'));
-  else if (!left) go.append(el('span', 'tag tag--full', 'Closed'), el('span', '', 'All places are taken. It reopens if someone drops out.'));
+    const mine = signups.find((x) => x.id === app.id), st = statusOf(mine || app);
+    go.append(el('span', `su__pill su__pill--${st}`, { approved: 'Approved', pending: 'Pending', waitlisted: 'Waitlisted' }[st]), see());
+  } else if (no) go.append(el('span', 'su__pill', 'Not this time'), el('span', '', 'The organisation chose other volunteers for this role.'));
   else {
-    if (via.profile) go.append(button('Apply', 'btn btn--primary btn--small', () => ask(r, left)));
+    if (via.profile) go.append(button(left ? 'Apply' : 'Join waitlist', 'btn btn--primary btn--small', () => ask(r)));
     go.append(el('span', 'vcard__age', `Aged ${r.min_age} and up`));
   }
   c.append(go);
@@ -88,9 +89,22 @@ function draw() {
   });
   $('.vcols').hidden = false;
   groups();
+  mine();
   const box = $('[data-livehours]'), total = hours.reduce((n, h) => n + Number(h.hours), 0);
   box.replaceChildren(...(hours.length ? [el('p', 'vlive__total', `${plural(total, 'hour')} approved`), Object.assign(el('ul', 'vlive__list'), {})] : [el('p', 'vlive__none', 'No approved hours yet.')]));
   hours.forEach((h) => box.lastChild.append(el('li', '', `${fmt(h.date, { day: 'numeric', month: 'short', year: 'numeric' })}: ${plural(Number(h.hours), 'hour')}, ${h.role}, ${h.centre}`)));
+}
+
+const statusOf = (x) => (x.status === 'accepted' ? 'approved' : x.status === 'declined' ? 'declined' : x.status === 'withdrawn' ? 'dropped' : x.size > x.left ? 'waitlisted' : 'pending');
+/* Your sign-ups */
+function mine() {
+  const items = signups.map((x) => ({ ...x, key: x.id, time: `${clock(x.start)} to ${clock(x.end)}`, status: statusOf(x), away: x.away }));
+  const call = async (fn, args) => { const { error } = await db.rpc(fn, args); if (error) return says(error); await refresh(); return ''; };
+  show(items, {
+    cancel: (x) => call('withdraw_via_application', { p_app: x.id }),
+    leave: (x, why) => call('withdraw_via_application', { p_app: x.id, p_reason: why }),
+    away: (x, date, on, why = '') => call('set_via_absence', { p_role: x.role_id, p_date: date, p_away: on, p_reason: why }),
+  }, !!via.profile);
 }
 
 function groups() {
@@ -120,14 +134,14 @@ function groups() {
 
 /* Apply: alone, or for a group you lead */
 const dlg = $('[data-liveapply]'), form = $('form', dlg);
-let role = null, room = 0;
-function ask(r, left) {
-  role = r; room = left;
+let role = null;
+function ask(r) {
+  role = r;
   $('[data-title]', dlg).textContent = r.title; $('[data-at]', dlg).textContent = r.org;
   const mine = via.groups.filter((g) => g.lead);
   const opt = (value, text, off) => { const l = el('label', 'opt'); l.append(Object.assign(el('input'), { type: 'radio', name: 'who', value, checked: value === '', disabled: !!off }), el('span', '', text)); return l; };
-  $('.chips', dlg).replaceChildren(opt('', 'On my own'), ...mine.map((g) => opt(g.id, `${g.name} (${g.members.length})`, g.members.length < 2 || g.members.length > left)));
-  $('[data-grouphint]', dlg).textContent = mine.length ? `A group needs at least 2 people and must fit the ${plural(left, 'place')} left. Only the person who made the group can apply for it.` : 'To apply with friends, make a group further down this page first.';
+  $('.chips', dlg).replaceChildren(opt('', 'On my own'), ...mine.map((g) => opt(g.id, `${g.name} (${g.members.length})`, g.members.length < 2 || g.members.length > r.places)));
+  $('[data-grouphint]', dlg).textContent = mine.length ? `A group needs at least 2 people and no more than the ${plural(r.places, 'place')} on this role. Only the person who made the group can apply for it.` : 'To apply with friends, make a group further down this page first.';
   $('.q__err', dlg).hidden = true; form.elements.note.value = '';
   dlg.showModal();
 }
