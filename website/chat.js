@@ -2,6 +2,8 @@
 // Rules shown here match the real chat design: logged-in only, no strangers, a centre chat always
 // includes every staff member, one-to-one chats only within an age band, groups need 3+, no contact details.
 import { contactProblem } from './chat-filter.js';
+import { title, when, money, load, choose, keyOf, chatOf, post, born, markSeen, unread, nextOf, fmt, clock, at } from './tuition.js?v=1';
+import { openProfile } from './tutors.js?v=1';
 import { forms, formOf, setPerson, sendForm, startOver, fileProblem } from './consent.js';
 
 const STAFF = [['Mrs Tan', 'Centre manager'], ['Mr Lim', 'Programme officer'], ['Ms Devi', 'Volunteer coordinator']];
@@ -33,7 +35,7 @@ const TICK = (status) => `<svg class="ctick ctick--${status}" viewBox="0 0 16 11
 let profile = null;
 try { profile = JSON.parse(sessionStorage.getItem('profile') || 'null'); } catch { /* no profile */ }
 const STUDENT = profile?.name || 'Sam';   // what staff see the student as
-let role = 'student';                     // demo: whose screen this is, the student's or Mrs Tan's
+let role = 'student';                     // demo: whose screen this is, the student's, Mrs Tan's or a parent's
 const viewer = () => (role === 'staff' ? STAFF[0][0] : 'me');
 const nameOf = (who) => (who === 'me' && role === 'staff' ? STUDENT : who);
 const sees = (m) => !m.only || role === 'staff' || m.only === 'me';   // a signed form shows only to its student and staff
@@ -43,8 +45,26 @@ let band = profile?.age === '18 or over' ? 'adult' : 'minor', chats = [], open =
 const chatEl = $('.chat'), list = $('[data-list]'), box = $('[data-box]'), empty = $('[data-empty]'), msgs = $('[data-msgs]');
 const err = $('[data-err]'), form = $('[data-send]');
 
+/* Online lessons: one chat for each tutor on a request, kept with the request (tuition.js) so both sides see it.
+   An under-18 tutor's own parent is always in the chat, so no adult is ever alone with an under-18. */
+let parentName = '';
+try { parentName = sessionStorage.getItem('parent') || ''; } catch { /* sample parent */ }
+const mapped = (r, a, side) => [
+  ...(a.note ? [{ who: side === 'tutor' ? 'me' : a.name, text: a.note, ts: new Date(born(r)), st: 'read' }] : []),
+  ...chatOf(r, keyOf(a)).map((m) => (m.sys ? { sys: true, text: m.text, ts: new Date(m.at) } : { who: m.who === side ? 'me' : side === 'tutor' ? 'Parent' : a.name, text: m.text, ts: new Date(m.at), st: 'read' }))];
+const lessonChats = (side) => load().filter((r) => !r.next && (side === 'tutor' || r.mine)).flatMap((r) => r.apps.filter((a) => (side === 'tutor' ? !!a.me : true)).filter((a) => {
+  const said = chatOf(r, keyOf(a)).length, mine = r.tutor && keyOf(r.tutor) === keyOf(a);
+  return mine || said || (side === 'parent' && !r.tutor);   // a tutor can write once the parent has chosen them or messaged first
+}).map((a) => {
+  const other = side === 'tutor' ? (r.mine && parentName) || 'Parent' : a.name;
+  return { id: ++n, kind: 'lesson', side, rid: r.id, key: keyOf(a), app: a, name: other, title: `${other}, ${title(r)}`, sub: title(r), members: [other], minor: a.minor, blocked: 0,
+    closed: r.tutor && keyOf(r.tutor) !== keyOf(a), unread: unread(r, keyOf(a), side), msgs: mapped(r, a, side) };
+}));
+const one = (c) => c.kind === 'direct' || c.kind === 'lesson';
+
 function seed() {
   n = 0;
+  if (role === 'parent') { chats = lessonChats('parent'); open = null; return; }
   Object.keys(links).filter((k) => links[k].chat).forEach((k) => { links[k].on = false; });   // links to the chats being replaced
   const peers = Object.keys(PEOPLE).filter((p) => PEOPLE[p] === band);
   chats = [
@@ -62,6 +82,7 @@ function seed() {
     if (mine.file) g.msgs.push({ who: 'me', kind: 'signed', only: 'me', text: mine.file, ts: new Date(mine.at), st: 'read' });
   }
   newLink(chats[1]);
+  if (role === 'student') chats.push(...lessonChats('tutor'));
   open = null;
 }
 
@@ -72,17 +93,17 @@ const preview = (c) => {
   const sm = el('small');
   const me = m.who === viewer();
   if (me) sm.insertAdjacentHTML('beforeend', TICK(m.st || 'sent'));
-  sm.append((me || c.kind === 'direct' ? '' : nameOf(m.who) + ': ') + m.text);
+  sm.append((me || one(c) ? '' : nameOf(m.who) + ': ') + m.text);
   return sm;
 };
 function renderList() {
   const q = $('[data-q]').value.trim().toLowerCase();
   const rows = chats.filter((c) => role !== 'staff' || c.members.some(isStaff)).filter((c) => !q || titleOf(c).toLowerCase().includes(q) || c.msgs.some((m) => sees(m) && m.text.toLowerCase().includes(q)))
     .sort((a, b) => lastTs(b) - lastTs(a));
-  list.replaceChildren(...(rows.length ? rows : [el('li', { textContent: 'No chats found', style: 'padding:16px;color:#4b5b69' })]).map((c) => {
+  list.replaceChildren(...(rows.length ? rows : [el('li', { textContent: q || role !== 'parent' ? 'No chats found' : 'No chats yet. When a tutor applies, you can message them here.', style: 'padding:16px;color:#4b5b69' })]).map((c) => {
     if (!c.id) return c;
     const b = el('button', { type: 'button', className: 'row' },
-      el('span', { className: 'avatar', textContent: initials(titleOf(c)) }),
+      el('span', { className: 'avatar', textContent: initials(c.name || titleOf(c)) }),
       el('b', { textContent: titleOf(c) }),
       el('time', { textContent: c.msgs.some((m) => m.ts) ? listTime(lastTs(c)) : '' }),
       preview(c),
@@ -101,7 +122,7 @@ function renderMsgs(keep = false) {
   open.msgs.filter(sees).forEach((m) => {
     if (m.ts && dayKey(m.ts) !== day) { day = dayKey(m.ts); out.push(el('li', { className: 'cday', textContent: dayLabel(m.ts) })); }
     if (m.sys) return out.push(el('li', { className: 'sys', textContent: m.text }));
-    const me = m.who === viewer(), group = open.kind !== 'direct' && !me;
+    const me = m.who === viewer(), group = !one(open) && !me;
     const meta = el('span', { className: 'meta' }, hhmm(m.ts));
     if (me) meta.insertAdjacentHTML('beforeend', TICK(m.st || 'sent'));
     const li = el('li', { className: `bub ${me ? 'bub--me' : 'bub--them'}` });
@@ -119,27 +140,53 @@ function show(c) {
   c.unread = 0;
   empty.hidden = true; box.hidden = false;
   chatEl.classList.add('in-thread');
-  $('[data-title]').textContent = titleOf(c);
-  $('[data-avatar]').textContent = initials(titleOf(c));
+  $('[data-title]').textContent = c.name || titleOf(c);
+  $('[data-avatar]').textContent = initials(c.name || titleOf(c));
   const vols = c.members.filter((m) => !isStaff(m));
-  $('[data-sub]').textContent = role === 'staff' ? (c.kind === 'centre' ? 'Student, and all centre staff' : `You, ${[STUDENT, ...vols].join(', ')} + centre staff`) : c.kind === 'centre' ? c.sub : c.kind === 'direct' ? 'One to one' : `You${vols.length ? ', ' + vols.join(', ') : ''}${c.members.some(isStaff) ? ' + centre staff' : ''}`;
+  $('[data-sub]').textContent = c.kind === 'lesson' ? c.sub : role === 'staff' ? (c.kind === 'centre' ? 'Student, and all centre staff' : `You, ${[STUDENT, ...vols].join(', ')} + centre staff`) : c.kind === 'centre' ? c.sub : c.kind === 'direct' ? 'One to one' : `You${vols.length ? ', ' + vols.join(', ') : ''}${c.members.some(isStaff) ? ' + centre staff' : ''}`;
   const safe = $('[data-safe]');
-  safe.textContent = c.kind === 'direct'
+  safe.textContent = c.kind === 'lesson'
+    ? `${c.minor ? (c.side === 'tutor' ? "You're under 18, so your parent is in this chat too. " : `${c.name} is under 18, so ${c.name}'s parent is in this chat too. `) : ''}Our safety team can check any chat. Phone numbers and other apps can't be shared.`
+    : c.kind === 'direct'
     ? 'One-to-one chats are only between two under-18s or two adults. Our safety team can check any chat.'
     : c.staff || c.kind === 'centre'
       ? 'Every staff member at the centre is in this chat, and our safety team can check it. No adult is ever alone in a chat with an under-18.'
       : 'Our safety team can check any chat with an under-18 in it. Phone numbers, links and other apps can\'t be shared.';
   $('[data-code]').hidden = !c.link;
   const waiting = !c.closed && volunteers(c) < need(c);
-  $('[data-closed]').hidden = !c.closed;
+  const shut = $('[data-closed]'); shut.hidden = !c.closed;
+  shut.textContent = c.kind !== 'lesson' ? 'This role has ended, so the chat is read-only. It is deleted 12 months after it closes.' : c.side === 'tutor' ? 'The parent chose another tutor, so this chat is read-only.' : 'You chose another tutor, so this chat is read-only.';
   const w = $('[data-waiting]');
   w.hidden = !waiting;
   w.textContent = `Waiting for people to join (${volunteers(c)} of ${need(c)}). Open Invite link to share the link; the chat starts when everyone is in.`;
   form.hidden = !!c.closed || waiting;
   err.hidden = true;
-  renderConsent(); renderMsgs(); renderList();
+  if (c.kind === 'lesson') markSeen(c.rid, c.key, c.side);
+  renderLesson(); renderConsent(); renderMsgs(); renderList();
   if (!c.closed && !waiting) $('#m').focus({ preventScroll: true });
 }
+
+/* Under the name in a lesson chat: the lesson it's about and the next thing to do. Then a first message or two to tap. */
+function renderLesson() {
+  const c = open, bar = $('[data-lbar]'), quick = $('[data-quick]'), prof = $('[data-profile]'), on = c?.kind === 'lesson';
+  bar.hidden = !on; prof.hidden = !on || c.side === 'tutor'; quick.hidden = true;
+  if (!on) return;
+  const r = load().find((x) => x.id === c.rid), next = nextOf(r), acts = $('div', bar), back = c.side === 'parent' ? './parent.html' : './lessons.html';
+  $('p', bar).textContent = next ? `Next lesson: ${fmt(next.date)}, ${clock(at(r, next))}` : `${when(r)}, ${money(r.pay)} a lesson`;
+  acts.replaceChildren(!r.tutor && c.side === 'parent'
+    ? btn(`Choose ${c.name}`, 'cbtn', () => { choose(r.id, r.apps.findIndex((a) => keyOf(a) === c.key)); refresh(c); })
+    : el('a', { className: 'textbtn', href: back, textContent: 'Open lessons' }));
+  if (c.closed || c.msgs.some((m) => m.who === 'me' && m.text !== c.app.note)) return;
+  const ideas = c.side === 'parent' ? ['How do you usually run a lesson?', 'Can you start with the last test paper?'] : ['Hello! What should we cover first?', 'Is there a topic your child finds hard?'];
+  quick.replaceChildren(...ideas.map((t) => btn(t, 'quick__b', () => { form.m.value = t; form.m.focus(); }))); quick.hidden = false;
+}
+// The request changed, so rebuild the lesson chats and stay in this one
+function refresh(c) {
+  chats = [...chats.filter((x) => x.kind !== 'lesson'), ...lessonChats(c.side)];
+  const again = chats.find((x) => x.rid === c.rid && x.key === c.key);
+  if (again) { show(again); again.msgs.push({ sys: true, text: `Booked. ${c.name} teaches every lesson from here.` }); renderMsgs(); }
+}
+$('[data-profile]').addEventListener('click', () => { const c = open, r = load().find((x) => x.id === c.rid); openProfile(c.app, { r }); });
 
 form.addEventListener('submit', (e) => {
   e.preventDefault();
@@ -155,10 +202,20 @@ form.addEventListener('submit', (e) => {
   err.hidden = true;
   const c = open, mine = { who: viewer(), text, ts: new Date(), st: 'sent' };
   c.msgs.push(mine);
+  if (c.kind === 'lesson') { post(c.rid, c.key, { who: c.side, text }); markSeen(c.rid, c.key, c.side); $('[data-quick]').hidden = true; }
   form.reset(); renderMsgs(); renderList();
   const set = (st) => { mine.st = st; if (open === c) renderMsgs(true); renderList(); };
   setTimeout(() => set('delivered'), 700);
   setTimeout(() => set('read'), 2400);
+  const sample = c.kind === 'lesson' && (c.side === 'parent' ? !c.app.me : !load().find((x) => x.id === c.rid)?.mine);   // demo: the other side is a sample, so answer once
+  if (sample && !c.answered && !chatOf(load().find((x) => x.id === c.rid), c.key).some((m) => m.who && m.who !== c.side && !m.sys)) {
+    c.answered = true;
+    setTimeout(() => {
+      const text = c.side === 'parent' ? "Thanks for your message. I'll reply properly this evening." : 'Thank you. That sounds good to us.';
+      post(c.rid, c.key, { who: c.side === 'parent' ? 'tutor' : 'parent', text }); c.msgs.push({ who: c.side === 'parent' ? c.name : 'Parent', text, ts: new Date() });
+      if (open === c) { markSeen(c.rid, c.key, c.side); renderMsgs(true); } else c.unread = (c.unread || 0) + 1; renderList();
+    }, 2800);
+  }
   if (c.kind === 'centre' && role === 'student') setTimeout(() => { c.msgs.push({ who: c.members[0], text: 'Thanks, noted. A staff member will reply in this chat shortly.', ts: new Date() }); if (open === c) renderMsgs(true); else c.unread = (c.unread || 0) + 1; renderList(); }, 2800);
 });
 
@@ -358,12 +415,25 @@ $('[data-restart]').addEventListener('click', () => { startOver(); Object.keys(u
 
 $('[data-age]').value = band;
 $('[data-age]').addEventListener('change', (e) => {
-  const was = band, v = e.target.value;
-  role = v === 'staff' ? 'staff' : 'student'; band = v === 'adult' ? 'adult' : 'minor';
-  $('[data-restart]').hidden = role !== 'staff'; $('[data-new]').hidden = role === 'staff';
-  if (band !== was) seed();
+  const was = band, before = role, v = e.target.value;
+  role = v === 'staff' || v === 'parent' ? v : 'student'; band = v === 'adult' ? 'adult' : 'minor';
+  dress();
+  if (band !== was || before === 'parent' || role === 'parent') seed();
+  else if (role === 'student' && !chats.some((x) => x.kind === 'lesson')) chats.push(...lessonChats('tutor'));
   open = null; box.hidden = true; empty.hidden = false; chatEl.classList.remove('in-thread'); renderList(); });
-seed(); renderList();
+// What the page says around the chats, for whoever is looking
+function dress() {
+  $('[data-restart]').hidden = role !== 'staff'; $('[data-new]').hidden = role !== 'student';
+  const work = $('[data-work]'); [work.textContent, work.href] = { parent: ['My lessons', './parent.html'], staff: ['My roles', './centre.html'] }[role] || ['Volunteer', './roles.html'];
+  $('[data-emptysay]').textContent = role === 'parent' ? 'Message the tutors who applied, and the ones you booked. Nobody else can message you.' : 'Message a community centre, someone you volunteer with, or start a group. Nobody can message a stranger.';
+}
+// Opened from a lesson: ?as=parent&lesson=ID&with=TUTOR goes straight to that chat
+const here = new URLSearchParams(location.search);
+let kindOf = here.get('as');
+try { kindOf ||= { parent: 'parent', centre: 'staff' }[sessionStorage.getItem('who')]; } catch { /* a student */ }
+if (kindOf === 'parent' || kindOf === 'staff') { role = kindOf; $('[data-age]').value = role; }
+dress(); seed(); renderList();
+if (here.get('lesson')) { const to = chats.find((c) => c.rid === here.get('lesson') && c.key === here.get('with')); if (to) show(to); }
 // opened from an invite link: ?join=CODE
 const pre = new URLSearchParams(location.search).get('join');
 if (pre) { fNew.reset(); sync(); fNew.elements.code.value = pre; dlgNew.showModal(); }

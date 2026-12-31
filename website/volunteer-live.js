@@ -7,7 +7,7 @@ function finish(title, text, link) {
   done.querySelector('h2').textContent = title;
   done.querySelector('p').textContent = text;
   done.querySelector('[data-profile]').hidden = true;
-  done.querySelector('.step__nav').hidden = !link;
+  done.querySelector('[data-work]').hidden = !link; done.querySelector('.prof__h').hidden = true;
   form.hidden = true; done.hidden = false; scrollTo({ top: 0 }); done.querySelector('h2').focus();
 }
 
@@ -15,6 +15,8 @@ function real(me) {
   live();
   const hide = (n) => { const q = f[n].closest?.('.q') || f[n][0].closest('.q'); q.hidden = true; };
   hide('age'); // the birth year answers it
+  form.querySelector('[data-docs]').dataset.skip = ''; // photos and report cards are only in the demo until there is private storage for them
+  form.dispatchEvent(new Event('stepschange'));
   f.password.minLength = 12;
   f.password.closest('.q').dataset.need = 'Enter a password of at least 12 characters.';
   f.password.closest('.q').querySelector('small').textContent = "At least 12 characters. You'll use it to log in.";

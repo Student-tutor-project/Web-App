@@ -1,20 +1,25 @@
 // Landing page behaviour for the demo.
 import { books, hrs, look, myHours } from './via.js';
+import { WHO, tell } from './story.js?v=1';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const body = document.body;
 
-/* ---------- Student or organisation: the choice on the right drives the button and the hours card ---------- */
+/* ---------- Who are you? The page opens on this question and won't scroll until it's answered ---------- */
 const seat = document.querySelector('.seat');
 const modes = [...seat.querySelectorAll('[name=mode]')];
 const note = seat.querySelector('.seat__note'), go = seat.querySelector('[type=submit]');
-const mode = () => modes.find((m) => m.checked).value;
+const title = document.querySelector('[data-title]'), last = document.querySelector('[data-last]');
+const signs = { parent: document.querySelector('[data-choice=student]'), teach: document.querySelector('[data-choice=tutor]'), centre: document.querySelector('[data-choice=centre]') };
+const mode = () => body.dataset.who;
+const has = (k) => { try { return !!sessionStorage.getItem(k); } catch { return false; } };
 
 /* Chairs swivel on soft springs, each a touch later than the last, so a change of mind never snaps */
 const poses = {
-  rest: [0, 0, 0, 0, 0, 0, 0, 0],
-  pair: [-0.62, 0.62, -0.16, 0.16, 0, 0, 0, 0],
-  share: [-0.26, 0.26, 0, 0, 0, 0, 0, 0],
-  open: [0.5, 0.34, -0.3, -0.46, -0.26, -0.14, 0.18, 0.3],
+  rest: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+  pair: [-0.62, 0.62, -0.16, 0.16, 0, 0, 0, 0, 0],
+  share: [-0.26, 0.26, 0, 0, 0, 0, 0, 0, 0],
+  host: [0.3, 0.2, -0.2, -0.3, 0, 0, 0, 0, 0.7],
+  open: [0.5, 0.34, -0.3, -0.46, -0.26, -0.14, 0.18, 0.3, 0.1],
 };
 let chairs = null, poseFrame = 0, poseNow = 'rest';
 const pose = (name) => {
@@ -60,49 +65,71 @@ const showHours = () => {
 showHours();
 addEventListener('pageshow', (e) => { if (e.persisted) showHours(); });
 
-const copy = {
-  centre: { go: 'Post a role', note: 'We check every organisation first.', page: 'centre' },
-  teach: { go: 'Sign up to volunteer', note: 'Open to students aged 13 and up.', page: 'volunteer' },
-};
+/* Someone who already signed up in this tab goes straight to their own page */
+const next = () => (mode() === 'teach' && has('profile') ? ['Choose your work', 'volunteer.html#work'] : mode() === 'parent' && has('parent') ? ['My lessons', 'parent.html'] : [WHO[mode()].go, `${WHO[mode()].page}.html`]);
+const seats = { parent: 'share', teach: 'pair', centre: 'host' };
 const update = () => {
-  const c = copy[mode()];
-  go.textContent = c.go;
-  note.textContent = c.note;
+  if (!mode()) return;
+  go.textContent = next()[0];
+  note.textContent = WHO[mode()].note;
+  last.textContent = next()[0]; last.href = `./${next()[1]}`;
   via.hidden = deleted || mode() !== 'teach';
-  if (scene === 0) pose('rest');
+  if (scene === 0) pose(seats[mode()]);
+};
+const pick = (w, focus) => {
+  body.dataset.who = w;
+  try { sessionStorage.setItem('who', w); } catch { /* it asks again next time */ }
+  modes.forEach((x) => { x.checked = x.value === w; });
+  Object.entries(signs).forEach(([k, b]) => b.classList.toggle('is-mine', k === w));
+  tell(w); update();
+  requestAnimationFrame(() => place());   // the words just appeared, so measure them again
+  if (focus) { scrollTo({ top: 0, behavior: 'instant' }); title.focus({ preventScroll: true }); }
+};
+/* Ask again: back to the question, at the top */
+const ask = () => {
+  delete body.dataset.who;
+  try { sessionStorage.removeItem('who'); } catch { /* nothing kept */ }
+  Object.values(signs).forEach((b) => b.classList.remove('is-mine'));
+  scrollTo({ top: 0, behavior: 'instant' }); pose('rest'); place();
+  document.querySelector('[data-pick]').focus({ preventScroll: true });
 };
 /* Leave with the wipe, then open the page */
-const leave = (page, wait = 0) => setTimeout(() => {
+const leave = (to, wait = 0) => setTimeout(() => {
   body.classList.add('leaving');
-  setTimeout(() => { location.href = `./${page}.html`; }, calm ? 0 : 450);
+  setTimeout(() => { location.href = `./${to}`; }, calm ? 0 : 450);
 }, wait);
-seat.addEventListener('change', update);
-seat.addEventListener('submit', (e) => { e.preventDefault(); leave(copy[mode()].page); });
+document.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => pick(b.dataset.pick, true)));
+document.querySelector('[data-again]').addEventListener('click', ask);
+seat.addEventListener('change', (e) => pick(e.target.value));
+seat.addEventListener('submit', (e) => { e.preventDefault(); leave(next()[1]); });
 /* Tapping a chair picks that side; tapping the laptop glides to it (the room does that), then opens Log in */
-const start = (m) => { modes.forEach((x) => { x.checked = x.value === m; }); update(); go.focus({ preventScroll: true }); };
-document.querySelector('[data-choice=student]').addEventListener('click', () => start('centre'));
-document.querySelector('[data-choice=tutor]').addEventListener('click', () => start('teach'));
-document.querySelector('[data-choice=laptop]').addEventListener('click', () => leave('account', calm ? 0 : 800));
+Object.entries(signs).forEach(([w, b]) => b.addEventListener('click', () => pick(w, true)));
+document.querySelector('[data-choice=laptop]').addEventListener('click', () => leave('account.html', calm ? 0 : 800));
 /* The room may finish loading after someone has already scrolled */
 addEventListener('room-ready', () => { update(); place(); });
-addEventListener('pageshow', (e) => { if (e.persisted) { body.classList.remove('leaving'); window.room?.release(); } });
-update();
+addEventListener('pageshow', (e) => { if (e.persisted) { body.classList.remove('leaving'); window.room?.release(); update(); } });
+/* Links can skip the question: index.html#parents, #tutors or #organisations */
+const link = { '#parents': 'parent', '#tutors': 'teach', '#organisations': 'centre' }[location.hash];
+let before = null;
+try { before = sessionStorage.getItem('who'); } catch { /* ask */ }
+if (link || WHO[before]) pick(link || before);
 
 /* Where we are in the story: each promise has its own chairs */
 const beats = [...document.querySelectorAll('.beat')], rail = [...document.querySelectorAll('.rail a')];
 const story = document.getElementById('story');
 const phone = matchMedia('(max-width:759px)');
-const words = beats.flatMap((b) => [...b.children].flatMap((c) => (c.classList.contains('seat') ? [...c.children] : c.classList.contains('seats') ? [] : c)));
+const words = beats.flatMap((b) => [...b.children].flatMap((c) => (c.classList.contains('seat') ? [...c.children] : c.classList.contains('gate') ? [] : c.classList.contains('seats') ? [] : c)));
 const stage = document.getElementById('stage'), shown = words.map(() => 1);
 let current = -1;
 /* Runs on every scroll: measure everything first, then write only what changed, so scrolling never waits on layout */
 const place = () => {
+  if (!mode() && scrollY) return scrollTo({ top: 0, behavior: 'instant' });   // nothing to scroll to until they pick
   const y = scrollY, h = innerHeight, end = story.offsetHeight;
   /* Phones: the room sits above the words, so each line fades out before it reaches the picture */
   const edge = phone.matches ? stage.offsetHeight - h * 0.08 + 14 : 0;
   const at = words.map((w) => (phone.matches ? Math.min(1, Math.max(0, (w.getBoundingClientRect().top - edge) / 34)) : 1));
   let i = 0;
-  while (i < beats.length - 1 && y >= (beats[i].offsetTop + beats[i + 1].offsetTop) / 2) i++;
+  while (mode() && i < beats.length - 1 && y >= (beats[i].offsetTop + beats[i + 1].offsetTop) / 2) i++;
 
   at.forEach((o, n) => {
     if (o === shown[n]) return;

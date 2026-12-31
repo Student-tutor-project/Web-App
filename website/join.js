@@ -1,6 +1,7 @@
 // Step-by-step sign-up. Demo: answers stay in this tab and are never sent or saved.
 const form = document.querySelector('form.join__form');
-const steps = [...form.querySelectorAll('.step')], bars = [...form.querySelectorAll('.bars i')];
+let steps = [...form.querySelectorAll('.step')].filter((s) => !('skip' in s.dataset)), bars = [...form.querySelectorAll('.bars i')];
+bars.splice(steps.length).forEach((b) => b.remove());
 const where = form.querySelector('.where'), review = steps.at(-1);
 let at = 0, editing = false;
 const kept = form.querySelector('.kept');
@@ -8,6 +9,7 @@ const kept = form.querySelector('.kept');
 const inputs = (q) => [...q.querySelectorAll('input')];
 const answer = (q) => {
   const f = inputs(q);
+  if (f[0].type === 'file') return q.querySelector('.up').kept.map((k) => k.file.name).join(', ');
   if (/radio|checkbox/.test(f[0].type)) return f.filter((x) => x.checked).map((x) => x.value).join(', ');
   return f[0].value.trim();
 };
@@ -21,14 +23,14 @@ const fault = (q) => {
   return '';
 };
 const mark = (q, msg) => {
-  let p = q.querySelector('.q__err');
+  let p = q.querySelector(':scope>.q__err');
   if (!msg) {
     p?.remove();
     inputs(q).forEach((x) => { x.removeAttribute('aria-invalid'); x.removeAttribute('aria-describedby'); });
     return;
   }
   if (!p) {
-    p = Object.assign(document.createElement('p'), { className: 'q__err', id: `err-${inputs(q)[0].name}` });
+    p = Object.assign(document.createElement('p'), { className: 'q__err', id: `err-${inputs(q)[0].name || q.querySelector('.up').dataset.up}` });
     q.append(p);
   }
   p.textContent = msg;
@@ -85,8 +87,10 @@ function show(i, focus = true) {
 form.addEventListener('input', (e) => {
   depend(); fit();
   const q = e.target.closest('.q');
-  if (q?.querySelector('.q__err')) mark(q, fault(q));
+  if (q?.querySelector(':scope>.q__err')) mark(q, fault(q));
 });
+/* Real accounts skip the photo and report card step (volunteer-live.js) */
+form.addEventListener('stepschange', () => { steps = steps.filter((s) => !('skip' in s.dataset)); bars.splice(steps.length).forEach((b) => b.remove()); show(at, false); });
 form.addEventListener('click', (e) => {
   if (!e.target.closest('[data-back]')) return;
   editing = false;
@@ -104,14 +108,23 @@ form.addEventListener('submit', (e) => {
   done.hidden = false;
   scrollTo({ top: 0 });
   const pick = (n) => [...form.querySelectorAll(`[name=${n}]:checked`)].map((x) => x.value).join(', ');
-  const me = { name: form.elements.name.value.trim().split(/\s+/)[0], level: pick('mylevel'), kids: pick('level'), subjects: pick('subjects'), age: pick('age') };
+  const docs = !!form.querySelector('[data-docs]') && steps.some((s) => 'docs' in s.dataset);
+  const me = { name: form.elements.name.value.trim().split(/\s+/)[0], level: pick('mylevel'), kids: pick('level'), subjects: pick('subjects'), age: pick('age'), ...(docs && { report: 'checking' }) };
   if (form.querySelector('[name=mylevel]')) try { sessionStorage.setItem('profile', JSON.stringify(me)); } catch { /* demo only */ }
-  const prof = done.querySelector('[data-profile]');
-  if (prof) prof.replaceChildren(...[['Name', me.name], ['Your level', me.level], ['Children', me.kids], ['Subjects', me.subjects], ['Age', me.age]].map(([k, v]) => {
-    const d = document.createElement('div'); d.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v })); return d;
-  }));
+  showProfile(me);
   done.querySelector('h2').focus();
 });
+function showProfile(me) {
+  const prof = document.querySelector('.join__done [data-profile]');
+  if (prof) prof.replaceChildren(...[['Name', me.name], ['Your level', me.level], ['Can teach', me.kids], ['Subjects', me.subjects], ['Age', me.age], ['Report card', me.report === 'ok' ? 'Checked' : me.report ? 'Being checked' : '']].filter(([, v]) => v).map(([k, v]) => {
+    const d = document.createElement('div'); d.append(Object.assign(document.createElement('dt'), { textContent: k }), Object.assign(document.createElement('dd'), { textContent: v })); return d;
+  }));
+}
 
 depend(); fit();
 show(0, false);
+/* Already signed up in this tab: volunteer.html#work opens on the choice */
+try {
+  const me = location.hash === '#work' && form.querySelector('[name=mylevel]') && JSON.parse(sessionStorage.getItem('profile') || 'null');
+  if (me) { form.hidden = true; document.querySelector('.join__done').hidden = false; showProfile(me); }
+} catch { /* sign up as usual */ }
